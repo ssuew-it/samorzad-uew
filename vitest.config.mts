@@ -5,7 +5,12 @@ export default defineConfig({
   resolve: {
     // Testy (tu i w kolejnych taskach) mockują moduły pod "@/...", tak jak
     // kod aplikacji importuje je przez alias z tsconfig.json.
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      // Moduły serwerowe (np. kaizen-tablica, system motywacyjny) importują
+      // „server-only” - w testach zastępujemy go pustym modułem.
+      "server-only": fileURLToPath(new URL("./src/test/server-only.ts", import.meta.url)),
+    },
   },
   test: {
     include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],
