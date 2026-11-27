@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { migruj } from "./migracje";
+import { nowaBazaTestowa } from "./testowa-baza";
+
+const TABELE = [
+  "sm_projekty",
+  "sm_czlonkowie",
+  "sm_pytania",
+  "sm_formularze",
+  "sm_oceny",
+  "sm_odpowiedzi",
+  "sm_wyniki",
+  "sm_przeliczenia",
+  "sm_mnozniki",
+  "sm_wysylki",
+];
+
+describe("migracje systemu motywacyjnego", () => {
+  it("nowaBazaTestowa() tworzy wszystkie tabele", async () => {
+    const db = await nowaBazaTestowa();
+
+    for (const tabela of TABELE) {
+      const wiersze = await db.query<{ exists: boolean }>(
+        "select exists (select from information_schema.tables where table_name = $1) as exists",
+        [tabela],
+      );
+      expect(wiersze[0]?.exists, `tabela ${tabela} powinna istnieć`).toBe(true);
+    }
+  });
+
+  it("drugie migruj() nic nie zmienia (idempotencja)", async () => {
+    const db = await nowaBazaTestowa();
+
+    // Druga migracja na już zmigrowanej bazie nie powinna rzucić błędu
+    // (np. „relation already exists”) i nie powinna zduplikować seedu mnożników.
+    await expect(migruj(db)).resolves.toBeUndefined();
+
+    const mnozniki = await db.query("select * from sm_mnozniki");
+    expect(mnozniki).toHaveLength(11);
+  });
+
+  it("sm_mnozniki ma 11 wierszy (małe bez zarządu)", async () => {
+    const db = await nowaBazaTestowa();
+
+    const wszystkie = await db.query("select * from sm_mnozniki");
+    expect(wszystkie).toHaveLength(11);
+
+    const maleZarzad = await db.query("select * from sm_mnozniki where skala = 'male' and grupa = 'zarzad'");
+    expect(maleZarzad).toHaveLength(0);
+  });
+
+  it("sm_mnozniki: duze/kg/finalowy = 6.0", async () => {
+    const db = await nowaBazaTestowa();
+
+    const wiersze = await db.query<{ finalowy: string }>(
+      "select finalowy from sm_mnozniki where skala = 'duze' and grupa = 'kg'",
+    );
+    expect(wiersze).toHaveLength(1);
+    expect(Number(wiersze[0]?.finalowy)).toBe(6.0);
+  });
+
+  it("insert oceny 11 rzuca błąd (check 0..10)", async () => {
+    const db = await nowaBazaTestowa();
+
+    const [projekt] = await db.query<{ id: string }>(
+      `insert into sm_projekty (nazwa, skala, miesiac_startu, miesiac_finalowy, utworzono_przez)
+       values ('Test', 'male', '2026-12', '2027-06', 'ktos@samorzad.ue.wroc.pl') returning id`,
+    );
+    const [oceniajacy] = await db.query<{ id: string }>(
+      `insert into sm_czlonkowie (projekt_id, email, imie_nazwisko, funkcja, od_miesiaca)
+       values ($1, 'a@samorzad.ue.wroc.pl', 'Osoba A', 'kg', '2026-12') returning id`,
+      [projekt?.id],
+    );
+    const [oceniany] = await db.query<{ id: string }>(
+      `insert into sm_czlonkowie (projekt_id, email, imie_nazwisko, funkcja, od_miesiaca)
+       values ($1, 'b@samorzad.ue.wroc.pl', 'Osoba B', 'wice', '2026-12') returning id`,
+      [projekt?.id],
+    );
+    const [formularz] = await db.query<{ id: string }>(
+      `insert into sm_formularze (projekt_id, miesiac, oceniajacy_id) values ($1, '2026-12', $2) returning id`,
+      [projekt?.id, oceniajacy?.id],
+    );
+
+    await expect(
+      db.query("insert into sm_oceny (formularz_id, oceniany_id, ocena) values ($1, $2, 11)", [
+        formularz?.id,
+        oceniany?.id,
+      ]),
+    ).rejects.toBeTruthy();
+  });
+});

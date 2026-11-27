@@ -17,7 +17,8 @@
     "build:oferta": "node scripts/build-oferta.mjs",
     "i18n:namespaces": "node scripts/i18n-client-namespaces.mjs",
     "import:plan": "node --no-warnings scripts/import-plan-zajec.mjs",
-    "build:campus-map": "node scripts/build-campus-map.mjs"
+    "build:campus-map": "node scripts/build-campus-map.mjs",
+    "sm:migrate": "node --no-warnings scripts/sm-migrate.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
@@ -26,6 +27,7 @@
     "@fontsource-variable/outfit": "^5.3.0",
     "@google/genai": "^2.32.0",
     "@gsap/react": "^2.1.2",
+    "@neondatabase/serverless": "^1.2.2",
     "@phosphor-icons/react": "^2.1.10",
     "@vercel/analytics": "^2.0.1",
     "@vercel/global-config": "^1.5.1",
@@ -40,6 +42,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",
+    "@electric-sql/pglite": "^0.6.1",
     "@emnapi/core": "^1.11.3",
     "@emnapi/runtime": "^1.11.3",
     "@playwright/test": "^1.62.1",

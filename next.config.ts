@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   experimental: {
     viewTransition: true,
   },
+  // PGlite (system motywacyjny, dev/test) ma wasm i pliki binarne - Next nie
+  // powinien próbować go bundlować jako kod serwerowy.
+  serverExternalPackages: ["@electric-sql/pglite"],
   async redirects() {
     const map: Record<string, string> = {
       "stypendia-rektora": "rektora",
