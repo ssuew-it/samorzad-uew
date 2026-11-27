@@ -1,0 +1,254 @@
+// Repozytorium formularzy ocen systemu motywacyjnego: co widzi i wysyła
+// oceniający. To jest jądro bezpieczeństwa - serwer musi odrzucić wszystko,
+// czego dana osoba nie powinna móc zgłosić (patrz „Anty-cele” w specyfikacji).
+import "server-only";
+import { biezaceOkno, miesiaceProjektu, oknoDla } from "./kalendarz";
+import type { Pytanie } from "./repo-projekty";
+import { listaProjektow, pytania, projekt, skladProjektu, type Projekt } from "./repo-projekty";
+import type { Db } from "./db";
+import { aktywniWMiesiacu, kogoOcenia, type Czlonek, type Miesiac } from "./zasady";
+
+// Limit długości pól tekstowych formularza (uzasadnienie, komentarz, odpowiedź
+// sondażowa) - odrzucamy zamiast obcinać, żeby nie zgubić po drodze fragmentu
+// tego, co ktoś napisał bez ostrzeżenia.
+const LIMIT_TEKSTU = 2000;
+
+function naData(v: unknown): Date | null {
+  if (v === null || v === undefined) return null;
+  return v instanceof Date ? v : new Date(v as string);
+}
+
+function znajdzAktywnegoPoEmailu(aktywni: Czlonek[], email: string): Czlonek | null {
+  const szukany = email.trim().toLowerCase();
+  return aktywni.find((c) => c.email.toLowerCase() === szukany) ?? null;
+}
+
+export async function projektyDoOceny(
+  db: Db,
+  email: string,
+  m: Miesiac,
+): Promise<{ projekt: Projekt; ja: Czlonek; oddano: boolean }[]> {
+  const projekty = await listaProjektow(db);
+  const wynik: { projekt: Projekt; ja: Czlonek; oddano: boolean }[] = [];
+
+  for (const p of projekty) {
+    if (!miesiaceProjektu(p.startMiesiac, p.finalMiesiac).includes(m)) continue;
+
+    const okresy = await skladProjektu(db, p.id);
+    const aktywni = aktywniWMiesiacu(okresy, m);
+    const ja = znajdzAktywnegoPoEmailu(aktywni, email);
+    if (!ja) continue;
+
+    const wiersze = await db.query<{ wyslano_o: unknown }>(
+      "select wyslano_o from sm_formularze where projekt_id = $1 and miesiac = $2 and oceniajacy_id = $3",
+      [p.id, m, ja.id],
+    );
+    const oddano = naData(wiersze[0]?.wyslano_o) !== null;
+
+    wynik.push({ projekt: p, ja, oddano });
+  }
+
+  return wynik;
+}
+
+export interface FormularzWidok {
+  projekt: Projekt;
+  miesiac: Miesiac;
+  ja: Czlonek;
+  oceniani: Czlonek[];
+  pytaniaOsob: Pytanie[];
+  pytaniaKoncowe: Pytanie[];
+  zapisane: {
+    oceny: Record<string, { ocena: number; uzasadnienie: string }>;
+    wyroznienieId: string | null;
+    komentarz: string;
+    odpowiedzi: Record<string, string>;
+  } | null;
+  otwarte: boolean;
+  zamkniecie: Date;
+}
+
+export async function formularzDla(db: Db, projektId: string, email: string, now: Date): Promise<FormularzWidok | null> {
+  const p = await projekt(db, projektId);
+  if (!p) return null;
+
+  const { miesiac, otwarte } = biezaceOkno(now);
+  if (!miesiaceProjektu(p.startMiesiac, p.finalMiesiac).includes(miesiac)) return null;
+
+  const okresy = await skladProjektu(db, projektId);
+  const aktywni = aktywniWMiesiacu(okresy, miesiac);
+  const ja = znajdzAktywnegoPoEmailu(aktywni, email);
+  if (!ja) return null;
+
+  const oceniani = kogoOcenia(ja, aktywni);
+  const ocenianiId = new Set(oceniani.map((o) => o.id));
+
+  const wszystkiePytania = await pytania(db, projektId);
+  const pytaniaOsob = wszystkiePytania.filter((pt) => pt.czlonekId !== null && ocenianiId.has(pt.czlonekId));
+  const pytaniaKoncowe = wszystkiePytania.filter((pt) => pt.czlonekId === null);
+
+  const [formularz] = await db.query<{ id: string; wyroznienie_id: string | null; komentarz: string | null }>(
+    "select id, wyroznienie_id, komentarz from sm_formularze where projekt_id = $1 and miesiac = $2 and oceniajacy_id = $3",
+    [projektId, miesiac, ja.id],
+  );
+
+  let zapisane: FormularzWidok["zapisane"] = null;
+  if (formularz) {
+    const wierszeOcen = await db.query<{ oceniany_id: string; ocena: number; uzasadnienie: string | null }>(
+      "select oceniany_id, ocena, uzasadnienie from sm_oceny where formularz_id = $1",
+      [formularz.id],
+    );
+    const oceny: Record<string, { ocena: number; uzasadnienie: string }> = {};
+    for (const w of wierszeOcen) {
+      oceny[w.oceniany_id] = { ocena: Number(w.ocena), uzasadnienie: w.uzasadnienie ?? "" };
+    }
+
+    const wierszeOdpowiedzi = await db.query<{ pytanie_id: string; odpowiedz: string | null }>(
+      "select pytanie_id, odpowiedz from sm_odpowiedzi where formularz_id = $1",
+      [formularz.id],
+    );
+    const odpowiedzi: Record<string, string> = {};
+    for (const w of wierszeOdpowiedzi) {
+      odpowiedzi[w.pytanie_id] = w.odpowiedz ?? "";
+    }
+
+    zapisane = {
+      oceny,
+      wyroznienieId: formularz.wyroznienie_id,
+      komentarz: formularz.komentarz ?? "",
+      odpowiedzi,
+    };
+  }
+
+  return {
+    projekt: p,
+    miesiac,
+    ja,
+    oceniani,
+    pytaniaOsob,
+    pytaniaKoncowe,
+    zapisane,
+    otwarte,
+    zamkniecie: oknoDla(miesiac).zamkniecie,
+  };
+}
+
+export interface ZgloszenieOcen {
+  oceny: { ocenianyId: string; ocena: number; uzasadnienie: string }[];
+  wyroznienieId: string | null;
+  komentarz: string;
+  odpowiedzi: { pytanieId: string; ocenianyId: string | null; odpowiedz: string }[];
+}
+
+type BladZapisu = "zamkniete" | "nie_oceniasz" | "zla_lista" | "zla_ocena";
+
+export async function zapiszFormularz(
+  db: Db,
+  projektId: string,
+  email: string,
+  z: ZgloszenieOcen,
+  now: Date,
+): Promise<{ ok: true } | { ok: false; blad: BladZapisu }> {
+  const { miesiac, otwarte } = biezaceOkno(now);
+  if (!otwarte) return { ok: false, blad: "zamkniete" };
+
+  const p = await projekt(db, projektId);
+  if (!p) return { ok: false, blad: "nie_oceniasz" };
+  if (!miesiaceProjektu(p.startMiesiac, p.finalMiesiac).includes(miesiac)) {
+    return { ok: false, blad: "nie_oceniasz" };
+  }
+
+  const okresy = await skladProjektu(db, projektId);
+  const aktywni = aktywniWMiesiacu(okresy, miesiac);
+  const ja = znajdzAktywnegoPoEmailu(aktywni, email);
+  if (!ja) return { ok: false, blad: "nie_oceniasz" };
+
+  const oceniani = kogoOcenia(ja, aktywni);
+  const ocenianiId = new Set(oceniani.map((o) => o.id));
+
+  // Lista ocen musi być dokładnie listą ocenianych - każdy raz, nikt spoza niej.
+  if (z.oceny.length !== oceniani.length) return { ok: false, blad: "zla_lista" };
+
+  const widziani = new Set<string>();
+  for (const o of z.oceny) {
+    if (!ocenianiId.has(o.ocenianyId) || widziani.has(o.ocenianyId)) {
+      return { ok: false, blad: "zla_lista" };
+    }
+    widziani.add(o.ocenianyId);
+  }
+  if (widziani.size !== ocenianiId.size) return { ok: false, blad: "zla_lista" };
+
+  for (const o of z.oceny) {
+    if (!Number.isInteger(o.ocena) || o.ocena < 0 || o.ocena > 10) {
+      return { ok: false, blad: "zla_ocena" };
+    }
+    if (o.uzasadnienie.length > LIMIT_TEKSTU) return { ok: false, blad: "zla_ocena" };
+  }
+
+  if (z.wyroznienieId !== null && !ocenianiId.has(z.wyroznienieId)) {
+    return { ok: false, blad: "zla_lista" };
+  }
+
+  if (z.komentarz.length > LIMIT_TEKSTU) return { ok: false, blad: "zla_ocena" };
+
+  const pytaniaProjektu = await pytania(db, projektId);
+  const pytaniaPoId = new Map(pytaniaProjektu.map((pt) => [pt.id, pt]));
+
+  for (const odp of z.odpowiedzi) {
+    const pyt = pytaniaPoId.get(odp.pytanieId);
+    if (!pyt) return { ok: false, blad: "zla_lista" };
+    if (pyt.czlonekId !== null && pyt.czlonekId !== odp.ocenianyId) return { ok: false, blad: "zla_lista" };
+    if (odp.odpowiedz.length > LIMIT_TEKSTU) return { ok: false, blad: "zla_ocena" };
+  }
+
+  await db.transaction(async (tx) => {
+    const [formularz] = await tx.query<{ id: string }>(
+      `insert into sm_formularze (projekt_id, miesiac, oceniajacy_id, wyroznienie_id, komentarz, wyslano_o)
+       values ($1, $2, $3, $4, $5, $6)
+       on conflict (projekt_id, miesiac, oceniajacy_id)
+       do update set wyroznienie_id = excluded.wyroznienie_id, komentarz = excluded.komentarz, wyslano_o = excluded.wyslano_o
+       returning id`,
+      [projektId, miesiac, ja.id, z.wyroznienieId, z.komentarz.trim(), now],
+    );
+    if (!formularz) throw new Error("zapiszFormularz: upsert nie zwrócił id");
+
+    await tx.query("delete from sm_oceny where formularz_id = $1", [formularz.id]);
+    for (const o of z.oceny) {
+      await tx.query(
+        "insert into sm_oceny (formularz_id, oceniany_id, ocena, uzasadnienie) values ($1, $2, $3, $4)",
+        [formularz.id, o.ocenianyId, o.ocena, o.uzasadnienie.trim()],
+      );
+    }
+
+    await tx.query("delete from sm_odpowiedzi where formularz_id = $1", [formularz.id]);
+    for (const odp of z.odpowiedzi) {
+      const pyt = pytaniaPoId.get(odp.pytanieId);
+      await tx.query(
+        "insert into sm_odpowiedzi (formularz_id, pytanie_id, tresc_pytania, odpowiedz) values ($1, $2, $3, $4)",
+        [formularz.id, odp.pytanieId, pyt?.tresc ?? "", odp.odpowiedz.trim()],
+      );
+    }
+  });
+
+  return { ok: true };
+}
+
+export async function statusOddania(
+  db: Db,
+  projektId: string,
+  m: Miesiac,
+): Promise<{ czlonek: Czlonek; oddano: boolean; wyslano: Date | null }[]> {
+  const okresy = await skladProjektu(db, projektId);
+  const aktywni = aktywniWMiesiacu(okresy, m);
+
+  const wiersze = await db.query<{ oceniajacy_id: string; wyslano_o: unknown }>(
+    "select oceniajacy_id, wyslano_o from sm_formularze where projekt_id = $1 and miesiac = $2",
+    [projektId, m],
+  );
+  const wyslaneMap = new Map(wiersze.map((w) => [w.oceniajacy_id, naData(w.wyslano_o)]));
+
+  return aktywni.map((czlonek) => {
+    const wyslano = wyslaneMap.get(czlonek.id) ?? null;
+    return { czlonek, oddano: wyslano !== null, wyslano };
+  });
+}

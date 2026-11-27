@@ -149,6 +149,16 @@ export const MIGRACJE: Migracja[] = [
     );
     `,
   },
+  {
+    // Dopisane w Task 4: pytania projektowca mają kolejność wyświetlania ustalaną
+    // przez wywołującego (repo-projekty.ts: zapiszPytanie) - w migracji 001 tej
+    // kolumny jeszcze nie było. Musi iść po "001_init", bo ta migracja dopiero
+    // tworzy tabelę sm_pytania, którą tu zmieniamy.
+    id: "002_pytania_kolejnosc",
+    sql: `
+    alter table sm_pytania add column kolejnosc integer not null default 0;
+    `,
+  },
 ];
 
 /**
