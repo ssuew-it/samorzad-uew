@@ -65,12 +65,21 @@ function naData(v: unknown): Date {
 // rater'a, patrz sortujCzlonkow) wystarczyłaby, żeby odgadnąć, która ocena
 // jest od kogo. Dlatego widok KG sortujemy po treści, nie po roli/nazwisku
 // oceniającego.
+// Sort musi być porządkiem CAŁKOWITYM po wszystkich widocznych polach, nie
+// tylko po części z nich - inaczej remis w komparatorze (np. ta sama ocena i
+// to samo uzasadnienie, ale jedna zastępcza, druga nie) wraca do kolejności
+// sprzed sortowania (Array.sort w JS jest stabilny), czyli do kolejności
+// rater'ów - a to właśnie ta kolejność miała zniknąć. Dopiero wpisy
+// IDENTYCZNE na każdym widocznym polu mogą zostać w dowolnej względnej
+// kolejności (zamiana dwóch takich samych niczego nie zdradza).
 function sortujOcenyAnonimowo(
   oceny: WierszWyniku["oceny"],
 ): WierszWyniku["oceny"] {
   return [...oceny].sort((a, b) => {
     if (a.ocena !== b.ocena) return b.ocena - a.ocena;
-    return a.uzasadnienie.localeCompare(b.uzasadnienie, "pl");
+    const uzasadnienie = a.uzasadnienie.localeCompare(b.uzasadnienie, "pl");
+    if (uzasadnienie !== 0) return uzasadnienie;
+    return Number(a.zastepcza) - Number(b.zastepcza);
   });
 }
 
@@ -139,7 +148,16 @@ export async function policzIZapisz(db: Db, projektId: string, m: Miesiac, kto: 
   // finałowego w sm_mnozniki), a taki wiersz ma zostać zapisany (z
   // mnoznik=null, wynik=null), nie zniknąć jak oceniający z zewnątrz.
   const aktywniPoId = new Map(aktywni.map((a) => [a.id, a]));
-  const doZapisu = wyniki.filter((w) => aktywniPoId.get(w.czlonekId)?.funkcja !== "zewnetrzny");
+  const doZapisu = wyniki.filter((w) => {
+    const czlonek = aktywniPoId.get(w.czlonekId);
+    // policzWyniki liczy wyniki tylko dla `wszyscy` (czyli `aktywni`) - każdy
+    // wiersz z policzWyniki MUSI mieć odpowiednik w aktywniPoId. Brak go tu
+    // byłby złamaniem tego niezmiennika (błąd w policzWyniki albo w tym, co
+    // mu podaliśmy jako `wszyscy`) - lepiej wywalić się głośno, niż po cichu
+    // zdecydować (np. zapisać albo pominąć) za kogoś, kogo nie rozpoznajemy.
+    if (!czlonek) throw new Error(`policzIZapisz: wynik dla nieznanego członka ${w.czlonekId}`);
+    return czlonek.funkcja !== "zewnetrzny";
+  });
 
   await db.transaction(async (tx) => {
     await tx.query("delete from sm_wyniki where projekt_id = $1 and miesiac = $2", [projektId, m]);
