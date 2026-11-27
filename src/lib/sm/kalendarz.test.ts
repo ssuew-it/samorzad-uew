@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { akcjeCrona, biezaceOkno, miesiaceProjektu, nazwaMiesiaca, oknoDla } from "./kalendarz";
+
+describe("kalendarz okien ocen", () => {
+  describe("oknoDla", () => {
+    it("2026-12: okno otwiera się 1 stycznia 2027 (CET, UTC+1), zamyka 5 stycznia 23:59:59.999", () => {
+      const { otwarcie, zamkniecie } = oknoDla("2026-12");
+      expect(otwarcie.toISOString()).toBe("2026-12-31T23:00:00.000Z");
+      expect(zamkniecie.toISOString()).toBe("2027-01-05T22:59:59.999Z");
+    });
+
+    it("2027-03: otwarcie 1 kwietnia już w czasie letnim (CEST, UTC+2)", () => {
+      const { otwarcie } = oknoDla("2027-03");
+      expect(otwarcie.toISOString()).toBe("2027-03-31T22:00:00.000Z");
+    });
+  });
+
+  describe("biezaceOkno", () => {
+    it("5 stycznia 23:30 w Warszawie (22:30 UTC) - okno jeszcze otwarte, miesiąc oceniany to grudzień", () => {
+      expect(biezaceOkno(new Date("2027-01-05T22:30:00Z"))).toEqual({ miesiac: "2026-12", otwarte: true });
+    });
+
+    it("6 stycznia 00:30 w Warszawie (23:30 UTC dnia poprzedniego) - okno już zamknięte", () => {
+      expect(biezaceOkno(new Date("2027-01-05T23:30:00Z"))).toEqual({ miesiac: "2026-12", otwarte: false });
+    });
+  });
+
+  describe("akcjeCrona", () => {
+    it("1 stycznia (Warszawa) -> otwarcie", () => {
+      expect(akcjeCrona(new Date("2027-01-01T10:00:00Z"))).toEqual(["otwarcie"]);
+    });
+
+    it("4 stycznia (Warszawa) -> przypomnienie", () => {
+      expect(akcjeCrona(new Date("2027-01-04T10:00:00Z"))).toEqual(["przypomnienie"]);
+    });
+
+    it("5 stycznia (Warszawa) -> brak akcji", () => {
+      expect(akcjeCrona(new Date("2027-01-05T10:00:00Z"))).toEqual([]);
+    });
+
+    it("6 stycznia (Warszawa) -> wyniki", () => {
+      expect(akcjeCrona(new Date("2027-01-06T10:00:00Z"))).toEqual(["wyniki"]);
+    });
+
+    it("20 stycznia (Warszawa) -> wyniki", () => {
+      expect(akcjeCrona(new Date("2027-01-20T10:00:00Z"))).toEqual(["wyniki"]);
+    });
+  });
+
+  describe("miesiaceProjektu", () => {
+    it("2026-11 do 2027-02 daje 4 miesiące po kolei", () => {
+      expect(miesiaceProjektu("2026-11", "2027-02")).toEqual(["2026-11", "2026-12", "2027-01", "2027-02"]);
+    });
+
+    it("ten sam miesiąc jako start i koniec daje jeden element", () => {
+      expect(miesiaceProjektu("2027-01", "2027-01")).toEqual(["2027-01"]);
+    });
+  });
+
+  describe("nazwaMiesiaca", () => {
+    it("pl: mianownik, małą literą", () => {
+      expect(nazwaMiesiaca("2026-12", "pl")).toBe("grudzień 2026");
+    });
+
+    it("en", () => {
+      expect(nazwaMiesiaca("2026-12", "en")).toBe("December 2026");
+    });
+
+    it("pl: styczeń", () => {
+      expect(nazwaMiesiaca("2027-01", "pl")).toBe("styczeń 2027");
+    });
+  });
+});

@@ -1,0 +1,153 @@
+// Kalendarz okien ocen systemu motywacyjnego: liczy okna otwarcia/zamknięcia
+// w czasie Europe/Warsaw (CET/CEST) bez zewnętrznych bibliotek dat.
+// Czysta logika, bez I/O.
+
+import type { Miesiac } from "./zasady";
+
+export type AkcjaCrona = "otwarcie" | "przypomnienie" | "wyniki";
+
+interface RokMiesiac {
+  rok: number;
+  miesiac: number; // 1-12
+}
+
+function parsujMiesiac(m: Miesiac): RokMiesiac {
+  const [rok, miesiac] = m.split("-").map(Number);
+  return { rok, miesiac };
+}
+
+function formatujMiesiac({ rok, miesiac }: RokMiesiac): Miesiac {
+  return `${rok}-${String(miesiac).padStart(2, "0")}`;
+}
+
+/** Miesiąc kalendarzowy następujący po danym (grudzień + 1 = styczeń roku kolejnego). */
+function nastepnyMiesiac({ rok, miesiac }: RokMiesiac): RokMiesiac {
+  return miesiac === 12 ? { rok: rok + 1, miesiac: 1 } : { rok, miesiac: miesiac + 1 };
+}
+
+/** Miesiąc kalendarzowy poprzedzający dany (styczeń - 1 = grudzień roku poprzedniego). */
+function poprzedniMiesiac({ rok, miesiac }: RokMiesiac): RokMiesiac {
+  return miesiac === 1 ? { rok: rok - 1, miesiac: 12 } : { rok, miesiac: miesiac - 1 };
+}
+
+/**
+ * Przesunięcie strefy Europe/Warsaw (w minutach, dodatnie dla czasu na wschód
+ * od UTC) obowiązujące w chwili danego instantu UTC. CET = 60, CEST = 120.
+ */
+function przesunięcieWarszawyMinuty(instant: Date): number {
+  const dtf = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Warsaw",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+  const wartosci: Partial<Record<string, string>> = {};
+  for (const czesc of dtf.formatToParts(instant)) {
+    if (czesc.type !== "literal") wartosci[czesc.type] = czesc.value;
+  }
+  const jakoUtc = Date.UTC(
+    Number(wartosci.year),
+    Number(wartosci.month) - 1,
+    Number(wartosci.day),
+    Number(wartosci.hour),
+    Number(wartosci.minute),
+    Number(wartosci.second),
+  );
+  return Math.round((jakoUtc - instant.getTime()) / 60000);
+}
+
+/** Zamienia datę/czas lokalny w Warszawie na instant UTC (uwzględnia CET/CEST). */
+function warszawaNaUtc(rok: number, miesiac: number, dzien: number, godzina: number, minuta: number, sekunda: number, ms: number): Date {
+  const przyblizenie = new Date(Date.UTC(rok, miesiac - 1, dzien, godzina, minuta, sekunda, ms));
+  const przesuniecie = przesunięcieWarszawyMinuty(przyblizenie);
+  return new Date(przyblizenie.getTime() - przesuniecie * 60000);
+}
+
+/** Dzień i miesiąc kalendarzowy w Warszawie dla danego instantu. */
+function warszawaDataLokalna(now: Date): { rok: number; miesiac: number; dzien: number } {
+  const [rokStr, miesiacStr, dzienStr] = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw" })
+    .format(now)
+    .split("-");
+  return { rok: Number(rokStr), miesiac: Number(miesiacStr), dzien: Number(dzienStr) };
+}
+
+/**
+ * Okno oceny za miesiąc `m`: od 1. dnia następnego miesiąca 00:00:00.000 do
+ * 5. dnia tego samego (następnego) miesiąca 23:59:59.999, czas Europe/Warsaw.
+ */
+export function oknoDla(m: Miesiac): { otwarcie: Date; zamkniecie: Date } {
+  const { rok, miesiac } = nastepnyMiesiac(parsujMiesiac(m));
+  return {
+    otwarcie: warszawaNaUtc(rok, miesiac, 1, 0, 0, 0, 0),
+    zamkniecie: warszawaNaUtc(rok, miesiac, 5, 23, 59, 59, 999),
+  };
+}
+
+/**
+ * Bieżące okno względem chwili `now`: miesiąc oceniany to miesiąc poprzedzający
+ * kalendarzowy miesiąc w Warszawie; okno otwarte, gdy dzień warszawski to 1-5.
+ */
+export function biezaceOkno(now: Date): { miesiac: Miesiac; otwarte: boolean } {
+  const { rok, miesiac, dzien } = warszawaDataLokalna(now);
+  const oceniany = poprzedniMiesiac({ rok, miesiac });
+  return {
+    miesiac: formatujMiesiac(oceniany),
+    otwarte: dzien >= 1 && dzien <= 5,
+  };
+}
+
+/**
+ * Akcje crona na dany dzień (czas Warszawy): 1 -> otwarcie, 4 -> przypomnienie,
+ * >=6 -> wyniki (idempotencję przy wielokrotnym wywołaniu zapewnia Task 9).
+ */
+export function akcjeCrona(now: Date): AkcjaCrona[] {
+  const { dzien } = warszawaDataLokalna(now);
+  if (dzien === 1) return ["otwarcie"];
+  if (dzien === 4) return ["przypomnienie"];
+  if (dzien >= 6) return ["wyniki"];
+  return [];
+}
+
+/** Lista miesięcy projektu od `start` do `final` włącznie, po kolei. */
+export function miesiaceProjektu(start: Miesiac, final: Miesiac): Miesiac[] {
+  const wynik: Miesiac[] = [];
+  let bieżący = parsujMiesiac(start);
+  const koniec = formatujMiesiac(parsujMiesiac(final));
+
+  while (formatujMiesiac(bieżący) <= koniec) {
+    wynik.push(formatujMiesiac(bieżący));
+    if (formatujMiesiac(bieżący) === koniec) break;
+    bieżący = nastepnyMiesiac(bieżący);
+  }
+
+  return wynik;
+}
+
+const NAZWY_PL = [
+  "styczeń",
+  "luty",
+  "marzec",
+  "kwiecień",
+  "maj",
+  "czerwiec",
+  "lipiec",
+  "sierpień",
+  "wrzesień",
+  "październik",
+  "listopad",
+  "grudzień",
+];
+
+/** Nazwa miesiąca w mianowniku: „grudzień 2026” (pl) / „December 2026” (en). */
+export function nazwaMiesiaca(m: Miesiac, locale: "pl" | "en"): string {
+  const { rok, miesiac } = parsujMiesiac(m);
+  if (locale === "pl") {
+    return `${NAZWY_PL[miesiac - 1]} ${rok}`;
+  }
+  const nazwaEn = new Intl.DateTimeFormat("en", { month: "long" }).format(new Date(Date.UTC(rok, miesiac - 1, 1)));
+  return `${nazwaEn} ${rok}`;
+}
