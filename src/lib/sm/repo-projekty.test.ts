@@ -1,7 +1,16 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BazaTestowa } from "./testowa-baza";
 import { wstawFixture, type FixtureIds } from "./fixture-testowa";
-import { listaProjektow, pytania, skladProjektu, usunPytanie, zapiszPytanie, zapiszProjekt } from "./repo-projekty";
+import {
+  dodajCzlonka,
+  listaProjektow,
+  pytania,
+  skladProjektu,
+  usunPytanie,
+  zakonczOkres,
+  zapiszPytanie,
+  zapiszProjekt,
+} from "./repo-projekty";
 import { nowaBazaTestowa } from "./testowa-baza";
 
 // PGlite (wasm Postgres) startuje wolniej niż typowy unit test, a `beforeAll`
@@ -142,6 +151,119 @@ describe("zapiszPytanie", () => {
 
     const lista = await pytania(db, ids.mosty.projektId);
     expect(lista.find((p) => p.id === wMostach.id)?.tresc).toBe("Pytanie Mostów");
+  });
+});
+
+describe("dodajCzlonka", () => {
+  it("nakładający się okres dla tego samego e-maila (bez do_miesiaca) -> nakladajace_okresy, nic nie zapisane", async () => {
+    const przed = await skladProjektu(db, ids.mosty.projektId);
+
+    // kg@... jest już w składzie od 2026-11 bez końca - każdy nowy okres dla
+    // tego e-maila nakłada się, bo "bez końca" obejmuje każdą przyszłą datę.
+    const wynik = await dodajCzlonka(db, ids.mosty.projektId, {
+      email: "KG@Samorzad.UE.wroc.PL",
+      imieNazwisko: "Anna Koordynatorska (drugi okres)",
+      funkcja: "wice",
+      pion: null,
+      odMiesiaca: "2027-02",
+      doMiesiaca: null,
+    });
+
+    expect(wynik).toEqual({ ok: false, blad: "nakladajace_okresy" });
+    expect(await skladProjektu(db, ids.mosty.projektId)).toHaveLength(przed.length);
+  });
+
+  it("nakładające się okresy z konkretnymi datami (do_miesiaca obu stron) -> nakladajace_okresy", async () => {
+    const zakonczenie = await zakonczOkres(db, ids.mosty.kg, "2027-03");
+    expect(zakonczenie).toEqual({ ok: true });
+
+    // Istniejący okres kg: 2026-11 do 2027-03. Nowy: 2027-01 do 2027-06 - nakłada się.
+    const wynik = await dodajCzlonka(db, ids.mosty.projektId, {
+      email: "kg@samorzad.ue.wroc.pl",
+      imieNazwisko: "Anna Koordynatorska (drugi okres)",
+      funkcja: "wice",
+      pion: null,
+      odMiesiaca: "2027-01",
+      doMiesiaca: "2027-06",
+    });
+
+    expect(wynik).toEqual({ ok: false, blad: "nakladajace_okresy" });
+  });
+
+  it("sąsiadujące (niepokrywające się) okresy dla tego samego e-maila -> ok", async () => {
+    const zakonczenie = await zakonczOkres(db, ids.mosty.kg, "2027-01");
+    expect(zakonczenie).toEqual({ ok: true });
+
+    // Stary okres kończy się 2027-01, nowy zaczyna się 2027-02 - brak nakładania.
+    const wynik = await dodajCzlonka(db, ids.mosty.projektId, {
+      email: "kg@samorzad.ue.wroc.pl",
+      imieNazwisko: "Anna Koordynatorska (drugi okres)",
+      funkcja: "wice",
+      pion: null,
+      odMiesiaca: "2027-02",
+      doMiesiaca: null,
+    });
+
+    expect(wynik.ok).toBe(true);
+    expect(await skladProjektu(db, ids.mosty.projektId)).toHaveLength(10);
+  });
+
+  it("ten sam e-mail w INNYM projekcie nie nakłada się (sprawdzenie jest per projekt)", async () => {
+    const wynik = await dodajCzlonka(db, ids.dniAdaptacyjne.projektId, {
+      email: "kg@samorzad.ue.wroc.pl",
+      imieNazwisko: "Anna Koordynatorska (inny projekt)",
+      funkcja: "zewnetrzny",
+      pion: null,
+      odMiesiaca: "2026-10",
+      doMiesiaca: null,
+    });
+
+    expect(wynik.ok).toBe(true);
+  });
+
+  it("inny e-mail w tym samym okresie -> ok (sprawdzenie jest per e-mail)", async () => {
+    const wynik = await dodajCzlonka(db, ids.mosty.projektId, {
+      email: "nowa.osoba@samorzad.ue.wroc.pl",
+      imieNazwisko: "Nowa Osoba",
+      funkcja: "team",
+      pion: "Logistyka",
+      odMiesiaca: "2026-11",
+      doMiesiaca: null,
+    });
+
+    expect(wynik.ok).toBe(true);
+  });
+});
+
+describe("zakonczOkres", () => {
+  it("nieznany czlonekId -> nie_znaleziono", async () => {
+    const wynik = await zakonczOkres(db, "00000000-0000-0000-0000-000000000000", "2026-12");
+    expect(wynik).toEqual({ ok: false, blad: "nie_znaleziono" });
+  });
+
+  it("doMiesiaca wcześniejszy niż odMiesiaca danej osoby -> zly_zakres, nic nie zmienione", async () => {
+    // kg@... ma odMiesiaca "2026-11" w fixture.
+    const wynik = await zakonczOkres(db, ids.mosty.kg, "2026-10");
+    expect(wynik).toEqual({ ok: false, blad: "zly_zakres" });
+
+    const sklad = await skladProjektu(db, ids.mosty.projektId);
+    expect(sklad.find((c) => c.id === ids.mosty.kg)?.doMiesiaca).toBeNull();
+  });
+
+  it("doMiesiaca równy odMiesiaca jest poprawny (okres jednomiesięczny)", async () => {
+    const wynik = await zakonczOkres(db, ids.mosty.kg, "2026-11");
+    expect(wynik).toEqual({ ok: true });
+
+    const sklad = await skladProjektu(db, ids.mosty.projektId);
+    expect(sklad.find((c) => c.id === ids.mosty.kg)?.doMiesiaca).toBe("2026-11");
+  });
+
+  it("poprawny zakres kończy okres", async () => {
+    const wynik = await zakonczOkres(db, ids.mosty.kg, "2026-12");
+    expect(wynik).toEqual({ ok: true });
+
+    const sklad = await skladProjektu(db, ids.mosty.projektId);
+    expect(sklad.find((c) => c.id === ids.mosty.kg)?.doMiesiaca).toBe("2026-12");
   });
 });
 

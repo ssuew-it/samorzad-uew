@@ -105,7 +105,45 @@ export async function skladProjektu(db: Db, projektId: string): Promise<CzlonekO
   return wiersze.map(czlonekOkresZWiersza);
 }
 
-export async function dodajCzlonka(db: Db, projektId: string, c: Omit<CzlonekOkres, "id">): Promise<string> {
+// Sentinel "bez końca" - pozwala porównywać `doMiesiaca === null` (żaden
+// koniec) z konkretnymi miesiącami przez proste porównanie leksykograficzne
+// stringów "YYYY-MM" (rok/miesiąc o stałej szerokości sortują się tak samo
+// jak liczby). "9999-12" jest później niż każdy realny miesiąc projektu.
+const BEZ_KONCA: Miesiac = "9999-12";
+
+/** Czy dwa okresy [od1,do1] i [od2,do2] (do = null -> bez końca) się nakładają - WŁĄCZNIE z końcami (sąsiadujące okresy, np. do=2027-01 i od=2027-02, się NIE nakładają). */
+function okresyNakladajaSie(
+  od1: Miesiac,
+  do1: Miesiac | null,
+  od2: Miesiac,
+  do2: Miesiac | null,
+): boolean {
+  const koniec1 = do1 ?? BEZ_KONCA;
+  const koniec2 = do2 ?? BEZ_KONCA;
+  return od1 <= koniec2 && od2 <= koniec1;
+}
+
+/**
+ * Dodaje osobę do składu projektu. Odrzuca, gdy jej okres nakłada się z
+ * innym okresem TEGO SAMEGO e-maila w TYM SAMYM projekcie (dopasowanie e-maila
+ * bez względu na wielkość liter) - specyfikacja: „jedna funkcja (i jeden
+ * pion) na osobę w danym miesiącu”. Sąsiadujące okresy (stary kończy się w
+ * miesiącu X, nowy zaczyna się w X+1) są dozwolone - to właśnie sposób na
+ * zmianę funkcji w trakcie projektu (zakończenie starego okresu + nowy okres
+ * od następnego miesiąca).
+ */
+export async function dodajCzlonka(
+  db: Db,
+  projektId: string,
+  c: Omit<CzlonekOkres, "id">,
+): Promise<{ ok: true; id: string } | { ok: false; blad: "nakladajace_okresy" }> {
+  const istniejacy = await skladProjektu(db, projektId);
+  const email = c.email.trim().toLowerCase();
+  const nakladaSie = istniejacy.some(
+    (o) => o.email.toLowerCase() === email && okresyNakladajaSie(c.odMiesiaca, c.doMiesiaca, o.odMiesiaca, o.doMiesiaca),
+  );
+  if (nakladaSie) return { ok: false, blad: "nakladajace_okresy" };
+
   const [wiersz] = await db.query<{ id: string }>(
     `insert into sm_czlonkowie (projekt_id, email, imie_nazwisko, funkcja, pion, od_miesiaca, do_miesiaca)
      values ($1, $2, $3, $4, $5, $6, $7)
@@ -113,11 +151,30 @@ export async function dodajCzlonka(db: Db, projektId: string, c: Omit<CzlonekOkr
     [projektId, c.email, c.imieNazwisko, c.funkcja, c.pion, c.odMiesiaca, c.doMiesiaca],
   );
   if (!wiersz) throw new Error("dodajCzlonka: insert nie zwrócił id");
-  return wiersz.id;
+  return { ok: true, id: wiersz.id };
 }
 
-export async function zakonczOkres(db: Db, czlonekId: string, doMiesiaca: Miesiac): Promise<void> {
+/**
+ * Kończy okres danej osoby w składzie od miesiąca `doMiesiaca` (włącznie).
+ * Odrzuca nieznane `czlonekId` oraz `doMiesiaca` wcześniejszy niż `odMiesiaca`
+ * tej osoby (odwrócony zakres zostawiłby ją bez wyniku w KAŻDYM miesiącu -
+ * `aktywniWMiesiacu` filtruje po `odMiesiaca <= m <= doMiesiaca`, co dla
+ * `doMiesiaca < odMiesiaca` nie jest prawdziwe dla żadnego `m`).
+ */
+export async function zakonczOkres(
+  db: Db,
+  czlonekId: string,
+  doMiesiaca: Miesiac,
+): Promise<{ ok: true } | { ok: false; blad: "nie_znaleziono" | "zly_zakres" }> {
+  const [wiersz] = await db.query<{ od_miesiaca: Miesiac }>(
+    "select od_miesiaca from sm_czlonkowie where id = $1",
+    [czlonekId],
+  );
+  if (!wiersz) return { ok: false, blad: "nie_znaleziono" };
+  if (doMiesiaca < wiersz.od_miesiaca) return { ok: false, blad: "zly_zakres" };
+
   await db.query("update sm_czlonkowie set do_miesiaca = $2 where id = $1", [czlonekId, doMiesiaca]);
+  return { ok: true };
 }
 
 export interface Pytanie {

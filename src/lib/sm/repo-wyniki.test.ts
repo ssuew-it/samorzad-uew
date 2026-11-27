@@ -114,7 +114,7 @@ describe("policzIZapisz", () => {
 
     // Projektowiec dopisuje nowego członka Teamu (pion "Program", jak cz1)
     // do składu grudnia PO złożeniu formularza przez Wice.
-    const team2 = await dodajCzlonka(db, projektId, {
+    const dodanyTeam2 = await dodajCzlonka(db, projektId, {
       email: "da.team2@samorzad.ue.wroc.pl",
       imieNazwisko: "Piotr Nowy",
       funkcja: "team",
@@ -122,6 +122,9 @@ describe("policzIZapisz", () => {
       odMiesiaca: "2026-12",
       doMiesiaca: null,
     });
+    expect(dodanyTeam2.ok).toBe(true);
+    if (!dodanyTeam2.ok) return;
+    const team2 = dodanyTeam2.id;
 
     // Reszta formularzy jest składana PO dopisaniu team2, więc musi go
     // uwzględniać tam, gdzie wynika to z aktualnej macierzy kogoOcenia

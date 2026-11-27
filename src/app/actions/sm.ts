@@ -184,7 +184,7 @@ export async function zapiszProjektAkcja(formData: FormData): Promise<ZapiszProj
 
 export type DodajCzlonkaResult =
   | { status: "ok"; id: string }
-  | { status: "zle_dane" }
+  | { status: "zle_dane" | "nakladajace_okresy" }
   | { status: "unauthorized" | "forbidden" | "not_configured" | "error" };
 
 export async function dodajCzlonkaAkcja(formData: FormData): Promise<DodajCzlonkaResult> {
@@ -217,9 +217,11 @@ export async function dodajCzlonkaAkcja(formData: FormData): Promise<DodajCzlonk
       doMiesiaca: doMiesiacaBrut ? doMiesiacaBrut : null,
     };
 
-    const id = await dodajCzlonka(bramka.db, projektId, dane);
+    const wynik = await dodajCzlonka(bramka.db, projektId, dane);
+    if (!wynik.ok) return { status: wynik.blad };
+
     odswiezStronySm();
-    return { status: "ok", id };
+    return { status: "ok", id: wynik.id };
   } catch (error) {
     console.error("[sm] Błąd dodania osoby do składu", { error });
     return { status: "error" };
@@ -232,7 +234,7 @@ export async function dodajCzlonkaAkcja(formData: FormData): Promise<DodajCzlonk
 
 export type ZakonczOkresResult =
   | { status: "ok" }
-  | { status: "zle_dane" }
+  | { status: "zle_dane" | "nie_znaleziono" | "zly_zakres" }
   | { status: "unauthorized" | "forbidden" | "not_configured" | "error" };
 
 export async function zakonczOkresAkcja(formData: FormData): Promise<ZakonczOkresResult> {
@@ -246,7 +248,9 @@ export async function zakonczOkresAkcja(formData: FormData): Promise<ZakonczOkre
     if (!jestUuid(czlonekId)) return { status: "zle_dane" };
     if (!jestMiesiacem(doMiesiaca)) return { status: "zle_dane" };
 
-    await zakonczOkres(bramka.db, czlonekId, doMiesiaca);
+    const wynik = await zakonczOkres(bramka.db, czlonekId, doMiesiaca);
+    if (!wynik.ok) return { status: wynik.blad };
+
     odswiezStronySm();
     return { status: "ok" };
   } catch (error) {
