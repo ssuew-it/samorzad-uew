@@ -60,7 +60,12 @@ function przesunięcieWarszawyMinuty(instant: Date): number {
   return Math.round((jakoUtc - instant.getTime()) / 60000);
 }
 
-/** Zamienia datę/czas lokalny w Warszawie na instant UTC (uwzględnia CET/CEST). */
+/**
+ * Zamienia datę/czas lokalny w Warszawie na instant UTC (uwzględnia CET/CEST).
+ * Korekta przesunięcia jest dokładna tylko poza dniem zmiany czasu (ostatnia
+ * niedziela marca/października) - wszyscy wywołujący w tym pliku podają tu
+ * zawsze dzień 1 albo 5 miesiąca, które nigdy nie wypadają w tym oknie.
+ */
 function warszawaNaUtc(rok: number, miesiac: number, dzien: number, godzina: number, minuta: number, sekunda: number, ms: number): Date {
   const przyblizenie = new Date(Date.UTC(rok, miesiac - 1, dzien, godzina, minuta, sekunda, ms));
   const przesuniecie = przesunięcieWarszawyMinuty(przyblizenie);
@@ -112,7 +117,11 @@ export function akcjeCrona(now: Date): AkcjaCrona[] {
   return [];
 }
 
-/** Lista miesięcy projektu od `start` do `final` włącznie, po kolei. */
+/**
+ * Lista miesięcy projektu od `start` do `final` włącznie, po kolei.
+ * Zakłada `final >= start` (chronologicznie) - przy odwrotnej kolejności
+ * zwraca po prostu listę pustą, bez walidacji czy komunikatu o błędzie.
+ */
 export function miesiaceProjektu(start: Miesiac, final: Miesiac): Miesiac[] {
   const wynik: Miesiac[] = [];
   let bieżący = parsujMiesiac(start);
@@ -148,6 +157,10 @@ export function nazwaMiesiaca(m: Miesiac, locale: "pl" | "en"): string {
   if (locale === "pl") {
     return `${NAZWY_PL[miesiac - 1]} ${rok}`;
   }
-  const nazwaEn = new Intl.DateTimeFormat("en", { month: "long" }).format(new Date(Date.UTC(rok, miesiac - 1, 1)));
+  // timeZone: "UTC" jest wymagane - bez tego host w strefie na zachód od UTC
+  // (np. US) sformatowałby datę jako poprzedni dzień/miesiąc w swojej strefie.
+  const nazwaEn = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(rok, miesiac - 1, 1)),
+  );
   return `${nazwaEn} ${rok}`;
 }

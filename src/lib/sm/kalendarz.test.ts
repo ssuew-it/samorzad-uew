@@ -69,5 +69,35 @@ describe("kalendarz okien ocen", () => {
     it("pl: styczeń", () => {
       expect(nazwaMiesiaca("2027-01", "pl")).toBe("styczeń 2027");
     });
+
+    it("en: wszystkie 12 miesięcy", () => {
+      const oczekiwane = [
+        "January 2027",
+        "February 2027",
+        "March 2027",
+        "April 2027",
+        "May 2027",
+        "June 2027",
+        "July 2027",
+        "August 2027",
+        "September 2027",
+        "October 2027",
+        "November 2027",
+        "December 2027",
+      ];
+      const otrzymane = oczekiwane.map((_, i) => nazwaMiesiaca(`2027-${String(i + 1).padStart(2, "0")}`, "en"));
+      expect(otrzymane).toEqual(oczekiwane);
+    });
+
+    it("en: nie zależy od strefy czasowej hosta (regression - bez timeZone: UTC host na zachód od UTC pokazałby poprzedni miesiąc)", () => {
+      const oryginalnaStrefa = process.env.TZ;
+      process.env.TZ = "America/Los_Angeles";
+      try {
+        expect(nazwaMiesiaca("2026-12", "en")).toBe("December 2026");
+        expect(nazwaMiesiaca("2027-01", "en")).toBe("January 2027");
+      } finally {
+        process.env.TZ = oryginalnaStrefa;
+      }
+    });
   });
 });
