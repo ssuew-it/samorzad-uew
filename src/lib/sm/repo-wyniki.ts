@@ -60,6 +60,46 @@ function naData(v: unknown): Date {
   return v instanceof Date ? v : new Date(v as string);
 }
 
+// Sortowanie widoku KG: `od` jest już `null`, ale KG zna skład projektu i
+// stałą zasadę kto-kogo-ocenia, więc sama KOLEJNOŚĆ wierszy (dotąd: po roli
+// rater'a, patrz sortujCzlonkow) wystarczyłaby, żeby odgadnąć, która ocena
+// jest od kogo. Dlatego widok KG sortujemy po treści, nie po roli/nazwisku
+// oceniającego.
+function sortujOcenyAnonimowo(
+  oceny: WierszWyniku["oceny"],
+): WierszWyniku["oceny"] {
+  return [...oceny].sort((a, b) => {
+    if (a.ocena !== b.ocena) return b.ocena - a.ocena;
+    return a.uzasadnienie.localeCompare(b.uzasadnienie, "pl");
+  });
+}
+
+function sortujOdpowiedziAnonimowo(
+  lista: WierszWyniku["odpowiedzi"],
+): WierszWyniku["odpowiedzi"] {
+  return [...lista].sort((a, b) => {
+    const roznica = a.pytanie.localeCompare(b.pytanie, "pl");
+    if (roznica !== 0) return roznica;
+    return a.odpowiedz.localeCompare(b.odpowiedz, "pl");
+  });
+}
+
+function sortujKomentarzeAnonimowo(
+  lista: WynikiProjektu["komentarze"],
+): WynikiProjektu["komentarze"] {
+  return [...lista].sort((a, b) => a.tekst.localeCompare(b.tekst, "pl"));
+}
+
+function sortujSondazAnonimowo(
+  lista: WynikiProjektu["sondaz"],
+): WynikiProjektu["sondaz"] {
+  return [...lista].sort((a, b) => {
+    const roznica = a.pytanie.localeCompare(b.pytanie, "pl");
+    if (roznica !== 0) return roznica;
+    return a.odpowiedz.localeCompare(b.odpowiedz, "pl");
+  });
+}
+
 // ---------------------------------------------------------------------------
 // policzIZapisz
 // ---------------------------------------------------------------------------
@@ -69,8 +109,9 @@ function naData(v: unknown): Date {
  * aktualnego składu projektu i aktualnej tabeli mnożników), zamienia
  * poprzednie wiersze `sm_wyniki` dla (projekt, miesiąc) na nowe i dopisuje
  * wpis do historii przeliczeń (`sm_przeliczenia`: kto, kiedy = now()).
- * Wszystko w jednej transakcji. Oceniający z zewnątrz nie ma wyniku
- * (policzWyniki zwraca dla niego wiersz z mnoznik=null - taki wiersz pomijamy).
+ * Wszystko w jednej transakcji. Oceniający z zewnątrz nie ma wyniku (jego
+ * wiersz pomijamy po `funkcja`, nie po `mnoznik === null` - mnożnik bywa
+ * `null` też dla realnych członków, np. grupa bez mnożnika finałowego).
  */
 export async function policzIZapisz(db: Db, projektId: string, m: Miesiac, kto: string): Promise<void> {
   const p = await projekt(db, projektId);
@@ -92,9 +133,13 @@ export async function policzIZapisz(db: Db, projektId: string, m: Miesiac, kto: 
     polowa: p.startWPolowie && m === p.startMiesiac,
   });
 
-  // Oceniający z zewnątrz (i każdy, komu nie przypisano mnożnika) nie ma
-  // wyniku - do sm_wyniki zapisujemy tylko wiersze z policzonym mnożnikiem.
-  const doZapisu = wyniki.filter((w) => w.mnoznik !== null);
+  // Oceniający z zewnątrz nie ma wyniku - tylko jego wiersz pomijamy przy
+  // zapisie. UWAGA: nie filtrujemy po `mnoznik !== null` - mnożnik bywa
+  // `null` też dla realnych członków (np. grupa "zarząd" bez mnożnika
+  // finałowego w sm_mnozniki), a taki wiersz ma zostać zapisany (z
+  // mnoznik=null, wynik=null), nie zniknąć jak oceniający z zewnątrz.
+  const aktywniPoId = new Map(aktywni.map((a) => [a.id, a]));
+  const doZapisu = wyniki.filter((w) => aktywniPoId.get(w.czlonekId)?.funkcja !== "zewnetrzny");
 
   await db.transaction(async (tx) => {
     await tx.query("delete from sm_wyniki where projekt_id = $1 and miesiac = $2", [projektId, m]);
@@ -245,14 +290,20 @@ function budujWierszWyniku(
   // (ta sama reguła, która liczyła wynik) - niezależnie, czy oddał formularz.
   const docelowiRaterzy = sortujCzlonkow(aktywni.filter((a) => kogoOcenia(a, aktywni).some((d) => d.id === czlonek.id)));
 
-  const oceny = docelowiRaterzy.map((rater) => {
+  const oceny = docelowiRaterzy.flatMap((rater) => {
     const od = czlonekMap.get(rater.id) ?? null;
     if (przeslaliId.has(rater.id)) {
       const wiersz = dane.oceny.find((o) => o.oceniajacyId === rater.id && o.ocenianyId === czlonek.id);
-      return { od, ocena: wiersz?.ocena ?? 5, uzasadnienie: wiersz?.uzasadnienie ?? "", zastepcza: false };
+      // Rater oddał formularz, ale nie ma w nim oceny tej osoby - typowo gdy
+      // osobę dopisano do składu PO złożeniu formularza przez rater'a (stary
+      // formularz miał inną, krótszą listę). policzWyniki (zasady.ts) taką
+      // ocenę po prostu nie liczy do średniej - tu też jej nie wymyślamy
+      // (żadna "5", żadne zastepcza) - wiersza po prostu nie pokazujemy.
+      if (!wiersz) return [];
+      return [{ od, ocena: wiersz.ocena, uzasadnienie: wiersz.uzasadnienie, zastepcza: false }];
     }
     // Kara za brak oceny: ta osoba dostaje od rater'a zastępczą ocenę 5.
-    return { od, ocena: 5, uzasadnienie: "", zastepcza: true };
+    return [{ od, ocena: 5, uzasadnienie: "", zastepcza: true }];
   });
 
   const odpowiedzi = dane.odpowiedzi
@@ -312,7 +363,10 @@ export async function wynikiPelne(
 /**
  * Widok wyników miesiąca dla KG projektu: bez własnego wiersza (swoich ocen,
  * uzasadnień i odpowiedzi o sobie KG nie widzi - usuwają się razem z jego
- * wierszem), i bez nazwisk oceniających - każde `od` ustawione na `null`.
+ * wierszem), i bez możliwości rozpoznania oceniającego - każde `od` jest
+ * `null`, a listy (oceny/odpowiedzi/komentarze/sondaż) są sortowane po
+ * TREŚCI, nie po roli/nazwisku oceniającego (inaczej sama kolejność, przy
+ * znanej z góry zasadzie kto-kogo-ocenia, zdradzałaby autora oceny).
  * Autoryzacja (czy wywołujący naprawdę jest tym KG) nie jest tu sprawdzana -
  * to robi wywołujący (Task 6); tu tylko kształtujemy dane dla podanego e-maila.
  * `null`, jeśli miesiąc nie został policzony albo podany e-mail nie jest KG
@@ -328,16 +382,20 @@ export async function wynikiDlaKg(db: Db, projektId: string, m: Miesiac, kgEmail
   const kg = aktywni.find((c) => c.funkcja === "kg" && c.email.toLowerCase() === szukanyEmail);
   if (!kg) return null;
 
+  // Filtr po e-mailu (nie po id wiersza KG) - przy nakładających się
+  // okresach (np. przerwa i powrót) ta sama osoba mogłaby mieć więcej niż
+  // jeden wiersz sm_czlonkowie; samo id bieżącego okresu nie wystarczy, żeby
+  // schować WSZYSTKIE jej wiersze.
   const wiersze = pelne.wiersze
-    .filter((w) => w.czlonek.id !== kg.id)
+    .filter((w) => w.czlonek.email.toLowerCase() !== szukanyEmail)
     .map((w) => ({
       ...w,
-      oceny: w.oceny.map((o) => ({ ...o, od: null })),
-      odpowiedzi: w.odpowiedzi.map((o) => ({ ...o, od: null })),
+      oceny: sortujOcenyAnonimowo(w.oceny.map((o) => ({ ...o, od: null }))),
+      odpowiedzi: sortujOdpowiedziAnonimowo(w.odpowiedzi.map((o) => ({ ...o, od: null }))),
     }));
 
-  const komentarze = pelne.komentarze.map((k) => ({ ...k, od: null }));
-  const sondaz = pelne.sondaz.map((s) => ({ ...s, od: null }));
+  const komentarze = sortujKomentarzeAnonimowo(pelne.komentarze.map((k) => ({ ...k, od: null })));
+  const sondaz = sortujSondazAnonimowo(pelne.sondaz.map((s) => ({ ...s, od: null })));
 
   return { wiersze, komentarze, sondaz };
 }

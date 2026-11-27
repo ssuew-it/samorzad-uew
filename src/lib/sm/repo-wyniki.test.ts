@@ -3,7 +3,7 @@ import type { BazaTestowa } from "./testowa-baza";
 import { nowaBazaTestowa } from "./testowa-baza";
 import { wstawFixture, wstawOcenyDniAdaptacyjne, type FixtureIds } from "./fixture-testowa";
 import { zapiszFormularz, type ZgloszenieOcen } from "./repo-oceny";
-import { zakonczOkres, zapiszPytanie } from "./repo-projekty";
+import { dodajCzlonka, zakonczOkres, zapiszPytanie } from "./repo-projekty";
 import { mnozniki, policzIZapisz, wynikiDlaKg, wynikiPelne, zapiszMnoznik } from "./repo-wyniki";
 
 vi.setConfig({ testTimeout: 20000, hookTimeout: 20000 });
@@ -66,6 +66,104 @@ describe("policzIZapisz", () => {
       "2026-12",
     ]);
     expect(przeliczenia).toHaveLength(1);
+  });
+
+  it("zapisuje wiersz z mnoznik=null dla realnego członka, gdy jego grupa nie ma mnożnika finałowego (nie myli tego z zewnętrznym)", async () => {
+    await wstawOcenyDniAdaptacyjne(db, ids);
+
+    // Grupa "zarząd" (wice, cz) dla skali "srednie" traci mnożnik finałowy -
+    // to dane w panelu (edytowalne przez superadmina), nie stała w kodzie.
+    await zapiszMnoznik(db, { skala: "srednie", grupa: "zarzad", zwykly: 1.5, finalowy: null });
+
+    // Grudzień jest miesiącem finałowym Dni Adaptacyjnych (finalMiesiac).
+    await policzIZapisz(db, ids.dniAdaptacyjne.projektId, "2026-12", PROJEKTOWIEC);
+
+    const wiersze = await db.query<{ czlonek_id: string; mnoznik: string | null; wynik: string | null; srednia: string | null }>(
+      "select czlonek_id, mnoznik, wynik, srednia from sm_wyniki where projekt_id = $1 and miesiac = $2",
+      [ids.dniAdaptacyjne.projektId, "2026-12"],
+    );
+
+    // Wice i obaj CZ są w grupie "zarząd" - wiersz musi ISTNIEĆ (to nie
+    // oceniający z zewnątrz), ale z mnoznik=null i wynik=null.
+    for (const idCzlonka of [ids.dniAdaptacyjne.wice, ids.dniAdaptacyjne.cz1, ids.dniAdaptacyjne.cz2]) {
+      const wiersz = wiersze.find((w) => w.czlonek_id === idCzlonka);
+      expect(wiersz).toBeDefined();
+      expect(wiersz?.mnoznik).toBeNull();
+      expect(wiersz?.wynik).toBeNull();
+      // Średnia (z ocen, które realnie dostali) musi zostać policzona mimo braku mnożnika.
+      expect(wiersz?.srednia).not.toBeNull();
+    }
+
+    // KG ma własną grupę (nie "zarząd") - jego wynik się liczy normalnie.
+    const wierszKg = wiersze.find((w) => w.czlonek_id === ids.dniAdaptacyjne.kg);
+    expect(wierszKg?.mnoznik).not.toBeNull();
+    expect(wierszKg?.wynik).not.toBeNull();
+  });
+
+  it("nie wymyśla oceny 5 dla ratera, który oddał formularz, ale nie ocenił tej osoby (np. dopisanej do składu po fakcie)", async () => {
+    const { kg, wice, cz1, cz2, team1, projektId } = ids.dniAdaptacyjne;
+
+    // Wice składa formularz PRZED dopisaniem nowego członka Teamu - jego
+    // lista (4 osoby) jest w tej chwili kompletna i poprawna.
+    await zapiszZaDniAdaptacyjne("da.wice@samorzad.ue.wroc.pl", [
+      { ocenianyId: kg, ocena: 7, uzasadnienie: "" },
+      { ocenianyId: cz1, ocena: 8, uzasadnienie: "" },
+      { ocenianyId: cz2, ocena: 8, uzasadnienie: "" },
+      { ocenianyId: team1, ocena: 8, uzasadnienie: "" },
+    ]);
+
+    // Projektowiec dopisuje nowego członka Teamu (pion "Program", jak cz1)
+    // do składu grudnia PO złożeniu formularza przez Wice.
+    const team2 = await dodajCzlonka(db, projektId, {
+      email: "da.team2@samorzad.ue.wroc.pl",
+      imieNazwisko: "Piotr Nowy",
+      funkcja: "team",
+      pion: "Program",
+      odMiesiaca: "2026-12",
+      doMiesiaca: null,
+    });
+
+    // Reszta formularzy jest składana PO dopisaniu team2, więc musi go
+    // uwzględniać tam, gdzie wynika to z aktualnej macierzy kogoOcenia
+    // (cz1 ma ten sam pion co team2).
+    await zapiszZaDniAdaptacyjne("da.kg@samorzad.ue.wroc.pl", [
+      { ocenianyId: wice, ocena: 8, uzasadnienie: "" },
+      { ocenianyId: cz1, ocena: 8, uzasadnienie: "" },
+      { ocenianyId: cz2, ocena: 8, uzasadnienie: "" },
+    ]);
+    await zapiszZaDniAdaptacyjne("da.cz1@samorzad.ue.wroc.pl", [
+      { ocenianyId: kg, ocena: 7, uzasadnienie: "" },
+      { ocenianyId: wice, ocena: 8, uzasadnienie: "" },
+      { ocenianyId: cz2, ocena: 8, uzasadnienie: "" },
+      { ocenianyId: team1, ocena: 8, uzasadnienie: "" },
+      { ocenianyId: team2, ocena: 8, uzasadnienie: "" },
+    ]);
+    await zapiszZaDniAdaptacyjne("da.cz2@samorzad.ue.wroc.pl", [
+      { ocenianyId: kg, ocena: 7, uzasadnienie: "" },
+      { ocenianyId: wice, ocena: 8, uzasadnienie: "" },
+      { ocenianyId: cz1, ocena: 8, uzasadnienie: "" },
+    ]);
+    await zapiszZaDniAdaptacyjne("da.team1@samorzad.ue.wroc.pl", [
+      { ocenianyId: kg, ocena: 6, uzasadnienie: "" },
+      { ocenianyId: wice, ocena: 8, uzasadnienie: "" },
+      { ocenianyId: cz1, ocena: 8, uzasadnienie: "" },
+    ]);
+    await zapiszZaDniAdaptacyjne("da.wiceprzewodniczaca@samorzad.ue.wroc.pl", [
+      { ocenianyId: kg, ocena: 7, uzasadnienie: "" },
+    ]);
+
+    await policzIZapisz(db, projektId, "2026-12", PROJEKTOWIEC);
+    const wynik = await wynikiPelne(db, projektId, "2026-12");
+
+    // team2 jest w macierzy kogoOcenia ocenianym przez Wice (rates everyone)
+    // i cz1 (ten sam pion) - ale formularz Wice nie zawiera oceny team2
+    // (złożony wcześniej). Taka ocena NIE MOŻE być wymyślona jako 5 -
+    // powinien zostać tylko jeden, realny wpis od cz1.
+    const wierszTeam2 = wynik?.wiersze.find((w) => w.czlonek.id === team2);
+    expect(wierszTeam2).toBeDefined();
+    expect(wierszTeam2?.oceny).toHaveLength(1);
+    expect(wierszTeam2?.oceny[0]).toMatchObject({ ocena: 8, zastepcza: false });
+    expect(wierszTeam2?.oceny[0]?.od?.email).toBe("da.cz1@samorzad.ue.wroc.pl");
   });
 
   it("nie zapisuje wiersza wyniku dla oceniającego z zewnątrz", async () => {
@@ -252,6 +350,60 @@ describe("wynikiDlaKg", () => {
 
     const wynik = await wynikiDlaKg(db, ids.dniAdaptacyjne.projektId, "2026-12", "da.wice@samorzad.ue.wroc.pl");
     expect(wynik).toBeNull();
+  });
+
+  it("kolejność ocen w widoku KG NIE wynika z kolejności (roli) oceniającego - nie zdradza, kto ocenił", async () => {
+    const { kg, wice, cz1, cz2, team1, projektId } = ids.dniAdaptacyjne;
+
+    // KG swojego wiersza w widoku KG nie ma (usuwa się razem z jego
+    // wierszem) - sprawdzamy więc anonimizację na kimś innym, kogo wiersz
+    // ZOSTAJE w widoku: Wice. Raterzy Wice (wg kogoOcenia) to w tej stałej
+    // kolejności (KG, CZ „Łukasz" < CZ „Maria", Team): kg, cz1, cz2, team1.
+    // Oceny dobrane tak, żeby sortowanie "po roli" i "po wartości" dało
+    // RÓŻNĄ kolejność - inaczej test niczego by nie dowodził.
+    await zapiszZaDniAdaptacyjne("da.kg@samorzad.ue.wroc.pl", [
+      { ocenianyId: wice, ocena: 6, uzasadnienie: "" },
+      { ocenianyId: cz1, ocena: 8, uzasadnienie: "" },
+      { ocenianyId: cz2, ocena: 8, uzasadnienie: "" },
+    ]);
+    await zapiszZaDniAdaptacyjne("da.wice@samorzad.ue.wroc.pl", [
+      { ocenianyId: kg, ocena: 7, uzasadnienie: "" },
+      { ocenianyId: cz1, ocena: 8, uzasadnienie: "" },
+      { ocenianyId: cz2, ocena: 8, uzasadnienie: "" },
+      { ocenianyId: team1, ocena: 8, uzasadnienie: "" },
+    ]);
+    await zapiszZaDniAdaptacyjne("da.cz1@samorzad.ue.wroc.pl", [
+      { ocenianyId: kg, ocena: 7, uzasadnienie: "" },
+      { ocenianyId: wice, ocena: 10, uzasadnienie: "" },
+      { ocenianyId: cz2, ocena: 7, uzasadnienie: "" },
+      { ocenianyId: team1, ocena: 7, uzasadnienie: "" },
+    ]);
+    await zapiszZaDniAdaptacyjne("da.cz2@samorzad.ue.wroc.pl", [
+      { ocenianyId: kg, ocena: 7, uzasadnienie: "" },
+      { ocenianyId: wice, ocena: 5, uzasadnienie: "" },
+      { ocenianyId: cz1, ocena: 7, uzasadnienie: "" },
+    ]);
+    await zapiszZaDniAdaptacyjne("da.team1@samorzad.ue.wroc.pl", [
+      { ocenianyId: kg, ocena: 6, uzasadnienie: "" },
+      { ocenianyId: wice, ocena: 9, uzasadnienie: "" },
+      { ocenianyId: cz1, ocena: 8, uzasadnienie: "" },
+    ]);
+    await zapiszZaDniAdaptacyjne("da.wiceprzewodniczaca@samorzad.ue.wroc.pl", [
+      { ocenianyId: kg, ocena: 7, uzasadnienie: "" },
+    ]);
+
+    await policzIZapisz(db, projektId, "2026-12", PROJEKTOWIEC);
+    const wynik = await wynikiDlaKg(db, projektId, "2026-12", "da.kg@samorzad.ue.wroc.pl");
+
+    const wierszWice = wynik?.wiersze.find((w) => w.czlonek.id === wice);
+    expect(wierszWice).toBeDefined();
+
+    const oceny = wierszWice?.oceny.map((o) => o.ocena) ?? [];
+    // Kolejność "po roli" (kg, cz1, cz2, team1) byłaby [6, 10, 5, 9] -
+    // widok KG musi dać inną kolejność (tu: malejąco po ocenie).
+    expect(oceny).not.toEqual([6, 10, 5, 9]);
+    expect(oceny).toEqual([10, 9, 6, 5]);
+    expect(wierszWice?.oceny.every((o) => o.od === null)).toBe(true);
   });
 });
 
