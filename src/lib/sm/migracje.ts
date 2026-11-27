@@ -176,6 +176,12 @@ export async function migruj(db: Db): Promise<void> {
 // `Db.query` jest myślane jako jedno polecenie (tak zachowuje się PGlite -
 // wiele poleceń naraz ma dopiero `exec`), więc migracje z wielu `create table`
 // dzielimy same, po średnikach - w tym schemacie nie występują w literałach.
+//
+// UWAGA przy pisaniu kolejnych migracji: ten podział jest naiwny (goły
+// `split(";")`) - nie rozumie średników wewnątrz łańcuchów tekstowych,
+// komentarzy SQL, bloków `DO $$ ... $$` ani ciał funkcji (`create function`).
+// Taka migracja wymagałaby innego mechanizmu (albo pisania jej jako jedno
+// polecenie, albo rozbudowania tego parsera).
 function podzielNaPolecenia(sql: string): string[] {
   return sql
     .split(";")

@@ -8,6 +8,12 @@
  * plain Node nie ma). `src/lib/sm/db.ts` ma „server-only” i import tego pliku
  * spoza Next.js by się wysypał.
  *
+ * WYMAGA NODE >= 24: import pliku .ts z .mjs liczy na domyślne „type stripping”
+ * Node (stabilne od 23.6/24 - bez flagi). Na Node 20/22 ten import wybuchnie
+ * surowym błędem parsowania, nie czytelnym komunikatem - stąd `engines.node`
+ * w package.json (Vercel odczytuje to pole i tak czy inaczej ma teraz Node 24
+ * jako domyślny).
+ *
  * Użycie: `vercel env pull`, potem `npm run sm:migrate`.
  */
 import { Pool } from "@neondatabase/serverless";
