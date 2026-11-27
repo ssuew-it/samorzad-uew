@@ -29,6 +29,15 @@ export function getDb(): Promise<Db | null> {
   return instancja;
 }
 
+/**
+ * Chwila bieżąca dla akcji systemu motywacyjnego - na razie zwykłe `new Date()`.
+ * Akcje wołają `await smNow()` (nie `new Date()` wprost), żeby Task 7 mógł tu
+ * podmienić zegar w testach e2e bez zmiany miejsc wywołania.
+ */
+export async function smNow(): Promise<Date> {
+  return new Date();
+}
+
 async function zbudujDb(): Promise<Db | null> {
   const { DATABASE_URL, SM_PGLITE_DIR } = process.env;
 
