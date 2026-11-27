@@ -13,6 +13,10 @@ import { aktywniWMiesiacu, kogoOcenia, type Czlonek, type Miesiac } from "./zasa
 // tego, co ktoś napisał bez ostrzeżenia.
 const LIMIT_TEKSTU = 2000;
 
+// Odpowiedź na pytanie typu "skala" to liczba całkowita 0-10 zapisana jako
+// tekst (kolumna odpowiedz jest text - wspólna dla obu typów pytań).
+const ODPOWIEDZ_SKALA_RE = /^(0|[1-9]|10)$/;
+
 function naData(v: unknown): Date | null {
   if (v === null || v === undefined) return null;
   return v instanceof Date ? v : new Date(v as string);
@@ -194,11 +198,33 @@ export async function zapiszFormularz(
   const pytaniaProjektu = await pytania(db, projektId);
   const pytaniaPoId = new Map(pytaniaProjektu.map((pt) => [pt.id, pt]));
 
+  // Każde pytanie co najwyżej raz - bez tego dało się podmienić/zduplikować
+  // odpowiedź na to samo pytanie w jednym zgłoszeniu.
+  const widzianePytania = new Set<string>();
+
   for (const odp of z.odpowiedzi) {
     const pyt = pytaniaPoId.get(odp.pytanieId);
     if (!pyt) return { ok: false, blad: "zla_lista" };
-    if (pyt.czlonekId !== null && pyt.czlonekId !== odp.ocenianyId) return { ok: false, blad: "zla_lista" };
-    if (odp.odpowiedz.length > LIMIT_TEKSTU) return { ok: false, blad: "zla_ocena" };
+
+    if (widzianePytania.has(odp.pytanieId)) return { ok: false, blad: "zla_lista" };
+    widzianePytania.add(odp.pytanieId);
+
+    // Pytanie do konkretnej osoby: ta osoba musi być kimś, kogo oceniający
+    // faktycznie ocenia w tym miesiącu (inaczej dałoby się odpowiedzieć o
+    // kimkolwiek - łącznie z osobami spoza listy albo o sobie samym, bo
+    // samo porównanie pyt.czlonekId === odp.ocenianyId nie sprawdza tego
+    // wcale, obie strony są kontrolowane przez wysyłającego).
+    if (pyt.czlonekId !== null) {
+      if (!ocenianiId.has(pyt.czlonekId) || pyt.czlonekId !== odp.ocenianyId) {
+        return { ok: false, blad: "zla_lista" };
+      }
+    }
+
+    if (pyt.typ === "skala") {
+      if (!ODPOWIEDZ_SKALA_RE.test(odp.odpowiedz.trim())) return { ok: false, blad: "zla_ocena" };
+    } else if (odp.odpowiedz.length > LIMIT_TEKSTU) {
+      return { ok: false, blad: "zla_ocena" };
+    }
   }
 
   await db.transaction(async (tx) => {
@@ -224,8 +250,9 @@ export async function zapiszFormularz(
     for (const odp of z.odpowiedzi) {
       const pyt = pytaniaPoId.get(odp.pytanieId);
       await tx.query(
-        "insert into sm_odpowiedzi (formularz_id, pytanie_id, tresc_pytania, odpowiedz) values ($1, $2, $3, $4)",
-        [formularz.id, odp.pytanieId, pyt?.tresc ?? "", odp.odpowiedz.trim()],
+        `insert into sm_odpowiedzi (formularz_id, pytanie_id, tresc_pytania, odpowiedz, oceniany_id)
+         values ($1, $2, $3, $4, $5)`,
+        [formularz.id, odp.pytanieId, pyt?.tresc ?? "", odp.odpowiedz.trim(), odp.ocenianyId],
       );
     }
   });

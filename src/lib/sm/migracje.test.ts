@@ -1,6 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { migruj } from "./migracje";
 import { nowaBazaTestowa } from "./testowa-baza";
+
+// Każdy test tu tworzy własną instancję PGlite w ciele testu (nie w hooku) -
+// pod obciążeniem (`npm test` odpala cały pakiet naraz, dziesiątki instancji
+// PGlite równocześnie) domyślny limit 5 s bywał za krótki i test padał na
+// timeout bez żadnej realnej regresji (patrz przegląd Task 4, runda 1).
+vi.setConfig({ testTimeout: 20000, hookTimeout: 20000 });
 
 const TABELE = [
   "sm_projekty",
@@ -26,6 +32,8 @@ describe("migracje systemu motywacyjnego", () => {
       );
       expect(wiersze[0]?.exists, `tabela ${tabela} powinna istnieć`).toBe(true);
     }
+
+    await db.close();
   });
 
   it("drugie migruj() nic nie zmienia (idempotencja)", async () => {
@@ -37,6 +45,8 @@ describe("migracje systemu motywacyjnego", () => {
 
     const mnozniki = await db.query("select * from sm_mnozniki");
     expect(mnozniki).toHaveLength(11);
+
+    await db.close();
   });
 
   it("sm_mnozniki ma 11 wierszy (małe bez zarządu)", async () => {
@@ -47,6 +57,8 @@ describe("migracje systemu motywacyjnego", () => {
 
     const maleZarzad = await db.query("select * from sm_mnozniki where skala = 'male' and grupa = 'zarzad'");
     expect(maleZarzad).toHaveLength(0);
+
+    await db.close();
   });
 
   it("sm_mnozniki: duze/kg/finalowy = 6.0", async () => {
@@ -57,6 +69,8 @@ describe("migracje systemu motywacyjnego", () => {
     );
     expect(wiersze).toHaveLength(1);
     expect(Number(wiersze[0]?.finalowy)).toBe(6.0);
+
+    await db.close();
   });
 
   it("insert oceny 11 rzuca błąd (check 0..10)", async () => {
@@ -87,5 +101,7 @@ describe("migracje systemu motywacyjnego", () => {
         oceniany?.id,
       ]),
     ).rejects.toBeTruthy();
+
+    await db.close();
   });
 });

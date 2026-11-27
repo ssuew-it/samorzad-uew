@@ -1,23 +1,38 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import type { Db } from "./db";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { BazaTestowa } from "./testowa-baza";
 import { wstawFixture, type FixtureIds } from "./fixture-testowa";
 import { formularzDla, projektyDoOceny, statusOddania, zapiszFormularz, type ZgloszenieOcen } from "./repo-oceny";
+import { usunPytanie, zapiszPytanie } from "./repo-projekty";
 import { nowaBazaTestowa } from "./testowa-baza";
 
-let db: Db;
+vi.setConfig({ testTimeout: 20000, hookTimeout: 20000 });
+
+let db: BazaTestowa;
 let ids: FixtureIds;
 
 // 3 stycznia 2027 - okno ocen za grudzień 2026 (1-5 stycznia) jest otwarte.
 const OTWARTE = new Date("2027-01-03T10:00:00+01:00");
 // 6 stycznia 2027 - okno już zamknięte.
 const ZAMKNIETE = new Date("2027-01-06T10:00:00+01:00");
+// 10 stycznia 2027 - okno zamknięte, ale "zbyt późno" też na okno GRUDNIA
+// (to samo co ZAMKNIETE z punktu widzenia biezaceOkno - zostawione nazwane
+// osobno tam, gdzie chodzi konkretnie o "poza oknem, więc można zmieniać pytania").
+const POZA_OKNEM = new Date("2027-01-10T10:00:00+01:00");
 
 function zgloszenieZaTeam1(oceny: ZgloszenieOcen["oceny"], nadpisania: Partial<ZgloszenieOcen> = {}): ZgloszenieOcen {
   return { oceny, wyroznienieId: null, komentarz: "", odpowiedzi: [], ...nadpisania };
 }
 
-beforeEach(async () => {
+beforeAll(async () => {
   db = await nowaBazaTestowa();
+});
+
+afterAll(async () => {
+  await db.close();
+});
+
+beforeEach(async () => {
+  await db.query("truncate table sm_projekty cascade");
   ids = await wstawFixture(db);
 });
 
@@ -183,6 +198,188 @@ describe("zapiszFormularz", () => {
     );
 
     expect(wynik).toEqual({ ok: false, blad: "nie_oceniasz" });
+  });
+
+  describe("odpowiedzi sondażowe", () => {
+    // Projektowiec dopisuje pytanie o team2 (team1 nie ocenia team2) i pytanie
+    // "skala" o KG (team1 ocenia KG - jest na jego liście).
+    async function dodajPytania() {
+      const oPytanieTeam2 = await zapiszPytanie(
+        db,
+        ids.mosty.projektId,
+        { czlonekId: ids.mosty.team2, tresc: "Jak ocenisz team2?", typ: "tekst", kolejnosc: 1 },
+        POZA_OKNEM,
+      );
+      const oPytanieKG = await zapiszPytanie(
+        db,
+        ids.mosty.projektId,
+        { czlonekId: ids.mosty.kg, tresc: "Oceń KG w skali 0-10", typ: "skala", kolejnosc: 2 },
+        POZA_OKNEM,
+      );
+      const oPytanieKoncowe = await zapiszPytanie(
+        db,
+        ids.mosty.projektId,
+        { czlonekId: null, tresc: "Co można poprawić?", typ: "tekst", kolejnosc: 3 },
+        POZA_OKNEM,
+      );
+      if (!oPytanieTeam2.ok || !oPytanieKG.ok || !oPytanieKoncowe.ok) {
+        throw new Error("przygotowanie pytań nie powiodło się");
+      }
+      return { pTeam2: oPytanieTeam2.id, pKG: oPytanieKG.id, pKoncowe: oPytanieKoncowe.id };
+    }
+
+    it("odpowiedź o osobie spoza listy ocenianych (team2) -> zla_lista, nic nie zapisane", async () => {
+      const { pTeam2 } = await dodajPytania();
+
+      const wynik = await zapiszFormularz(
+        db,
+        ids.mosty.projektId,
+        "team1@samorzad.ue.wroc.pl",
+        zgloszenieZaTeam1(pelnaListaTeam1(), {
+          odpowiedzi: [{ pytanieId: pTeam2, ocenianyId: ids.mosty.team2, odpowiedz: "próba" }],
+        }),
+        OTWARTE,
+      );
+
+      expect(wynik).toEqual({ ok: false, blad: "zla_lista" });
+      expect(await db.query("select * from sm_formularze")).toHaveLength(0);
+    });
+
+    it("odpowiedź 'o sobie' na pytanie kierowane do kogoś innego -> zla_lista (podmiana ocenianyId)", async () => {
+      const { pKG } = await dodajPytania();
+
+      // Pytanie jest o KG (pyt.czlonekId = kg), ale zgłoszenie podaje ocenianyId = team1 (siebie).
+      const wynik = await zapiszFormularz(
+        db,
+        ids.mosty.projektId,
+        "team1@samorzad.ue.wroc.pl",
+        zgloszenieZaTeam1(pelnaListaTeam1(), {
+          odpowiedzi: [{ pytanieId: pKG, ocenianyId: ids.mosty.team1, odpowiedz: "7" }],
+        }),
+        OTWARTE,
+      );
+
+      expect(wynik).toEqual({ ok: false, blad: "zla_lista" });
+    });
+
+    it("duplikat pytanieId w odpowiedziach -> zla_lista, nic nie zapisane", async () => {
+      const { pKoncowe } = await dodajPytania();
+
+      const wynik = await zapiszFormularz(
+        db,
+        ids.mosty.projektId,
+        "team1@samorzad.ue.wroc.pl",
+        zgloszenieZaTeam1(pelnaListaTeam1(), {
+          odpowiedzi: [
+            { pytanieId: pKoncowe, ocenianyId: null, odpowiedz: "pierwsza" },
+            { pytanieId: pKoncowe, ocenianyId: null, odpowiedz: "druga" },
+          ],
+        }),
+        OTWARTE,
+      );
+
+      expect(wynik).toEqual({ ok: false, blad: "zla_lista" });
+      expect(await db.query("select * from sm_formularze")).toHaveLength(0);
+    });
+
+    it("odpowiedź na pytanie typu skala musi być liczbą całkowitą 0-10 jako tekst", async () => {
+      const { pKG } = await dodajPytania();
+
+      const zle = await zapiszFormularz(
+        db,
+        ids.mosty.projektId,
+        "team1@samorzad.ue.wroc.pl",
+        zgloszenieZaTeam1(pelnaListaTeam1(), {
+          odpowiedzi: [{ pytanieId: pKG, ocenianyId: ids.mosty.kg, odpowiedz: "11" }],
+        }),
+        OTWARTE,
+      );
+      expect(zle).toEqual({ ok: false, blad: "zla_ocena" });
+      expect(await db.query("select * from sm_formularze")).toHaveLength(0);
+
+      const zleTekst = await zapiszFormularz(
+        db,
+        ids.mosty.projektId,
+        "team1@samorzad.ue.wroc.pl",
+        zgloszenieZaTeam1(pelnaListaTeam1(), {
+          odpowiedzi: [{ pytanieId: pKG, ocenianyId: ids.mosty.kg, odpowiedz: "siedem" }],
+        }),
+        OTWARTE,
+      );
+      expect(zleTekst).toEqual({ ok: false, blad: "zla_ocena" });
+
+      const dobre = await zapiszFormularz(
+        db,
+        ids.mosty.projektId,
+        "team1@samorzad.ue.wroc.pl",
+        zgloszenieZaTeam1(pelnaListaTeam1(), {
+          odpowiedzi: [{ pytanieId: pKG, ocenianyId: ids.mosty.kg, odpowiedz: "7" }],
+        }),
+        OTWARTE,
+      );
+      expect(dobre).toEqual({ ok: true });
+    });
+
+    it("poprawna odpowiedź na pytanie końcowe (czlonekId=null) zapisuje się", async () => {
+      const { pKoncowe } = await dodajPytania();
+
+      const wynik = await zapiszFormularz(
+        db,
+        ids.mosty.projektId,
+        "team1@samorzad.ue.wroc.pl",
+        zgloszenieZaTeam1(pelnaListaTeam1(), {
+          odpowiedzi: [{ pytanieId: pKoncowe, ocenianyId: null, odpowiedz: "Więcej czasu na logistykę" }],
+        }),
+        OTWARTE,
+      );
+
+      expect(wynik).toEqual({ ok: true });
+      const widok = await formularzDla(db, ids.mosty.projektId, "team1@samorzad.ue.wroc.pl", OTWARTE);
+      expect(widok?.zapisane?.odpowiedzi[pKoncowe]).toBe("Więcej czasu na logistykę");
+    });
+  });
+});
+
+describe("historia odpowiedzi po usunięciu pytania", () => {
+  it("odpowiedź i jej skopiowana treść przetrwają usunięcie pytania po zamknięciu okna", async () => {
+    const dodane = await zapiszPytanie(
+      db,
+      ids.mosty.projektId,
+      { czlonekId: null, tresc: "Pytanie do usunięcia później", typ: "tekst", kolejnosc: 1 },
+      POZA_OKNEM,
+    );
+    expect(dodane.ok).toBe(true);
+    if (!dodane.ok) return;
+
+    const zapis = await zapiszFormularz(
+      db,
+      ids.mosty.projektId,
+      "team1@samorzad.ue.wroc.pl",
+      {
+        oceny: [
+          { ocenianyId: ids.mosty.kg, ocena: 8, uzasadnienie: "" },
+          { ocenianyId: ids.mosty.wice, ocena: 8, uzasadnienie: "" },
+          { ocenianyId: ids.mosty.czLogistyka, ocena: 8, uzasadnienie: "" },
+        ],
+        wyroznienieId: null,
+        komentarz: "",
+        odpowiedzi: [{ pytanieId: dodane.id, ocenianyId: null, odpowiedz: "Odpowiedź do zachowania" }],
+      },
+      OTWARTE,
+    );
+    expect(zapis).toEqual({ ok: true });
+
+    // Okno zamknięte - usunięcie pytania przechodzi (poza oknem projektu).
+    const usuniecie = await usunPytanie(db, dodane.id, POZA_OKNEM);
+    expect(usuniecie).toEqual({ ok: true });
+
+    const wiersze = await db.query<{ pytanie_id: string | null; tresc_pytania: string; odpowiedz: string | null }>(
+      "select pytanie_id, tresc_pytania, odpowiedz from sm_odpowiedzi",
+    );
+    expect(wiersze).toHaveLength(1);
+    expect(wiersze[0]?.pytanie_id).toBeNull();
+    expect(wiersze[0]?.tresc_pytania).toBe("Pytanie do usunięcia później");
+    expect(wiersze[0]?.odpowiedz).toBe("Odpowiedź do zachowania");
   });
 });
 

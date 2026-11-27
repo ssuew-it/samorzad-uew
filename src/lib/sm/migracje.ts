@@ -159,6 +159,26 @@ export const MIGRACJE: Migracja[] = [
     alter table sm_pytania add column kolejnosc integer not null default 0;
     `,
   },
+  {
+    // Trwałość historii odpowiedzi sondażowych (przegląd Task 4, runda 1):
+    // usunięcie pytania (usunPytanie) nie może wymazać już oddanych odpowiedzi
+    // na nie - a kaskada z 001_init na pytanie_id właśnie to robiła. Teraz
+    // usunięcie pytania tylko odczepia odpowiedź od niego (pytanie_id -> null);
+    // treść pytania i tak jest zachowana osobno w tresc_pytania (kopia z chwili
+    // wysłania formularza). Dodajemy też oceniany_id - przy odpowiedziach do
+    // konkretnej osoby to on (nie samo pytanie_id, które może zniknąć) mówi,
+    // kogo odpowiedź dotyczyła, więc zmiana czlonekId pytania po fakcie nie
+    // przepisuje historycznych odpowiedzi na inną osobę.
+    id: "003_odpowiedzi_trwale",
+    sql: `
+    alter table sm_odpowiedzi alter column pytanie_id drop not null;
+    alter table sm_odpowiedzi drop constraint sm_odpowiedzi_pytanie_id_fkey;
+    alter table sm_odpowiedzi add constraint sm_odpowiedzi_pytanie_id_fkey
+      foreign key (pytanie_id) references sm_pytania(id) on delete set null;
+    alter table sm_odpowiedzi add column oceniany_id uuid references sm_czlonkowie(id) on delete set null;
+    alter table sm_odpowiedzi add constraint sm_odpowiedzi_formularz_pytanie_unique unique (formularz_id, pytanie_id);
+    `,
+  },
 ];
 
 /**

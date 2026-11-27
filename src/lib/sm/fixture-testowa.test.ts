@@ -1,13 +1,23 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import type { Db } from "./db";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { BazaTestowa } from "./testowa-baza";
 import { wstawFixture, wstawOcenyDniAdaptacyjne, type FixtureIds } from "./fixture-testowa";
 import { nowaBazaTestowa } from "./testowa-baza";
 
-let db: Db;
+vi.setConfig({ testTimeout: 20000, hookTimeout: 20000 });
+
+let db: BazaTestowa;
 let ids: FixtureIds;
 
-beforeEach(async () => {
+beforeAll(async () => {
   db = await nowaBazaTestowa();
+});
+
+afterAll(async () => {
+  await db.close();
+});
+
+beforeEach(async () => {
+  await db.query("truncate table sm_projekty cascade");
   ids = await wstawFixture(db);
 });
 

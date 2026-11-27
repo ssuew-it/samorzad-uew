@@ -167,19 +167,30 @@ export async function zapiszPytanie(
   projektId: string,
   p: Omit<Pytanie, "id"> & { id?: string },
   now: Date,
-): Promise<{ ok: true; id: string } | { ok: false; blad: "okno_otwarte" }> {
+): Promise<{ ok: true; id: string } | { ok: false; blad: "okno_otwarte" | "zly_czlonek" }> {
   if (await oknoProjektuOtwarte(db, projektId, now)) {
     return { ok: false, blad: "okno_otwarte" };
   }
 
+  // Osoba, do której kierowane jest pytanie, musi być członkiem TEGO projektu
+  // - inaczej dałoby się przypisać pytanie do kogoś z innego projektu.
+  if (p.czlonekId !== null) {
+    const [czlonek] = await db.query<{ id: string }>(
+      "select id from sm_czlonkowie where id = $1 and projekt_id = $2",
+      [p.czlonekId, projektId],
+    );
+    if (!czlonek) return { ok: false, blad: "zly_czlonek" };
+  }
+
   if (p.id) {
-    await db.query(`update sm_pytania set czlonek_id = $2, tresc = $3, typ = $4, kolejnosc = $5 where id = $1`, [
-      p.id,
-      p.czlonekId,
-      p.tresc,
-      p.typ,
-      p.kolejnosc,
-    ]);
+    // "and projekt_id = $6" - bez tego dało się przez podanie cudzego `id`
+    // (ale własnego `projektId` w argumencie) zaktualizować pytanie innego
+    // projektu. Przy niezgodności update nic nie zmienia (0 wierszy).
+    await db.query(
+      `update sm_pytania set czlonek_id = $2, tresc = $3, typ = $4, kolejnosc = $5
+       where id = $1 and projekt_id = $6`,
+      [p.id, p.czlonekId, p.tresc, p.typ, p.kolejnosc, projektId],
+    );
     return { ok: true, id: p.id };
   }
 
