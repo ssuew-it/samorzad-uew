@@ -19,23 +19,37 @@ export interface Db {
 }
 
 // Jedna instancja (albo jej brak) na proces - leniwa, żeby `next build` bez
-// DATABASE_URL nie próbował się łączyć z niczym.
-let instancja: Promise<Db | null> | null = null;
+// DATABASE_URL nie próbował się łączyć z niczym. Trzymana na `globalThis`, nie
+// w zmiennej modułu: Next potrafi załadować ten moduł osobno dla stron i dla
+// tras API, a dwie instancje PGlite na jednym katalogu psują sobie nawzajem
+// pliki bazy (dla Neona byłyby to tylko dwie pule połączeń, ale też zbędne).
+const KLUCZ = Symbol.for("ssuew.sm.db");
+const globalny = globalThis as typeof globalThis & { [KLUCZ]?: Promise<Db | null> };
 
 export function getDb(): Promise<Db | null> {
-  if (!instancja) {
-    instancja = zbudujDb();
-  }
-  return instancja;
+  globalny[KLUCZ] ??= zbudujDb();
+  return globalny[KLUCZ];
+}
+
+/** Tryb testów e2e: lokalna baza PGlite i jawnie włączony seed (playwright.config.ts). */
+export function trybTestowSm(): boolean {
+  return Boolean(process.env.SM_PGLITE_DIR) && process.env.SM_TEST_SEED === "1";
 }
 
 /**
- * Chwila bieżąca dla akcji systemu motywacyjnego - na razie zwykłe `new Date()`.
- * Akcje wołają `await smNow()` (nie `new Date()` wprost), żeby Task 7 mógł tu
- * podmienić zegar w testach e2e bez zmiany miejsc wywołania.
+ * Chwila bieżąca dla stron i akcji systemu motywacyjnego. Wszędzie
+ * `await smNow()` zamiast `new Date()`, żeby testy e2e mogły ustawić zegar.
+ *
+ * Wyłącznie w trybie testów (`trybTestowSm()`) czyta ciasteczko `sm-now`
+ * (data ISO) - na produkcji nie ma SM_PGLITE_DIR, więc ciasteczko ustawione
+ * przez kogokolwiek niczego tam nie zmienia.
  */
 export async function smNow(): Promise<Date> {
-  return new Date();
+  if (!trybTestowSm()) return new Date();
+  const { cookies } = await import("next/headers");
+  const wartosc = (await cookies()).get("sm-now")?.value;
+  const data = wartosc ? new Date(wartosc) : null;
+  return data && !Number.isNaN(data.getTime()) ? data : new Date();
 }
 
 async function zbudujDb(): Promise<Db | null> {

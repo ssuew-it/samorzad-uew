@@ -40,6 +40,8 @@ export const PAGE_CLIENT_NAMESPACES: Record<string, readonly string[]> = {
   "/strefa-dzialacza": ["common","strefaDzialacza"],
   "/strefa-dzialacza/generator-stopki": [],
   "/strefa-dzialacza/kaizen": ["kaizen"],
+  "/strefa-dzialacza/oceny": [],
+  "/strefa-dzialacza/oceny/[projektId]": [],
   "/strefa-dzialacza/role": ["rolePanel"],
   "/strefa-dzialacza/tresci": [],
   "/studencka-komisja-wyborcza": [],

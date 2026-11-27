@@ -5693,5 +5693,66 @@
       "oldScript": "Replying here will work once the new version of the sheet script is deployed (see docs/WRZUC-TUTAJ.md, Kaizen cards). Until then, reply in the „Kaizen” tab of the sheet."
     },
     "boardLoading": "Loading the board…"
+  },
+  "sm": {
+    "metaTitle": "Monthly ratings",
+    "metaDesc": "Monthly ratings in the Student Government's motivation system projects - for signed-in Members only.",
+    "ogLabel": "Members area",
+    "heroTitle": "Monthly ratings",
+    "heroLead": "Each month you rate the people you work with on a project. Ratings for the previous month are open from the 1st to the 5th of the month, and you can change them until then.",
+    "privacy": "We store ratings in a database in the European Union. Only the projects officer, the project Coordinator and the Members area administrator can see them - the person being rated cannot.",
+    "notConfigured": "The rating system is not switched on yet.",
+    "lista": {
+      "heading": "Your ratings",
+      "oknoOtwarte": "Ratings for {miesiac} are open. You can submit them until {termin}.",
+      "oknoZamkniete": "Next ratings open on {data}.",
+      "pusto": "You are not rating anyone in a project this month.",
+      "meta": "Ratings for {miesiac} · due {termin}",
+      "stan": {
+        "oddane": "Submitted",
+        "doOddania": "To submit",
+        "nieOddane": "Not submitted"
+      }
+    },
+    "funkcje": {
+      "kg": "Coordinator",
+      "wice": "Vice-coordinator",
+      "cz": "Board member",
+      "team": "Team member",
+      "zewnetrzny": "External rater"
+    },
+    "form": {
+      "metaTitle": "Rating form",
+      "lead": "Ratings for {miesiac}. Due {termin}.",
+      "faktyMiesiac": "Ratings for",
+      "faktyTermin": "Due",
+      "faktyOsoby": "To rate",
+      "osoby": "{n, plural, one {# person} other {# people}}",
+      "powrot": "All ratings",
+      "uzasadnienie": "Reason (optional)",
+      "brakOceny": "A rating from 0 to 10 is missing.",
+      "brakOcenSuma": "A rating is still missing for:",
+      "wyroznienie": "Distinction of the month (optional)",
+      "wyroznienieHint": "One person from this form. A distinction adds 2 points.",
+      "bezWyroznienia": "No distinction",
+      "pytaniaKoncowe": "Final questions",
+      "pytaniaKoncoweHint": "Answers do not affect points.",
+      "komentarz": "Additional comment (optional)",
+      "wyslij": "Submit ratings",
+      "zapiszZmiany": "Save changes",
+      "wysylam": "Sending…",
+      "oddane": "Ratings submitted - you can change them until {termin}.",
+      "zamknieteOddane": "The rating window closed on {termin}. These are the ratings you submitted.",
+      "zamknieteNieoddane": "The rating window closed on {termin}. No ratings were submitted for this month.",
+      "bledy": {
+        "zamkniete": "The rating window is already closed, so your ratings were not saved.",
+        "nie_oceniasz": "You are not rating anyone in this project this month.",
+        "zla_lista": "The project team has changed. Refresh the page and submit your ratings again.",
+        "zla_ocena": "One of the fields has an invalid value or is longer than 2000 characters.",
+        "unauthorized": "Your session has expired. Sign in again in the Members area and submit your ratings again.",
+        "not_configured": "The rating system is not switched on yet.",
+        "error": "Your ratings could not be saved. Please try again in a moment."
+      }
+    }
   }
 }

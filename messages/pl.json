@@ -5693,5 +5693,66 @@
       "oldScript": "Odpowiadanie na stronie zadziała po wdrożeniu nowej wersji skryptu arkusza (instrukcja: docs/WRZUC-TUTAJ.md, Karteczki Kaizen). Do tego czasu odpowiadaj w zakładce „Kaizen” w arkuszu."
     },
     "boardLoading": "Wczytuję tablicę…"
+  },
+  "sm": {
+    "metaTitle": "Oceny miesięczne",
+    "metaDesc": "Miesięczne oceny w projektach systemu motywacyjnego Samorządu - tylko dla zalogowanych Działaczy.",
+    "ogLabel": "Strefa Działacza",
+    "heroTitle": "Oceny miesięczne",
+    "heroLead": "Co miesiąc oceniasz osoby, z którymi pracujesz w projekcie. Oceny za poprzedni miesiąc oddajesz od 1. do 5. dnia miesiąca i do tego czasu możesz je poprawiać.",
+    "privacy": "Oceny przechowujemy w bazie danych w Unii Europejskiej. Widzą je tylko projektowiec, Koordynator projektu i administrator Strefy - osoba oceniana ich nie widzi.",
+    "notConfigured": "System ocen nie jest jeszcze włączony.",
+    "lista": {
+      "heading": "Twoje oceny",
+      "oknoOtwarte": "Trwa ocena za {miesiac}. Możesz ją oddać do {termin}.",
+      "oknoZamkniete": "Następne oceny od {data}.",
+      "pusto": "Nie oceniasz w żadnym projekcie w tym miesiącu.",
+      "meta": "Ocena za {miesiac} · termin {termin}",
+      "stan": {
+        "oddane": "Oddane",
+        "doOddania": "Do oddania",
+        "nieOddane": "Nie oddane"
+      }
+    },
+    "funkcje": {
+      "kg": "Koordynator",
+      "wice": "Wicekoordynator",
+      "cz": "Członek Zarządu",
+      "team": "Członek Teamu",
+      "zewnetrzny": "Oceniający z zewnątrz"
+    },
+    "form": {
+      "metaTitle": "Formularz oceny",
+      "lead": "Ocena za {miesiac}. Termin: {termin}.",
+      "faktyMiesiac": "Ocena za",
+      "faktyTermin": "Termin",
+      "faktyOsoby": "Do oceny",
+      "osoby": "{n, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}",
+      "powrot": "Wszystkie oceny",
+      "uzasadnienie": "Uzasadnienie (nieobowiązkowe)",
+      "brakOceny": "Brakuje oceny od 0 do 10.",
+      "brakOcenSuma": "Oceny brakuje jeszcze przy:",
+      "wyroznienie": "Wyróżnienie miesiąca (nieobowiązkowe)",
+      "wyroznienieHint": "Jedna osoba z tego formularza. Wyróżnienie dodaje jej 2 punkty.",
+      "bezWyroznienia": "Bez wyróżnienia",
+      "pytaniaKoncowe": "Pytania na koniec",
+      "pytaniaKoncoweHint": "Odpowiedzi nie wpływają na punkty.",
+      "komentarz": "Dodatkowy komentarz (nieobowiązkowy)",
+      "wyslij": "Wyślij oceny",
+      "zapiszZmiany": "Zapisz zmiany",
+      "wysylam": "Wysyłam…",
+      "oddane": "Oceny oddane - możesz je poprawić do {termin}.",
+      "zamknieteOddane": "Okno ocen zamknęło się {termin}. Tak wyglądają Twoje oddane oceny.",
+      "zamknieteNieoddane": "Okno ocen zamknęło się {termin}. Za ten miesiąc ocen nie oddano.",
+      "bledy": {
+        "zamkniete": "Okno ocen jest już zamknięte, więc oceny nie zostały zapisane.",
+        "nie_oceniasz": "W tym miesiącu nie oceniasz w tym projekcie.",
+        "zla_lista": "Skład projektu się zmienił. Odśwież stronę i oddaj oceny jeszcze raz.",
+        "zla_ocena": "Któreś pole ma niepoprawną wartość albo jest dłuższe niż 2000 znaków.",
+        "unauthorized": "Twoja sesja wygasła. Zaloguj się ponownie w Strefie Działacza i oddaj oceny jeszcze raz.",
+        "not_configured": "System ocen nie jest jeszcze włączony.",
+        "error": "Nie udało się zapisać ocen. Spróbuj ponownie za chwilę."
+      }
+    }
   }
 }
