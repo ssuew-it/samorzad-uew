@@ -36,12 +36,15 @@ import { jestUuid, parsujZgloszenie } from "@/lib/sm/walidacja";
 
 // Ścieżki stron panelu - dynamiczne per sesja, więc wystarczy odświeżenie po
 // ścieżce (bez tagów, patrz node_modules/next/dist/docs/01-app/01-getting-started/09-revalidating.md).
+// Typ "layout", nie "page": "page" odświeża tylko stronę dokładnie pod tym
+// wzorcem, a "layout" także wszystko pod nią - listę, strony projektów,
+// mnożniki, formularze ocen i wyniki KG (`/oceny/[projektId]/wyniki`).
 const SCIEZKA_OCENY = "/[locale]/strefa-dzialacza/oceny";
 const SCIEZKA_PROJEKTOWIEC = "/[locale]/strefa-dzialacza/system-motywacyjny";
 
 function odswiezStronySm(): void {
-  revalidatePath(SCIEZKA_OCENY, "page");
-  revalidatePath(SCIEZKA_PROJEKTOWIEC, "page");
+  revalidatePath(SCIEZKA_OCENY, "layout");
+  revalidatePath(SCIEZKA_PROJEKTOWIEC, "layout");
 }
 
 const SKALE: readonly Skala[] = ["male", "srednie", "wieksze", "duze"];
@@ -69,6 +72,12 @@ function adresWDomenie(v: string): string | null {
 
 function jestMiesiacem(v: string): v is Miesiac {
   return MIESIAC_RE.test(v);
+}
+
+/** Liczba dziesiętna z pola formularza - z kropką albo z przecinkiem („1,5”); inaczej NaN. */
+function liczbaDziesietna(v: string): number {
+  const t = v.trim().replace(",", ".");
+  return /^\d+(\.\d+)?$/.test(t) ? Number(t) : Number.NaN;
 }
 
 function jakoLiczbaCalkowita(v: string): number | null {
@@ -391,12 +400,12 @@ export async function zapiszMnoznikAkcja(formData: FormData): Promise<ZapiszMnoz
     if (!SKALE.includes(skala)) return { status: "zle_dane" };
     if (!(["kg", "zarzad", "team"] as const).includes(grupa)) return { status: "zle_dane" };
 
-    const zwykly = Number(zwyklyBrut);
+    const zwykly = liczbaDziesietna(zwyklyBrut);
     if (!Number.isFinite(zwykly) || !(zwykly > 0)) return { status: "zle_dane" };
 
     let finalowy: number | null = null;
     if (finalowyBrut) {
-      finalowy = Number(finalowyBrut);
+      finalowy = liczbaDziesietna(finalowyBrut);
       if (!Number.isFinite(finalowy) || !(finalowy > 0)) return { status: "zle_dane" };
     }
 

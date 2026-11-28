@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowLeft, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, ChartBar, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { PageHero } from "@/components/PageHero";
 import { FormularzOcen, type EtykietyFormularza } from "@/components/sm/FormularzOcen";
 import { Link } from "@/i18n/navigation";
@@ -136,6 +136,12 @@ async function FormularzPage({ params }: Props) {
               <ShieldCheck size={20} weight="duotone" aria-hidden="true" className="shrink-0 text-accent" />
               {t("privacy")}
             </p>
+            {f.ja.funkcja === "kg" && (
+              <Link href={`/strefa-dzialacza/oceny/${f.projekt.id}/wyniki`} className={styles.back}>
+                <ChartBar size={16} weight="bold" aria-hidden="true" />
+                {t("kg.link")}
+              </Link>
+            )}
             <Link href="/strefa-dzialacza/oceny" className={styles.back}>
               <ArrowLeft size={16} weight="bold" aria-hidden="true" />
               {t("form.powrot")}

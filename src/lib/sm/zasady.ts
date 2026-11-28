@@ -75,12 +75,15 @@ const PORZADEK_FUNKCJI: Record<Funkcja, number> = {
   zewnetrzny: 4,
 };
 
+/** Porządek wyświetlania osób: KG, Wice, CZ, Team, zewnętrzny; w grupie alfabetycznie. */
+export function porownajCzlonkow(a: Pick<Czlonek, "funkcja" | "imieNazwisko">, b: Pick<Czlonek, "funkcja" | "imieNazwisko">): number {
+  const roznica = PORZADEK_FUNKCJI[a.funkcja] - PORZADEK_FUNKCJI[b.funkcja];
+  if (roznica !== 0) return roznica;
+  return a.imieNazwisko.localeCompare(b.imieNazwisko, "pl");
+}
+
 function sortujKogoOcenia(lista: Czlonek[]): Czlonek[] {
-  return [...lista].sort((a, b) => {
-    const roznica = PORZADEK_FUNKCJI[a.funkcja] - PORZADEK_FUNKCJI[b.funkcja];
-    if (roznica !== 0) return roznica;
-    return a.imieNazwisko.localeCompare(b.imieNazwisko, "pl");
-  });
+  return [...lista].sort(porownajCzlonkow);
 }
 
 /** Kogo dana osoba ma ocenić w danym miesiącu - wynik w porządku KG, Wice, CZ, Team, alfabetycznie w grupie. */

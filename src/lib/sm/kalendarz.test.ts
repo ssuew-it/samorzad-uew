@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { akcjeCrona, biezaceOkno, miesiaceProjektu, nazwaMiesiaca, oknoDla } from "./kalendarz";
+import { akcjeCrona, biezaceOkno, miesiaceProjektu, nazwaMiesiaca, oknoDla, stanOknaDla } from "./kalendarz";
 
 describe("kalendarz okien ocen", () => {
   describe("oknoDla", () => {
@@ -98,6 +98,15 @@ describe("kalendarz okien ocen", () => {
       } finally {
         process.env.TZ = oryginalnaStrefa;
       }
+    });
+  });
+
+  describe("stanOknaDla", () => {
+    it("grudzień 2026: przed 1 stycznia, otwarte 1-5 stycznia do 23:59:59.999, potem zamknięte", () => {
+      expect(stanOknaDla("2026-12", new Date("2026-12-31T23:59:59.999+01:00"))).toBe("przed");
+      expect(stanOknaDla("2026-12", new Date("2027-01-01T00:00:00+01:00"))).toBe("otwarte");
+      expect(stanOknaDla("2026-12", new Date("2027-01-05T23:59:59.999+01:00"))).toBe("otwarte");
+      expect(stanOknaDla("2026-12", new Date("2027-01-06T00:00:00+01:00"))).toBe("zamkniete");
     });
   });
 });

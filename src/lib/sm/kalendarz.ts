@@ -92,6 +92,15 @@ export function oknoDla(m: Miesiac): { otwarcie: Date; zamkniecie: Date } {
   };
 }
 
+export type StanOkna = "przed" | "otwarte" | "zamkniete";
+
+/** Stan okna oceny za miesiąc `m` w chwili `now`: przed otwarciem, otwarte (włącznie z końcami) albo zamknięte. */
+export function stanOknaDla(m: Miesiac, now: Date): StanOkna {
+  const { otwarcie, zamkniecie } = oknoDla(m);
+  if (now < otwarcie) return "przed";
+  return now <= zamkniecie ? "otwarte" : "zamkniete";
+}
+
 /**
  * Bieżące okno względem chwili `now`: miesiąc oceniany to miesiąc poprzedzający
  * kalendarzowy miesiąc w Warszawie; okno otwarte, gdy dzień warszawski to 1-5.

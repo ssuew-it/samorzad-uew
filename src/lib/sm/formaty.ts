@@ -33,3 +33,18 @@ export function miesiacPo(m: Miesiac): Miesiac {
 export function nastepneOtwarcie(oceniany: Miesiac): Date {
   return oknoDla(miesiacPo(oceniany)).otwarcie;
 }
+
+/** Wynik i średnia: zawsze 2 miejsca po przecinku („21,76” / „21.76”). */
+export function liczba2(n: number, jezyk: Jezyk): string {
+  return new Intl.NumberFormat(jezyk === "pl" ? "pl-PL" : "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+}
+
+/** Mnożnik jak w arkuszu: co najmniej jedno miejsce po przecinku („3,0”, „3,2”, „2,25”). */
+export function liczbaMnoznika(n: number, jezyk: Jezyk): string {
+  return new Intl.NumberFormat(jezyk === "pl" ? "pl-PL" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 2, useGrouping: false }).format(n);
+}
+
+/** Punkty i inne liczby: bez zbędnych zer („3,2”, „2,25”, „2”), bez grupowania tysięcy. */
+export function liczbaKrotka(n: number, jezyk: Jezyk): string {
+  return new Intl.NumberFormat(jezyk === "pl" ? "pl-PL" : "en-GB", { maximumFractionDigits: 2, useGrouping: false }).format(n);
+}

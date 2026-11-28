@@ -4,7 +4,7 @@ import { nowaBazaTestowa } from "./testowa-baza";
 import { wstawFixture, wstawOcenyDniAdaptacyjne, type FixtureIds } from "./fixture-testowa";
 import { zapiszFormularz, type ZgloszenieOcen } from "./repo-oceny";
 import { dodajCzlonka, zakonczOkres, zapiszPytanie } from "./repo-projekty";
-import { mnozniki, policzIZapisz, wynikiDlaKg, wynikiPelne, zapiszMnoznik } from "./repo-wyniki";
+import { miesiaceZWynikami, mnozniki, policzIZapisz, wynikiDlaKg, wynikiPelne, zapiszMnoznik } from "./repo-wyniki";
 
 vi.setConfig({ testTimeout: 20000, hookTimeout: 20000 });
 
@@ -498,6 +498,19 @@ describe("wynikiDlaKg", () => {
       { ocena: 5, zastepcza: false }, // KG - prawdziwa
       { ocena: 5, zastepcza: true }, // CZ1 - zastępcza, i tym razem DRUGI w kolejności ról
     ]);
+  });
+});
+
+describe("miesiaceZWynikami", () => {
+  it("zwraca policzone miesiące projektu od najstarszego, bez powtórzeń i bez cudzych projektów", async () => {
+    expect(await miesiaceZWynikami(db, ids.dniAdaptacyjne.projektId)).toEqual([]);
+
+    await policzIZapisz(db, ids.dniAdaptacyjne.projektId, "2026-12", PROJEKTOWIEC);
+    await policzIZapisz(db, ids.dniAdaptacyjne.projektId, "2026-10", PROJEKTOWIEC);
+    await policzIZapisz(db, ids.dniAdaptacyjne.projektId, "2026-12", PROJEKTOWIEC);
+    await policzIZapisz(db, ids.mosty.projektId, "2027-01", PROJEKTOWIEC);
+
+    expect(await miesiaceZWynikami(db, ids.dniAdaptacyjne.projektId)).toEqual(["2026-10", "2026-12"]);
   });
 });
 

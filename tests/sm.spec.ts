@@ -174,7 +174,8 @@ test("po zamknięciu okna: zapowiedź następnego i formularz tylko do odczytu",
   const pozycja = page.getByRole("listitem").filter({ hasText: "Dni Adaptacyjne" });
   await expect(pozycja).toContainText("Oddane");
 
-  await pozycja.getByRole("link").click();
+  // KG ma w karcie drugi odnośnik („Wyniki projektu”) - klikamy nazwę projektu.
+  await pozycja.getByRole("link", { name: "Dni Adaptacyjne", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/oceny/${ids.dniAdaptacyjne.projektId}$`));
   const radio = osoba(page, "Karolina Wicekoordynatorka").getByRole("radio", { name: "8", exact: true });
   await expect(radio).toBeChecked();
@@ -206,5 +207,251 @@ for (const width of [1440, 375]) {
     await expect(page.getByRole("alert").first()).toBeVisible();
     const wynik = await new AxeBuilder({ page }).include("main").analyze();
     expect(wynik.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+  });
+}
+
+/* ── Panel projektowca, wyniki dla KG i mnożniki ───────────────────────── */
+
+// Superadmin w testach: magazyn ról jest pusty, więc do panelu projektowca
+// wchodzi tylko ten adres (canSee przepuszcza superadmina bez roli).
+const SUPERADMIN = "kontakt@samorzad.ue.wroc.pl";
+/** 7 stycznia 2027, 10:00 w Warszawie - okno za grudzień zamknięte, wyniki do policzenia. */
+const PO_ZAMKNIECIU = "2027-01-07T09:00:00.000Z";
+
+const PANEL = "/pl/strefa-dzialacza/system-motywacyjny";
+const sekcja = (page: Page, nazwa: string | RegExp) =>
+  page.getByRole("region", typeof nazwa === "string" ? { name: nazwa, exact: true } : { name: nazwa });
+const szczegolyOsoby = (page: Page, imie: string) =>
+  page.locator("main details").filter({ has: page.locator("summary", { hasText: imie }) });
+
+async function przeliczGrudzien(page: Page, projektId: string) {
+  await page.goto(`${PANEL}/${projektId}?m=2026-12`);
+  const wyniki = sekcja(page, /^Wyniki/);
+  await wyniki.getByRole("button", { name: "Przelicz miesiąc ponownie" }).click();
+  await expect(wyniki.getByRole("table")).toBeVisible();
+}
+
+test("panel projektowca i mnożniki: bez roli powrót do Strefy", async ({ page, context }) => {
+  await zaloguj(context, "team1@samorzad.ue.wroc.pl");
+  for (const adres of [PANEL, `${PANEL}/${ids.mosty.projektId}`, `${PANEL}/mnozniki`]) {
+    await page.goto(adres);
+    await expect(page).toHaveURL(/\/pl\/strefa-dzialacza$/);
+  }
+});
+
+test("superadmin zakłada projekt, a Team w pionie bez CZ dostaje ostrzeżenie w podglądzie", async ({ page, context }) => {
+  await zaloguj(context, SUPERADMIN);
+  const res = await page.goto(PANEL);
+  expect(res?.headers()["cache-control"] ?? "").toMatch(/private|no-store/);
+  await expect(page.getByRole("heading", { level: 1, name: "System motywacyjny" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Mosty Ekonomiczne" })).toBeVisible();
+
+  const nowy = page.getByRole("form", { name: "Nowy projekt" });
+  await nowy.getByLabel("Nazwa projektu").fill("Gala Testowa");
+  await nowy.getByLabel("Skala").selectOption({ label: "Średnie" });
+  await nowy.getByLabel("Miesiąc startu").fill("2026-12");
+  await nowy.getByLabel("Miesiąc finałowy").fill("2027-02");
+  await nowy.getByRole("button", { name: "Załóż projekt" }).click();
+  await expect(page).toHaveURL(/\/system-motywacyjny\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Gala Testowa" })).toBeVisible();
+
+  const sklad = sekcja(page, "Skład");
+  const dodaj = sklad.getByRole("form", { name: "Dodaj osobę do składu" });
+  async function dodajOsobe(email: string, imie: string, funkcja: string, pion = "") {
+    await dodaj.getByLabel("Adres e-mail").fill(email);
+    await dodaj.getByLabel("Imię i nazwisko").fill(imie);
+    await dodaj.getByLabel("Funkcja").selectOption({ label: funkcja });
+    await dodaj.getByLabel("Pion").fill(pion);
+    await dodaj.getByLabel("Od miesiąca").selectOption({ label: "grudzień 2026" });
+    await dodaj.getByRole("button", { name: "Dodaj osobę" }).click();
+  }
+  await dodajOsobe("zofia@samorzad.ue.wroc.pl", "Zofia Koordynatorska", "Koordynator");
+  await expect(sklad.getByRole("row", { name: /Zofia Koordynatorska/ })).toBeVisible();
+  await dodajOsobe("tomasz@samorzad.ue.wroc.pl", "Tomasz Sponsorski", "Członek Teamu", "Sponsoring");
+  await expect(sklad.getByRole("row", { name: /Tomasz Sponsorski/ })).toContainText("Sponsoring");
+
+  // Ta sama osoba w tym samym czasie drugi raz - odrzucone z wyjaśnieniem.
+  await dodajOsobe("tomasz@samorzad.ue.wroc.pl", "Tomasz Sponsorski", "Członek Teamu", "Sponsoring");
+  await expect(dodaj.getByRole("alert")).toContainText(/ma już w\stym czasie okres w\sskładzie/);
+  await expect(sklad.getByRole("row", { name: /Tomasz Sponsorski/ })).toHaveCount(1);
+
+  const macierz = sekcja(page, "Kto kogo ocenia");
+  const tomasz = macierz.getByRole("article", { name: /Tomasz Sponsorski/ });
+  await expect(tomasz).toContainText(/Nikt nie ocenia tej osoby - sprawdź pion i\sfunkcję\./);
+  await expect(tomasz).toContainText("Zofia Koordynatorska");
+  const zofia = macierz.getByRole("article", { name: /Zofia Koordynatorska/ });
+  await expect(zofia).not.toContainText("Nikt nie ocenia");
+  await expect(zofia).toContainText("Tomasz Sponsorski");
+});
+
+test("projektowiec liczy grudzień w Dniach Adaptacyjnych: KG ma 21,76", async ({ page, context, request }) => {
+  await seed(request, { ocenyDniAdaptacyjne: true });
+  await zaloguj(context, SUPERADMIN, PO_ZAMKNIECIU);
+  await page.goto(PANEL);
+  await page.getByRole("link", { name: "Dni Adaptacyjne" }).click();
+  await expect(page).toHaveURL(new RegExp(`/system-motywacyjny/${ids.dniAdaptacyjne.projektId}$`));
+
+  // Domyślnie miesiąc ostatniego okna (grudzień); przed liczeniem pusty stan z przyciskiem.
+  const wyniki = sekcja(page, /^Wyniki/);
+  await expect(wyniki).toContainText(/nie są jeszcze policzone/);
+  await expect(sekcja(page, "Kto oddał oceny")).toContainText(/Formularze oddane: 6 z\s6/);
+  await wyniki.getByRole("button", { name: "Przelicz miesiąc ponownie" }).click();
+
+  const kg = wyniki.getByRole("row", { name: /Jan Koordynator/ });
+  await expect(kg).toContainText("6,80");
+  await expect(kg).toContainText("3,2");
+  await expect(kg).toContainText("21,76");
+  await expect(wyniki.getByRole("row", { name: /Karolina Wicekoordynatorka/ })).toContainText("24,00");
+  await expect(wyniki.getByRole("list", { name: "Przeliczenia" })).toContainText(SUPERADMIN);
+
+  // Pełny widok: przy ocenach widać, kto je wystawił.
+  const szczegoly = szczegolyOsoby(page, "Jan Koordynator");
+  await szczegoly.locator("summary").click();
+  await expect(szczegoly).toContainText("Natalia Programowa");
+  await expect(szczegoly).toContainText("Oskar Wiceprzewodniczący");
+});
+
+test("brak formularzy: kara i oceny zastępcze w tabeli", async ({ page, context }) => {
+  await zaloguj(context, SUPERADMIN, PO_ZAMKNIECIU);
+  await przeliczGrudzien(page, ids.mosty.projektId);
+  const wyniki = sekcja(page, /^Wyniki/);
+  await expect(wyniki.getByRole("row", { name: /Anna Koordynatorska/ })).toContainText("kara: brak ocen");
+  const szczegoly = szczegolyOsoby(page, "Anna Koordynatorska");
+  await szczegoly.locator("summary").click();
+  await expect(szczegoly).toContainText("ocena zastępcza 5");
+});
+
+test("KG widzi wyniki bez swojego wiersza i bez nazwisk oceniających; inni dostają 404", async ({ page, context, request }) => {
+  await seed(request, { ocenyDniAdaptacyjne: true });
+  await zaloguj(context, SUPERADMIN, PO_ZAMKNIECIU);
+  await przeliczGrudzien(page, ids.dniAdaptacyjne.projektId);
+
+  await zaloguj(context, "da.kg@samorzad.ue.wroc.pl", PO_ZAMKNIECIU);
+  await page.goto("/pl/strefa-dzialacza/oceny");
+  await page.getByRole("link", { name: /Wyniki projektu Dni Adaptacyjne/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/oceny/${ids.dniAdaptacyjne.projektId}/wyniki`));
+  const main = page.locator("main");
+  await expect(main.getByRole("row", { name: /Karolina Wicekoordynatorka/ })).toContainText("24,00");
+  await expect(main).not.toContainText("Jan Koordynator");
+  await expect(main).not.toContainText("21,76");
+  await expect(main).not.toContainText("Oskar Wiceprzewodniczący");
+  await expect(main).not.toContainText("@samorzad.ue.wroc.pl");
+  const szczegoly = szczegolyOsoby(page, "Karolina Wicekoordynatorka");
+  await szczegoly.locator("summary").click();
+  await expect(szczegoly).toContainText("8");
+  for (const oceniajacy of ["Łukasz Programowy", "Maria Logistyczna", "Natalia Programowa"]) {
+    await expect(szczegoly).not.toContainText(oceniajacy);
+  }
+
+  const adres = `/pl/strefa-dzialacza/oceny/${ids.dniAdaptacyjne.projektId}/wyniki`;
+  for (const obcy of ["da.team1@samorzad.ue.wroc.pl", "kg@samorzad.ue.wroc.pl"]) {
+    await zaloguj(context, obcy, PO_ZAMKNIECIU);
+    const res = await page.goto(adres);
+    expect(res?.status()).toBe(404);
+  }
+
+  // KG Mostów: miesiąc niepoliczony - spokojny komunikat zamiast tabeli.
+  await page.goto(`/pl/strefa-dzialacza/oceny/${ids.mosty.projektId}/wyniki?m=2026-12`);
+  await expect(page.getByText("Wyniki za ten miesiąc nie są jeszcze policzone.")).toBeVisible();
+
+  // Link do wyników widzi tylko KG.
+  await zaloguj(context, "team1@samorzad.ue.wroc.pl", PO_ZAMKNIECIU);
+  await page.goto("/pl/strefa-dzialacza/oceny");
+  await expect(page.getByRole("link", { name: /Wyniki projektu/ })).toHaveCount(0);
+});
+
+test("pytania: dodanie, zmiana i usunięcie poza oknem; w oknie zablokowane", async ({ page, context }) => {
+  await zaloguj(context, SUPERADMIN, PO_OKNIE);
+  await page.goto(`${PANEL}/${ids.mosty.projektId}`);
+  const pytaniaSekcja = sekcja(page, "Pytania");
+  const nowe = pytaniaSekcja.getByRole("form", { name: "Nowe pytanie" });
+  await nowe.getByLabel("Treść pytania").fill("Jak oceniasz komunikację w zespole?");
+  await nowe.getByLabel("Rodzaj odpowiedzi").selectOption({ label: "Skala 0-10" });
+  await nowe.getByLabel("Do kogo").selectOption({ label: "Pytanie na koniec (do wszystkich)" });
+  await nowe.getByRole("button", { name: "Dodaj pytanie" }).click();
+  const pytanie = pytaniaSekcja.getByRole("listitem").filter({ hasText: "Jak oceniasz komunikację w zespole?" });
+  await expect(pytanie).toBeVisible();
+
+  await pytanie.getByText("Zmień pytanie").click();
+  await pytanie.getByLabel("Treść pytania").fill("Jak oceniasz komunikację w projekcie?");
+  await pytanie.getByRole("button", { name: "Zapisz pytanie" }).click();
+  const zmienione = pytaniaSekcja.getByRole("listitem").filter({ hasText: "Jak oceniasz komunikację w projekcie?" });
+  await expect(zmienione).toBeVisible();
+
+  await zmienione.getByRole("button", { name: "Usuń pytanie" }).click();
+  await expect(pytaniaSekcja.getByText("Jak oceniasz komunikację w projekcie?")).toHaveCount(0);
+
+  await zaloguj(context, SUPERADMIN, W_OKNIE);
+  await page.reload();
+  await expect(sekcja(page, "Pytania")).toContainText(/Trwa ocena za grudzień 2026/);
+  await expect(sekcja(page, "Pytania").getByRole("form", { name: "Nowe pytanie" })).toHaveCount(0);
+});
+
+test("skład: zakończenie okresu osoby", async ({ page, context }) => {
+  await zaloguj(context, SUPERADMIN, PO_OKNIE);
+  await page.goto(`${PANEL}/${ids.mosty.projektId}`);
+  const sklad = sekcja(page, "Skład");
+  const hubert = sklad.getByRole("row", { name: /Hubert Teamowy/ });
+  await expect(hubert).toContainText(/do końca projektu/);
+  await hubert.getByLabel(/Ostatni miesiąc/).selectOption({ label: "grudzień 2026" });
+  await hubert.getByRole("button", { name: /Zakończ okres/ }).click();
+  await expect(hubert).toContainText(/listopad 2026 - grudzień 2026/);
+
+  // Od stycznia Hubert nie jest już aktywny - znika z podglądu.
+  await page.goto(`${PANEL}/${ids.mosty.projektId}?m=2027-01`);
+  await expect(sekcja(page, "Kto kogo ocenia").getByRole("article", { name: /Hubert Teamowy/ })).toHaveCount(0);
+});
+
+test("mnożniki: zapis z przecinkiem i błąd przy zerze", async ({ page, context }) => {
+  await zaloguj(context, SUPERADMIN);
+  await page.goto(`${PANEL}/mnozniki`);
+  await expect(page.getByRole("heading", { level: 1, name: "Mnożniki" })).toBeVisible();
+  const wiersz = page.getByRole("form", { name: "Średnie - Koordynator" });
+  await expect(wiersz.getByLabel("Zwykły miesiąc")).toHaveValue("1,6");
+  await expect(wiersz.getByLabel("Miesiąc finałowy")).toHaveValue("3,2");
+
+  // Ta sama wartość z przecinkiem - zapis bez zmiany liczb (inne testy liczą na 3,2;
+  // seed nie przywraca tabeli mnożników).
+  await wiersz.getByRole("button", { name: "Zapisz" }).click();
+  await expect(wiersz.getByRole("status")).toContainText("Zapisano");
+
+  await wiersz.getByLabel("Zwykły miesiąc").fill("0");
+  await wiersz.getByRole("button", { name: "Zapisz" }).click();
+  await expect(wiersz.getByRole("alert")).toContainText(/większą od zera/);
+  await page.reload();
+  await expect(page.getByRole("form", { name: "Średnie - Koordynator" }).getByLabel("Zwykły miesiąc")).toHaveValue("1,6");
+});
+
+test("wersja angielska panelu", async ({ page, context }) => {
+  await zaloguj(context, SUPERADMIN);
+  await page.goto("/en/strefa-dzialacza/system-motywacyjny");
+  await expect(page.getByRole("heading", { level: 1, name: "Motivation system" })).toBeVisible();
+});
+
+for (const width of [1440, 375]) {
+  test(`panel, mnożniki i wyniki KG bez naruszeń dostępności (${width}px)`, async ({ page, context, request }) => {
+    await seed(request, { ocenyDniAdaptacyjne: true });
+    await zaloguj(context, SUPERADMIN, PO_ZAMKNIECIU);
+    await page.setViewportSize({ width, height: 1000 });
+    await przeliczGrudzien(page, ids.dniAdaptacyjne.projektId);
+
+    async function sprawdz() {
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // Rozwinięte szczegóły też muszą przejść axe.
+      for (const d of await page.locator("main details").all()) await d.evaluate((el) => el.setAttribute("open", ""));
+      const wynik = await new AxeBuilder({ page }).include("main").analyze();
+      expect(wynik.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    }
+
+    await sprawdz();
+    for (const adres of [PANEL, `${PANEL}/mnozniki`, `${PANEL}/${ids.mosty.projektId}`]) {
+      await page.goto(adres);
+      await sprawdz();
+    }
+
+    await zaloguj(context, "da.kg@samorzad.ue.wroc.pl", PO_ZAMKNIECIU);
+    await page.goto(`/pl/strefa-dzialacza/oceny/${ids.dniAdaptacyjne.projektId}/wyniki`);
+    await sprawdz();
   });
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import { ChartBar, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { PageHero } from "@/components/PageHero";
 import { Link } from "@/i18n/navigation";
 import { withPageMessages } from "@/i18n/page-messages";
@@ -11,6 +11,7 @@ import { dzienMiesiacTekst, nastepneOtwarcie, terminTekst } from "@/lib/sm/forma
 import { biezaceOkno, nazwaMiesiaca, oknoDla } from "@/lib/sm/kalendarz";
 import { projektyDoOceny } from "@/lib/sm/repo-oceny";
 import styles from "@/components/sm/sm.module.css";
+import panelStyles from "@/components/sm/panel.module.css";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -94,7 +95,7 @@ async function Lista({ email, jezyk }: { email: string; jezyk: "pl" | "en" }) {
         otwarte && <p className={styles.empty}>{t("lista.pusto")}</p>
       ) : (
         <ul className={styles.projects}>
-          {projekty.map(({ projekt, oddano }) => {
+          {projekty.map(({ projekt, ja, oddano }) => {
             const stan = oddano ? "oddane" : otwarte ? "doOddania" : "nieOddane";
             return (
               <li key={projekt.id} className={styles.project} data-stan={stan}>
@@ -103,6 +104,14 @@ async function Lista({ email, jezyk }: { email: string; jezyk: "pl" | "en" }) {
                     {projekt.nazwa}
                   </Link>
                   <p className={styles.projectMeta}>{t("lista.meta", { miesiac: nazwa, termin })}</p>
+                  {/* Wyniki projektu widzi tylko jego Koordynator (strona i tak sprawdza to sama). */}
+                  {ja.funkcja === "kg" && (
+                    <Link href={`/strefa-dzialacza/oceny/${projekt.id}/wyniki`} className={`${styles.back} ${panelStyles.overLink}`}>
+                      <ChartBar size={16} weight="bold" aria-hidden="true" />
+                      {t("kg.link")}
+                      <span className="sr-only"> {projekt.nazwa}</span>
+                    </Link>
+                  )}
                 </div>
                 <span className={styles.badge}>{t(`lista.stan.${stan}`)}</span>
               </li>

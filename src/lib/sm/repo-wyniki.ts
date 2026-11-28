@@ -418,6 +418,15 @@ export async function wynikiDlaKg(db: Db, projektId: string, m: Miesiac, kgEmail
   return { wiersze, komentarze, sondaz };
 }
 
+/** Miesiące projektu, za które są zapisane wyniki - od najstarszego. */
+export async function miesiaceZWynikami(db: Db, projektId: string): Promise<Miesiac[]> {
+  const wiersze = await db.query<{ miesiac: Miesiac }>(
+    "select distinct miesiac from sm_wyniki where projekt_id = $1 order by miesiac",
+    [projektId],
+  );
+  return wiersze.map((w) => w.miesiac);
+}
+
 // ---------------------------------------------------------------------------
 // Tabela mnożników
 // ---------------------------------------------------------------------------
