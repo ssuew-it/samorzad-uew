@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDb, trybTestowSm } from "@/lib/sm/db";
+import { czyBazaTestowa, getDb, trybTestowSm } from "@/lib/sm/db";
 import { wstawFixture, wstawOcenyDniAdaptacyjne } from "@/lib/sm/fixture-testowa";
 
 export const runtime = "nodejs";
@@ -8,8 +8,10 @@ export const dynamic = "force-dynamic";
 /**
  * Tylko testy e2e: czyści bazę systemu motywacyjnego i wstawia fixture
  * (src/lib/sm/fixture-testowa.ts). Poza trybem testów (SM_PGLITE_DIR
- * i SM_TEST_SEED=1 - patrz playwright.config.ts) zwraca 404, jakby trasy
- * nie było. Na Vercelu SM_PGLITE_DIR nie istnieje, więc tam zawsze 404.
+ * i SM_TEST_SEED=1 bez DATABASE_URL - patrz playwright.config.ts
+ * i src/lib/sm/wybor-bazy.ts) albo gdy baza nie jest PGlite, zwraca 404,
+ * jakby trasy nie było. Przy DATABASE_URL (produkcja, .env.local z
+ * `vercel env pull`) tabele nigdy nie są czyszczone.
  *
  * Ciało (opcjonalne): `{ "ocenyDniAdaptacyjne": true }` - dodatkowo komplet
  * formularzy za grudzień 2026 w projekcie „Dni Adaptacyjne”.
@@ -18,7 +20,9 @@ export async function POST(req: Request) {
   if (!trybTestowSm()) return new NextResponse(null, { status: 404 });
 
   const db = await getDb();
-  if (!db) return new NextResponse(null, { status: 404 });
+  // Drugi bezpiecznik: czyścimy tabele wyłącznie na PGlite (nigdy na Neonie),
+  // nawet gdyby trybTestowSm() kiedyś przepuścił złą konfigurację.
+  if (!db || !czyBazaTestowa(db)) return new NextResponse(null, { status: 404 });
 
   let opcje: { ocenyDniAdaptacyjne?: unknown } = {};
   try {
