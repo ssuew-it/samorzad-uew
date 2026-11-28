@@ -5810,8 +5810,8 @@
     },
     "wyniki": {
       "niePoliczone": "Results for {miesiac} have not been calculated yet.",
-      "niePoliczoneHint": "They are calculated after the rating window closes. You can also calculate them yourself.",
-      "oknoTrwa": "The rating window for this month has not closed yet. Anyone without a submitted form now will be counted with the penalty for missing ratings.",
+      "niePoliczoneHint": "They are calculated automatically after the rating window closes. You can also calculate them right away.",
+      "poZamknieciu": "Results will be calculated after {termin}.",
       "przelicz": "Recalculate month",
       "przeliczam": "Calculating…",
       "przeliczono": "Results calculated.",
@@ -5847,7 +5847,8 @@
       "sondaz": "Final questions",
       "sondazPusto": "Nobody answered the final questions.",
       "bledy": {
-        "zle_dane": "Could not recalculate - invalid project or month."
+        "zle_dane": "Could not recalculate - invalid project or month.",
+        "okno_niezamkniete": "The rating window for this month has not closed yet. You can calculate the results after it closes."
       }
     },
     "status": {

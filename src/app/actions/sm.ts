@@ -20,6 +20,7 @@ import { revalidatePath } from "next/cache";
 import { getAccess } from "@/lib/access";
 import { getDb, smNow } from "@/lib/sm/db";
 import { jestProjektowcem } from "@/lib/sm/dostep";
+import { wynikiDostepne } from "@/lib/sm/kalendarz";
 import {
   dodajCzlonka,
   zakonczOkres,
@@ -354,7 +355,7 @@ export async function usunPytanieAkcja(formData: FormData): Promise<UsunPytanieR
 
 export type PrzeliczMiesiacResult =
   | { status: "ok" }
-  | { status: "zle_dane" }
+  | { status: "zle_dane" | "okno_niezamkniete" }
   | { status: "unauthorized" | "forbidden" | "not_configured" | "error" };
 
 export async function przeliczMiesiacAkcja(projektId: string, m: Miesiac): Promise<PrzeliczMiesiacResult> {
@@ -364,6 +365,9 @@ export async function przeliczMiesiacAkcja(projektId: string, m: Miesiac): Promi
 
     if (!jestUuid(projektId)) return { status: "zle_dane" };
     if (typeof m !== "string" || !jestMiesiacem(m)) return { status: "zle_dane" };
+    // Wyniki liczy się i zamraża dopiero po zamknięciu okna (spec, „Kalendarz”);
+    // przeliczenie to korekta po zamknięciu, nie podgląd w trakcie.
+    if (!wynikiDostepne(m, await smNow())) return { status: "okno_niezamkniete" };
 
     await policzIZapisz(bramka.db, projektId, m, bramka.email);
     odswiezStronySm();

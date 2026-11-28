@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowLeft, ShieldCheck } from "@phosphor-icons/react/ssr";
 import { PageHero } from "@/components/PageHero";
+import { StatusOkna } from "@/components/sm/StatusOkna";
 import { WyborMiesiaca } from "@/components/sm/WyborMiesiaca";
 import { WynikiMiesiaca } from "@/components/sm/WynikiMiesiaca";
 import { Link } from "@/i18n/navigation";
@@ -10,7 +11,8 @@ import { withPageMessages } from "@/i18n/page-messages";
 import { requireAccess } from "@/lib/access";
 import { getDb, smNow } from "@/lib/sm/db";
 import { czyKgProjektu } from "@/lib/sm/dostep";
-import { biezaceOkno, miesiaceProjektu, nazwaMiesiaca } from "@/lib/sm/kalendarz";
+import { miesiaceProjektu, nazwaMiesiaca, ostatniZamknietyMiesiac, wynikiDostepne } from "@/lib/sm/kalendarz";
+import { statusOddania } from "@/lib/sm/repo-oceny";
 import { projekt as wczytajProjekt } from "@/lib/sm/repo-projekty";
 import { miesiaceZWynikami, wynikiDlaKg } from "@/lib/sm/repo-wyniki";
 import { jestUuid } from "@/lib/sm/walidacja";
@@ -39,7 +41,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * identyfikator, miesiąc (`?m=`, tylko miesiące projektu), a potem NAJPIERW
  * `czyKgProjektu` - każdy, kto nie jest KG w tym miesiącu, dostaje 404 bez
  * zdradzania, czy projekt i wyniki istnieją. Dopiero KG może zobaczyć
- * komunikat „nie są jeszcze policzone” (`wynikiDlaKg` === null).
+ * komunikat „nie są jeszcze policzone” (`wynikiDlaKg` === null) - także dla
+ * miesiąca, którego okno jeszcze się nie zamknęło (wyniki pokazujemy dopiero
+ * po zamknięciu). Status oddania (kto oddał, bez ocen) KG widzi zawsze.
  */
 async function WynikiKgPage({ params, searchParams }: Props) {
   const { locale, projektId } = await params;
@@ -59,20 +63,23 @@ async function WynikiKgPage({ params, searchParams }: Props) {
   if (!p) notFound();
 
   const now = await smNow();
-  const biezacy = biezaceOkno(now).miesiac;
+  const ostatniZamkniety = ostatniZamknietyMiesiac(now);
   const miesiace = miesiaceProjektu(p.startMiesiac, p.finalMiesiac);
   const miesiac =
     miesiacZParametru((await searchParams).m, miesiace) ??
-    domyslnyMiesiacKg(miesiace, await miesiaceZWynikami(db, projektId), biezacy);
+    domyslnyMiesiacKg(miesiace, await miesiaceZWynikami(db, projektId), ostatniZamkniety);
   if (!miesiac) notFound();
 
   const email = access.session.email;
   if (!(await czyKgProjektu(db, projektId, email, miesiac))) notFound();
 
-  const wyniki = await wynikiDlaKg(db, projektId, miesiac, email);
+  const [wyniki, status] = await Promise.all([
+    wynikiDostepne(miesiac, now) ? wynikiDlaKg(db, projektId, miesiac, email) : null,
+    statusOddania(db, projektId, miesiac),
+  ]);
   const nazwa = nazwaMiesiaca(miesiac, jezyk);
-  // Do wyboru tylko miesiące do bieżącego okna - późniejszych jeszcze nie ma.
-  const doWyboru = miesiace.filter((m) => m <= biezacy || m === miesiac);
+  // Do wyboru miesiące z zamkniętym oknem (i wybrany, gdyby przyszedł z ?m=).
+  const doWyboru = miesiace.filter((m) => m <= ostatniZamkniety || m === miesiac);
 
   return (
     <>
@@ -111,6 +118,13 @@ async function WynikiKgPage({ params, searchParams }: Props) {
             ) : (
               <p className={smStyles.empty}>{t("kg.niePoliczone")}</p>
             )}
+          </section>
+
+          <section className={styles.section} aria-labelledby="kg-status-h">
+            <h2 id="kg-status-h" className={styles.heading}>
+              {t("panel.statusHeading")}
+            </h2>
+            <StatusOkna status={status} miesiac={miesiac} now={now} jezyk={jezyk} />
           </section>
 
           <Link href="/strefa-dzialacza/oceny" className={smStyles.back}>

@@ -16,8 +16,8 @@ export function PrzeliczMiesiac({ projektId, miesiac }: { projektId: string; mie
   const blad =
     !wynik || wynik.status === "ok"
       ? ""
-      : wynik.status === "zle_dane"
-        ? t("wyniki.bledy.zle_dane")
+      : wynik.status === "zle_dane" || wynik.status === "okno_niezamkniete"
+        ? t(`wyniki.bledy.${wynik.status}`)
         : t(`bledyWspolne.${wynik.status}`);
 
   return (

@@ -5810,8 +5810,8 @@
     },
     "wyniki": {
       "niePoliczone": "Wyniki za {miesiac} nie są jeszcze policzone.",
-      "niePoliczoneHint": "Liczą się po zamknięciu okna ocen. Możesz je też policzyć sam.",
-      "oknoTrwa": "Okno ocen za ten miesiąc jeszcze się nie zamknęło. Kto teraz nie ma oddanego formularza, zostanie policzony z karą za brak ocen.",
+      "niePoliczoneHint": "Liczą się same po zamknięciu okna ocen. Możesz je też policzyć od razu.",
+      "poZamknieciu": "Wyniki policzą się po {termin}.",
       "przelicz": "Przelicz miesiąc ponownie",
       "przeliczam": "Liczę…",
       "przeliczono": "Wyniki policzone.",
@@ -5847,7 +5847,8 @@
       "sondaz": "Pytania na koniec",
       "sondazPusto": "Nikt nie odpowiedział na pytania na koniec.",
       "bledy": {
-        "zle_dane": "Nie udało się przeliczyć - niepoprawny projekt albo miesiąc."
+        "zle_dane": "Nie udało się przeliczyć - niepoprawny projekt albo miesiąc.",
+        "okno_niezamkniete": "Okno ocen za ten miesiąc jeszcze się nie zamknęło. Wyniki policzysz po jego zamknięciu."
       }
     },
     "status": {

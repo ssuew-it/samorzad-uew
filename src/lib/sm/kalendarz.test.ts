@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { akcjeCrona, biezaceOkno, miesiaceProjektu, nazwaMiesiaca, oknoDla, stanOknaDla } from "./kalendarz";
+import {
+  akcjeCrona,
+  biezaceOkno,
+  miesiaceProjektu,
+  nazwaMiesiaca,
+  oknoDla,
+  ostatniZamknietyMiesiac,
+  stanOknaDla,
+  wynikiDostepne,
+} from "./kalendarz";
 
 describe("kalendarz okien ocen", () => {
   describe("oknoDla", () => {
@@ -107,6 +116,24 @@ describe("kalendarz okien ocen", () => {
       expect(stanOknaDla("2026-12", new Date("2027-01-01T00:00:00+01:00"))).toBe("otwarte");
       expect(stanOknaDla("2026-12", new Date("2027-01-05T23:59:59.999+01:00"))).toBe("otwarte");
       expect(stanOknaDla("2026-12", new Date("2027-01-06T00:00:00+01:00"))).toBe("zamkniete");
+    });
+  });
+
+  describe("wynikiDostepne", () => {
+    it("dopiero po zamknięciu okna - nie przed nim i nie w trakcie", () => {
+      expect(wynikiDostepne("2026-12", new Date("2026-12-20T12:00:00+01:00"))).toBe(false);
+      expect(wynikiDostepne("2026-12", new Date("2027-01-03T10:00:00+01:00"))).toBe(false);
+      expect(wynikiDostepne("2026-12", new Date("2027-01-05T23:59:59.999+01:00"))).toBe(false);
+      expect(wynikiDostepne("2026-12", new Date("2027-01-06T00:00:00+01:00"))).toBe(true);
+      expect(wynikiDostepne("2027-01", new Date("2027-01-07T10:00:00+01:00"))).toBe(false);
+    });
+  });
+
+  describe("ostatniZamknietyMiesiac", () => {
+    it("w trakcie okna miesiąc wcześniejszy, po oknie miesiąc bieżącego okna", () => {
+      expect(ostatniZamknietyMiesiac(new Date("2027-01-03T10:00:00+01:00"))).toBe("2026-11");
+      expect(ostatniZamknietyMiesiac(new Date("2027-01-07T10:00:00+01:00"))).toBe("2026-12");
+      expect(ostatniZamknietyMiesiac(new Date("2027-02-02T10:00:00+01:00"))).toBe("2026-12");
     });
   });
 });

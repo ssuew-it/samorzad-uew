@@ -331,11 +331,16 @@ test("KG widzi wyniki bez swojego wiersza i bez nazwisk oceniających; inni dost
   await page.getByRole("link", { name: /Wyniki projektu Dni Adaptacyjne/ }).click();
   await expect(page).toHaveURL(new RegExp(`/oceny/${ids.dniAdaptacyjne.projektId}/wyniki`));
   const main = page.locator("main");
-  await expect(main.getByRole("row", { name: /Karolina Wicekoordynatorka/ })).toContainText("24,00");
-  await expect(main).not.toContainText("Jan Koordynator");
+  const wynikiKg = sekcja(page, /^Wyniki za/);
+  await expect(wynikiKg.getByRole("row", { name: /Karolina Wicekoordynatorka/ })).toContainText("24,00");
+  await expect(wynikiKg).not.toContainText("Jan Koordynator");
+  await expect(wynikiKg).not.toContainText("Oskar Wiceprzewodniczący");
   await expect(main).not.toContainText("21,76");
-  await expect(main).not.toContainText("Oskar Wiceprzewodniczący");
   await expect(main).not.toContainText("@samorzad.ue.wroc.pl");
+  // Status oddania KG widzi dla wszystkich (bez ocen - samo „kto oddał”).
+  const statusKg = sekcja(page, "Kto oddał oceny");
+  await expect(statusKg).toContainText(/Formularze oddane: 6 z\s6/);
+  await expect(statusKg.getByRole("listitem").filter({ hasText: "Natalia Programowa" })).toContainText("Oddane");
   const szczegoly = szczegolyOsoby(page, "Karolina Wicekoordynatorka");
   await szczegoly.locator("summary").click();
   await expect(szczegoly).toContainText("8");
@@ -358,6 +363,31 @@ test("KG widzi wyniki bez swojego wiersza i bez nazwisk oceniających; inni dost
   await zaloguj(context, "team1@samorzad.ue.wroc.pl", PO_ZAMKNIECIU);
   await page.goto("/pl/strefa-dzialacza/oceny");
   await expect(page.getByRole("link", { name: /Wyniki projektu/ })).toHaveCount(0);
+});
+
+test("wyniki dopiero po zamknięciu okna: w trakcie bez przeliczenia, a KG bez wyników", async ({ page, context, request }) => {
+  // Wyniki za grudzień policzone po zamknięciu okna - potem zegar cofnięty do
+  // 3 stycznia (okno trwa): mimo zapisanych wyników nic z nich nie wycieka.
+  await seed(request, { ocenyDniAdaptacyjne: true });
+  await zaloguj(context, SUPERADMIN, PO_ZAMKNIECIU);
+  await przeliczGrudzien(page, ids.dniAdaptacyjne.projektId);
+
+  await zaloguj(context, SUPERADMIN, W_OKNIE);
+  await page.goto(`${PANEL}/${ids.dniAdaptacyjne.projektId}?m=2026-12`);
+  const wyniki = sekcja(page, /^Wyniki/);
+  await expect(wyniki).toContainText(/Wyniki policzą się po 5\sstycznia 2027, 23:59\./);
+  await expect(wyniki.getByRole("button", { name: "Przelicz miesiąc ponownie" })).toHaveCount(0);
+
+  await zaloguj(context, "da.kg@samorzad.ue.wroc.pl", W_OKNIE);
+  const adres = `/pl/strefa-dzialacza/oceny/${ids.dniAdaptacyjne.projektId}/wyniki`;
+  for (const url of [`${adres}?m=2026-12`, adres]) {
+    await page.goto(url);
+    await expect(page.getByText("Wyniki za ten miesiąc nie są jeszcze policzone.")).toBeVisible();
+    await expect(page.locator("main").getByRole("table")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText("24,00");
+  }
+  // Grudnia nie ma do wyboru, dopóki jego okno trwa.
+  await expect(page.getByRole("navigation", { name: "Miesiąc" }).getByRole("link", { name: "grudzień 2026" })).toHaveCount(0);
 });
 
 test("pytania: dodanie, zmiana i usunięcie poza oknem; w oknie zablokowane", async ({ page, context }) => {

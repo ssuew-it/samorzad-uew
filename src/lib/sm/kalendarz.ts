@@ -102,6 +102,22 @@ export function stanOknaDla(m: Miesiac, now: Date): StanOkna {
 }
 
 /**
+ * Czy wyniki za miesiąc `m` wolno już liczyć i pokazywać: tylko po zamknięciu
+ * okna. Wcześniej liczenie zamroziłoby fałszywe kary (formularze jeszcze
+ * spływają), a porównanie dwóch przeliczeń w trakcie okna zdradzałoby, kto
+ * jaką ocenę wystawił.
+ */
+export function wynikiDostepne(m: Miesiac, now: Date): boolean {
+  return stanOknaDla(m, now) === "zamkniete";
+}
+
+/** Ostatni miesiąc z zamkniętym oknem: miesiąc bieżącego okna, a gdy to okno jeszcze trwa - miesiąc wcześniejszy. */
+export function ostatniZamknietyMiesiac(now: Date): Miesiac {
+  const { miesiac, otwarte } = biezaceOkno(now);
+  return otwarte ? formatujMiesiac(poprzedniMiesiac(parsujMiesiac(miesiac))) : miesiac;
+}
+
+/**
  * Bieżące okno względem chwili `now`: miesiąc oceniany to miesiąc poprzedzający
  * kalendarzowy miesiąc w Warszawie; okno otwarte, gdy dzień warszawski to 1-5.
  */

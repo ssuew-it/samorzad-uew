@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { terminTekst } from "@/lib/sm/formaty";
-import { nazwaMiesiaca, type StanOkna } from "@/lib/sm/kalendarz";
+import { nazwaMiesiaca, oknoDla, type StanOkna } from "@/lib/sm/kalendarz";
 import type { wynikiPelne } from "@/lib/sm/repo-wyniki";
 import type { Miesiac } from "@/lib/sm/zasady";
 import { PrzeliczMiesiac } from "./PrzeliczMiesiac";
@@ -12,7 +12,8 @@ import styles from "./panel.module.css";
  * Sekcja wyników w panelu projektowca: przed policzeniem pusty stan z tym
  * samym przyciskiem „Przelicz miesiąc ponownie” (dopóki nie ma crona, można
  * policzyć ręcznie), po policzeniu pełna tabela, przeliczenie i historia.
- * Gdy okno jeszcze trwa, ostrzega, że brak formularza liczy się jako kara.
+ * Przycisk tylko po zamknięciu okna (akcja i tak odrzuci wcześniejsze
+ * liczenie) - przed nim zdanie, kiedy wyniki się policzą.
  */
 export async function PanelWyniki({
   projektId,
@@ -28,17 +29,21 @@ export async function PanelWyniki({
   jezyk: "pl" | "en";
 }) {
   const t = await getTranslations({ locale: jezyk, namespace: "sm" });
-  const ostrzezenie = stan !== "zamkniete" && <p className={smStyles.note}>{t("wyniki.oknoTrwa")}</p>;
+  const zamkniete = stan === "zamkniete";
+  const przelicz = zamkniete ? (
+    <PrzeliczMiesiac projektId={projektId} miesiac={miesiac} />
+  ) : (
+    <p className={smStyles.note}>{t("wyniki.poZamknieciu", { termin: terminTekst(oknoDla(miesiac).zamkniecie, jezyk) })}</p>
+  );
 
   if (!wyniki) {
     return (
       <div className={styles.formCard}>
         <p className={styles.lead}>
           <strong className="text-ink-primary">{t("wyniki.niePoliczone", { miesiac: nazwaMiesiaca(miesiac, jezyk) })}</strong>{" "}
-          {t("wyniki.niePoliczoneHint")}
+          {zamkniete && t("wyniki.niePoliczoneHint")}
         </p>
-        {ostrzezenie}
-        <PrzeliczMiesiac projektId={projektId} miesiac={miesiac} />
+        {przelicz}
       </div>
     );
   }
@@ -50,9 +55,8 @@ export async function PanelWyniki({
       pelny
       poTabeli={
         <div className={styles.formCard}>
-          <p className={styles.muted}>{t("wyniki.przeliczHint")}</p>
-          {ostrzezenie}
-          <PrzeliczMiesiac projektId={projektId} miesiac={miesiac} />
+          {zamkniete && <p className={styles.muted}>{t("wyniki.przeliczHint")}</p>}
+          {przelicz}
           <div>
             <p id="sm-przeliczenia" className={styles.barLabel}>
               {t("wyniki.przeliczenia")}
