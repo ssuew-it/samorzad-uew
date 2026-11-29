@@ -5712,7 +5712,10 @@
         "oddane": "Submitted",
         "doOddania": "To submit",
         "nieOddane": "Not submitted"
-      }
+      },
+      "panelHeading": "Running projects?",
+      "panelText": "Projects, team composition, questions and results are managed in the motivation system panel.",
+      "panelLink": "Open the panel"
     },
     "funkcje": {
       "kg": "Coordinator",

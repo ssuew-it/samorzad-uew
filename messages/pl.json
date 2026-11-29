@@ -5712,7 +5712,10 @@
         "oddane": "Oddane",
         "doOddania": "Do oddania",
         "nieOddane": "Nieoddane"
-      }
+      },
+      "panelHeading": "Prowadzisz projekty?",
+      "panelText": "Projekty, skład, pytania i wyniki ustawiasz w panelu systemu motywacyjnego.",
+      "panelLink": "Otwórz panel"
     },
     "funkcje": {
       "kg": "Koordynator",

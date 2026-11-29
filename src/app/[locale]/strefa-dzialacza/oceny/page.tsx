@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ChartBar, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, ChartBar, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { PageHero } from "@/components/PageHero";
 import { Link } from "@/i18n/navigation";
 import { withPageMessages } from "@/i18n/page-messages";
 import { requireAccess } from "@/lib/access";
 import { ogMeta } from "@/lib/og";
 import { getDb, smNow } from "@/lib/sm/db";
+import { jestProjektowcem } from "@/lib/sm/dostep";
 import { dzienMiesiacTekst, nastepneOtwarcie, terminTekst } from "@/lib/sm/formaty";
 import { biezaceOkno, nazwaMiesiaca, oknoDla } from "@/lib/sm/kalendarz";
 import { projektyDoOceny } from "@/lib/sm/repo-oceny";
@@ -62,6 +63,20 @@ async function OcenyPage({ params }: Props) {
             <Lista email={access.session.email} jezyk={jezyk} />
           </div>
           <aside className={styles.aside}>
+            {/* Projektowiec zarządza projektami na osobnej stronie - bez tego
+                linku z „Ocen” nic nie prowadziło do panelu. */}
+            {jestProjektowcem(access) && (
+              <div className={styles.note}>
+                <div>
+                  <p className="font-semibold text-ink-primary">{t("lista.panelHeading")}</p>
+                  <p className="mt-1">{t("lista.panelText")}</p>
+                  <Link href="/strefa-dzialacza/system-motywacyjny" className={`${styles.back} mt-3`}>
+                    {t("lista.panelLink")}
+                    <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            )}
             <p className={styles.note}>
               <ShieldCheck size={20} weight="duotone" aria-hidden="true" className="shrink-0 text-accent" />
               {t("privacy")}
@@ -92,7 +107,7 @@ async function Lista({ email, jezyk }: { email: string; jezyk: "pl" | "en" }) {
           : t("lista.oknoZamkniete", { data: dzienMiesiacTekst(nastepneOtwarcie(miesiac), jezyk) })}
       </p>
       {projekty.length === 0 ? (
-        otwarte && <p className={styles.empty}>{t("lista.pusto")}</p>
+        <p className={styles.empty}>{t("lista.pusto")}</p>
       ) : (
         <ul className={styles.projects}>
           {projekty.map(({ projekt, ja, oddano }) => {
