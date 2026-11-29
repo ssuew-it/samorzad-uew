@@ -35,16 +35,23 @@ describe("kalendarz okien ocen", () => {
   });
 
   describe("akcjeCrona", () => {
-    it("1 stycznia (Warszawa) -> otwarcie", () => {
-      expect(akcjeCrona(new Date("2027-01-01T10:00:00Z"))).toEqual(["otwarcie"]);
+    // Otwarcie i przypomnienie mają po kilka dni na nadrobienie pominiętego
+    // uruchomienia crona - podwójną wysyłkę blokują sloty sm_wysylki (cron.ts).
+    it("1-3 stycznia (Warszawa) -> otwarcie", () => {
+      for (const d of ["01", "02", "03"]) {
+        expect(akcjeCrona(new Date(`2027-01-${d}T10:00:00Z`))).toEqual(["otwarcie"]);
+      }
     });
 
-    it("4 stycznia (Warszawa) -> przypomnienie", () => {
+    it("4-5 stycznia (Warszawa) -> przypomnienie", () => {
       expect(akcjeCrona(new Date("2027-01-04T10:00:00Z"))).toEqual(["przypomnienie"]);
+      expect(akcjeCrona(new Date("2027-01-05T10:00:00Z"))).toEqual(["przypomnienie"]);
     });
 
-    it("5 stycznia (Warszawa) -> brak akcji", () => {
-      expect(akcjeCrona(new Date("2027-01-05T10:00:00Z"))).toEqual([]);
+    it("granice dni liczone w Warszawie: 31 grudnia 23:30 UTC to już 1 stycznia", () => {
+      expect(akcjeCrona(new Date("2026-12-31T23:30:00Z"))).toEqual(["otwarcie"]);
+      expect(akcjeCrona(new Date("2027-01-05T22:30:00Z"))).toEqual(["przypomnienie"]);
+      expect(akcjeCrona(new Date("2027-01-05T23:30:00Z"))).toEqual(["wyniki"]);
     });
 
     it("6 stycznia (Warszawa) -> wyniki", () => {

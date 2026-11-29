@@ -106,7 +106,7 @@ scripts/sm-migrate.mjs       migracje na produkcyjnej bazie
   - `oknoDla(m: Miesiac): { otwarcie: Date; zamkniecie: Date }`
   - `biezaceOkno(now: Date): { miesiac: Miesiac; otwarte: boolean }` - `miesiac` = poprzedni miesiąc względem daty w Warszawie; `otwarte` gdy dzień 1-5 (do 23:59:59.999)
   - `type AkcjaCrona = "otwarcie" | "przypomnienie" | "wyniki"`
-  - `akcjeCrona(now: Date): AkcjaCrona[]` - dzień 1 → `otwarcie`; dzień 4 → `przypomnienie`; dzień ≥ 6 → `wyniki` (idempotencję zapewnia Task 9)
+  - `akcjeCrona(now: Date): AkcjaCrona[]` - dni 1-3 → `otwarcie`; dni 4-5 → `przypomnienie`; dzień ≥ 6 → `wyniki` (kilka dni na nadrobienie pominiętego uruchomienia; idempotencję zapewnia Task 9 - decyzja z przeglądu Task 9, 29.11.2026)
   - `miesiaceProjektu(start: Miesiac, final: Miesiac): Miesiac[]`
   - `nazwaMiesiaca(m: Miesiac, locale: "pl" | "en"): string` - „grudzień 2026” / „December 2026” (mianownik)
 

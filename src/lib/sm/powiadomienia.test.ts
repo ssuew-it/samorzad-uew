@@ -25,6 +25,29 @@ describe("treści maili", () => {
     expect(mail.link).toBe("https://samorzad.ue.wroc.pl/pl/strefa-dzialacza/oceny");
   });
 
+  it("kara opisana zgodnie z zasadami: średnia 5, nie wynik 5", () => {
+    for (const budowniczka of [mailOtwarcie, mailPrzypomnienie]) {
+      const mail = budowniczka({ do: "team1@samorzad.ue.wroc.pl", projekt: "Mosty Ekonomiczne", miesiac: "2026-12" });
+      expect(mail.tresc).toContain("każda osoba, którą oceniasz, dostanie od Ciebie 5");
+      expect(mail.tresc).toContain("Twoja średnia za ten miesiąc wyniesie 5");
+      expect(mail.tresc).not.toMatch(/wynik za ten miesiąc/i);
+    }
+  });
+
+  it("oceniający z zewnątrz nie ma wyniku - bez zdania o własnej średniej", () => {
+    for (const budowniczka of [mailOtwarcie, mailPrzypomnienie]) {
+      const mail = budowniczka({
+        do: "wiceprzewodniczaca@samorzad.ue.wroc.pl",
+        projekt: "Mosty Ekonomiczne",
+        miesiac: "2026-12",
+        zewnetrzny: true,
+      });
+      sprawdzWspolne(mail);
+      expect(mail.tresc).toContain("każda osoba, którą oceniasz, dostanie od Ciebie 5");
+      expect(mail.tresc).not.toMatch(/średni|Twój wynik|Twoja/);
+    }
+  });
+
   it("przypomnienie: mówi o braku formularza i o terminie", () => {
     const mail = mailPrzypomnienie({ do: "team1@samorzad.ue.wroc.pl", projekt: "Mosty Ekonomiczne", miesiac: "2026-12" });
     sprawdzWspolne(mail);
@@ -66,6 +89,7 @@ describe("treści maili", () => {
 
 describe("mailerSm", () => {
   const fetchMock = vi.fn();
+  let limitCzasu: ReturnType<typeof vi.spyOn>;
   const maile: Mail[] = [
     mailOtwarcie({ do: "team1@samorzad.ue.wroc.pl", projekt: "Mosty Ekonomiczne", miesiac: "2026-12" }),
     mailOtwarcie({ do: "team2@samorzad.ue.wroc.pl", projekt: "Mosty Ekonomiczne", miesiac: "2026-12" }),
@@ -75,9 +99,11 @@ describe("mailerSm", () => {
     vi.stubEnv("SM_APPS_SCRIPT_URL", "https://example.test/exec");
     vi.stubEnv("SM_APPS_SCRIPT_SECRET", "sekret-testowy");
     vi.stubGlobal("fetch", fetchMock);
+    limitCzasu = vi.spyOn(AbortSignal, "timeout");
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.resetAllMocks();
@@ -103,7 +129,14 @@ describe("mailerSm", () => {
     expect(init.method).toBe("POST");
     expect(init.cache).toBe("no-store");
     expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(limitCzasu).toHaveBeenLastCalledWith(240_000);
     expect(JSON.parse(init.body as string)).toEqual({ secret: "sekret-testowy", maile });
+  });
+
+  it("limit czasu żądania można skrócić (cron blisko końca czasu funkcji)", async () => {
+    fetchMock.mockResolvedValue(Response.json({ ok: true, wyslane: 2, bledy: [] }));
+    await mailerSm()!.wyslij(maile, { limitCzasuMs: 70_000 });
+    expect(limitCzasu).toHaveBeenLastCalledWith(70_000);
   });
 
   it("przekazuje błędy pojedynczych maili ze skryptu", async () => {

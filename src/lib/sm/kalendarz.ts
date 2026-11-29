@@ -131,13 +131,15 @@ export function biezaceOkno(now: Date): { miesiac: Miesiac; otwarte: boolean } {
 }
 
 /**
- * Akcje crona na dany dzień (czas Warszawy): 1 -> otwarcie, 4 -> przypomnienie,
- * >=6 -> wyniki (idempotencję przy wielokrotnym wywołaniu zapewnia Task 9).
+ * Akcje crona na dany dzień (czas Warszawy): 1-3 -> otwarcie, 4-5 ->
+ * przypomnienie, >=6 -> wyniki. Kilka dni na każdą akcję, żeby pominięte albo
+ * przerwane uruchomienie dało się nadrobić następnego dnia; to, że każda
+ * wysyłka idzie raz, pilnują sloty `sm_wysylki` (src/lib/sm/cron.ts).
  */
 export function akcjeCrona(now: Date): AkcjaCrona[] {
   const { dzien } = warszawaDataLokalna(now);
-  if (dzien === 1) return ["otwarcie"];
-  if (dzien === 4) return ["przypomnienie"];
+  if (dzien >= 1 && dzien <= 3) return ["otwarcie"];
+  if (dzien === 4 || dzien === 5) return ["przypomnienie"];
   if (dzien >= 6) return ["wyniki"];
   return [];
 }

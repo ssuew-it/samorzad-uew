@@ -413,10 +413,10 @@ export async function przypomnijTerazAkcja(projektId: string): Promise<Przypomni
     const mailer = mailerSm();
     if (!mailer) return { status: "brak_poczty" };
 
-    const adresy = await adresyPrzypomnienia(bramka.db, projektId, miesiac);
-    if (adresy.length === 0) return { status: "ok", wyslane: 0, nieWyslane: 0 };
+    const adresaci = await adresyPrzypomnienia(bramka.db, projektId, miesiac);
+    if (adresaci.length === 0) return { status: "ok", wyslane: 0, nieWyslane: 0 };
 
-    const maile = adresy.map((adres) => mailPrzypomnienie({ do: adres, projekt: p.nazwa, miesiac }));
+    const maile = adresaci.map((a) => mailPrzypomnienie({ do: a.email, projekt: p.nazwa, miesiac, zewnetrzny: a.zewnetrzny }));
     try {
       const { wyslane, bledy } = await mailer.wyslij(maile);
       if (bledy.length > 0) console.error("[sm] Część przypomnień nie wyszła", { projektId, bledy });

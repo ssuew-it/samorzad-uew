@@ -19,16 +19,21 @@ export interface Mail {
 }
 
 export interface Mailer {
-  /** Wysyła całą paczkę jednym żądaniem; `bledy` - maile odrzucone albo niewysłane przez skrypt. */
-  wyslij(maile: Mail[]): Promise<{ wyslane: number; bledy: string[] }>;
+  /**
+   * Wysyła całą paczkę jednym żądaniem; `bledy` - maile odrzucone albo
+   * niewysłane przez skrypt. `limitCzasuMs` skraca domyślny limit żądania
+   * (cron blisko końca czasu funkcji - patrz cron.ts).
+   */
+  wyslij(maile: Mail[], opcje?: { limitCzasuMs?: number }): Promise<{ wyslane: number; bledy: string[] }>;
 }
 
 /** Ile maili przyjmuje skrypt w jednej paczce (to samo ograniczenie stoi w Powiadomienia-SM.gs). */
 export const LIMIT_PACZKI = 300;
 
-// Apps Script bywa wolny przy zimnym starcie, a paczka kilkudziesięciu maili
-// to kilka sekund samego MailApp - 60 s to też limit funkcji crona (maxDuration).
-const LIMIT_CZASU_MS = 60_000;
+// Apps Script bywa wolny przy zimnym starcie, a MailApp z HTML-em to ok.
+// 0,3-1 s na mail. 240 s mieści się w czasie funkcji crona (maxDuration 300 s
+// w route.ts) z zapasem na zwolnienie slotów po przerwanym żądaniu.
+export const LIMIT_CZASU_MS = 240_000;
 
 /**
  * Poczta systemu ocen albo `null`, gdy nie ma `SM_APPS_SCRIPT_URL` lub
@@ -42,7 +47,7 @@ export function mailerSm(): Mailer | null {
   if (!url || !secret) return null;
 
   return {
-    async wyslij(maile) {
+    async wyslij(maile, opcje) {
       if (maile.length === 0) return { wyslane: 0, bledy: [] };
       if (maile.length > LIMIT_PACZKI) {
         throw new Error(`[sm] Paczka ${maile.length} maili - skrypt przyjmuje najwyżej ${LIMIT_PACZKI}`);
@@ -52,7 +57,7 @@ export function mailerSm(): Mailer | null {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ secret, maile }),
-        signal: AbortSignal.timeout(LIMIT_CZASU_MS),
+        signal: AbortSignal.timeout(opcje?.limitCzasuMs ?? LIMIT_CZASU_MS),
         cache: "no-store",
       });
       const tekst = await res.text();
@@ -89,33 +94,49 @@ function koniecOkna(m: Miesiac): string {
   return terminTekst(oknoDla(m).zamkniecie, "pl");
 }
 
-const KARA =
-  "Bez formularza w terminie każda osoba, którą oceniasz, dostaje od Ciebie 5, a Twój wynik za ten miesiąc też wynosi 5.";
+/**
+ * Kara za brak formularza (zasady.ts, policzWyniki): każdy oceniany dostaje od
+ * tej osoby 5, a jej ŚREDNIA to 5, bez punktów dodatkowych - mnożnik i × 0,5
+ * stosują się dalej, więc wynik końcowy zwykle nie wynosi 5. Oceniający z
+ * zewnątrz nie ma wyniku, więc o jego własnej średniej nie piszemy.
+ */
+function kara(zewnetrzny: boolean): string {
+  const oceniani = "Jeśli nie oddasz formularza w terminie, każda osoba, którą oceniasz, dostanie od Ciebie 5";
+  return zewnetrzny ? `${oceniani}.` : `${oceniani}, a Twoja średnia za ten miesiąc wyniesie 5, bez punktów dodatkowych.`;
+}
 
-/** 1. dnia: okno ocen za miesiąc `miesiac` w projekcie jest otwarte. */
-export function mailOtwarcie(p: { do: string; projekt: string; miesiac: Miesiac }): Mail {
+/** Adresat maila do oceniających; `zewnetrzny` - oceniający z zewnątrz (bez własnego wyniku). */
+interface DoOceniajacego {
+  do: string;
+  projekt: string;
+  miesiac: Miesiac;
+  zewnetrzny?: boolean;
+}
+
+/** Od 1. dnia: okno ocen za miesiąc `miesiac` w projekcie jest otwarte. */
+export function mailOtwarcie(p: DoOceniajacego): Mail {
   const nazwa = nazwaMiesiaca(p.miesiac, "pl");
   return {
     do: p.do,
     temat: `Ocena za ${nazwa} jest otwarta - ${p.projekt}`,
     tresc: [
       `Okno ocen za ${nazwa} w projekcie „${p.projekt}” jest otwarte. Formularz czeka w Strefie Działacza do ${koniecOkna(p.miesiac)}.`,
-      `Oceny możesz poprawiać do końca okna. ${KARA}`,
+      `Oceny możesz poprawiać do końca okna. ${kara(p.zewnetrzny === true)}`,
       STOPKA,
     ].join("\n\n"),
     link: LINK_OCENY,
   };
 }
 
-/** 4. dnia (cron) albo „Przypomnij teraz”: do osób, które nie oddały jeszcze formularza. */
-export function mailPrzypomnienie(p: { do: string; projekt: string; miesiac: Miesiac }): Mail {
+/** Od 4. dnia (cron) albo „Przypomnij teraz”: do osób, które nie oddały jeszcze formularza. */
+export function mailPrzypomnienie(p: DoOceniajacego): Mail {
   const nazwa = nazwaMiesiaca(p.miesiac, "pl");
   return {
     do: p.do,
     temat: `Przypomnienie: ocena za ${nazwa} - ${p.projekt}`,
     tresc: [
       `Nie ma jeszcze Twojego formularza ocen za ${nazwa} w projekcie „${p.projekt}”. Okno zamyka się ${koniecOkna(p.miesiac)}.`,
-      KARA,
+      kara(p.zewnetrzny === true),
       STOPKA,
     ].join("\n\n"),
     link: LINK_OCENY,
