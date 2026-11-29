@@ -236,6 +236,30 @@ w arkuszu tablica pokazuje najpóźniej po 10 minutach. Zanim pokażesz
 karteczkę, przeczytaj ją pod kątem danych, po których da się kogoś rozpoznać -
 wtedy jej nie wystawiaj albo streść ją własnymi słowami w odpowiedzi.
 
+## System motywacyjny (dla projektowca)
+
+Strefa Działacza → **System motywacyjny** (rola „projekty” albo superadmin).
+
+- **Nowy projekt:** nazwa, skala (Małe / Średnie / Większe / Duże - od niej
+  zależą mnożniki), miesiąc startu (zaznacz „start w połowie miesiąca”, jeśli
+  prace ruszyły w połowie - wynik tego miesiąca ×0,5) i miesiąc finałowy
+  (mnożniki podwójne).
+- **Skład:** adres @samorzad.ue.wroc.pl, imię i nazwisko, funkcja i pion (dla
+  Członka Zarządu i Teamu - Team ocenia Członka Zarządu z tego samego pionu).
+  Zmiana funkcji = „Zakończ okres” i nowy wpis od kolejnego miesiąca. Pomyłkę
+  usuniesz „Usuń wpis”, dopóki osoba nie ma ocen.
+- **Podgląd „kto kogo ocenia”** pokazuje ostrzeżenie, gdy kogoś nikt nie ocenia
+  - zwykle brakuje pionu albo Członka Zarządu w pionie.
+- **Pytania dodatkowe** (przy konkretnej osobie albo na koniec formularza) nie
+  liczą się do punktów. Zmienisz je poza oknem ocen.
+- **Okno:** 1-5 dnia miesiąca za poprzedni miesiąc. Maile wychodzą same
+  (otwarcie, przypomnienie 4. dnia); w trakcie okna możesz kliknąć „Przypomnij
+  teraz”. Wyniki liczą się same po zamknięciu okna; po poprawce składu użyj
+  „Przelicz miesiąc ponownie” (każde przeliczenie zostaje w historii).
+- **Kto widzi wyniki:** projektowiec i superadmin - wszystko; Koordynator -
+  wyniki projektu bez swojego wiersza i bez nazwisk oceniających; oceniani nie
+  widzą nic.
+
 ## Raz w roku: nowy harmonogram
 
 Uczelnia publikuje harmonogram roku akademickiego w BIP (zwykle w maju). Wtedy:
