@@ -1,7 +1,23 @@
 import { defineConfig } from "@playwright/test";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 3000);
 const baseURL = `http://localhost:${port}`;
+
+// Baza systemu motywacyjnego serwera testowego (PGlite w pliku). Każde
+// uruchomienie zaczyna od pustego katalogu. Tylko w procesie głównym -
+// procesy robocze Playwrighta (TEST_WORKER_INDEX) też wczytują ten plik,
+// a skasowanie katalogu pod działającym serwerem zepsułoby bazę w trakcie.
+const smPgliteDir = path.join(os.tmpdir(), "ssuew-sm-e2e");
+if (process.env.TEST_WORKER_INDEX === undefined) {
+  try {
+    fs.rmSync(smPgliteDir, { recursive: true, force: true });
+  } catch {
+    // Katalog zajęty albo bez uprawnień - testy i tak czyszczą dane przez /api/sm/test-seed.
+  }
+}
 
 export default defineConfig({
   testDir: "./tests",
@@ -18,7 +34,16 @@ export default defineConfig({
     // pozwala testom podpisać prawdziwe ciasteczko sesji i obejrzeć Strefę
     // po zalogowaniu bez Google. Bez GOOGLE_CLIENT_ID logowanie nadal jest
     // „nieskonfigurowane”, więc reszta testów widzi stronę jak dotąd.
-    env: { AUTH_SECRET: "playwright-only-secret-0123456789abcdef", OPINIE: "1" },
+    //
+    // SM_PGLITE_DIR + SM_TEST_SEED: baza systemu motywacyjnego w katalogu
+    // tymczasowym, trasa /api/sm/test-seed i zegar z ciasteczka `sm-now`
+    // (tylko w tym trybie - patrz src/lib/sm/db.ts).
+    env: {
+      AUTH_SECRET: "playwright-only-secret-0123456789abcdef",
+      OPINIE: "1",
+      SM_PGLITE_DIR: smPgliteDir,
+      SM_TEST_SEED: "1",
+    },
     url: `${baseURL}/pl`,
     reuseExistingServer: false,
     timeout: 120_000,

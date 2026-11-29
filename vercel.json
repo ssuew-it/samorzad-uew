@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["fra1"],
-  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ':(exclude)docs' ':(exclude)**/*.md' ':(exclude)tests' ':(exclude)**/*.test.ts' ':(exclude)**/*.test.tsx' ':(exclude)scripts/sig-src' ':(exclude)scripts/fonts' ':(exclude).superpowers'"
+  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ':(exclude)docs' ':(exclude)**/*.md' ':(exclude)tests' ':(exclude)**/*.test.ts' ':(exclude)**/*.test.tsx' ':(exclude)scripts/sig-src' ':(exclude)scripts/fonts' ':(exclude).superpowers'",
+  "crons": [{ "path": "/api/cron/sm", "schedule": "0 21 * * *" }]
 }

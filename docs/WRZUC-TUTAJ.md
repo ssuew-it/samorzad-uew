@@ -162,6 +162,36 @@ sekcja „Karteczki Kaizen”.
 
 ---
 
+## 🔴 System motywacyjny (oceny miesięczne w projektach) - włączenie
+
+Panel jest gotowy (Strefa Działacza: „Oceny miesięczne” i „System
+motywacyjny”). Bez tych kroków pokazuje „System ocen nie jest jeszcze
+włączony.” i nic nie zapisuje.
+
+1. **Baza Neon:** Vercel → projekt strony → Storage → Neon (Marketplace) →
+   Create, region **Frankfurt (eu-central-1)** → Connect do projektu. Vercel
+   sam doda `DATABASE_URL`. Potem lokalnie (Node 24): `vercel env pull .env.local --yes`
+   i `npm run sm:migrate` - tworzy tabele.
+   **Uwaga:** z `DATABASE_URL` w `.env.local` testy przeglądarkowe odmówią
+   pracy (zabezpieczenie przed wyczyszczeniem produkcyjnej bazy) - przed
+   `npx playwright test` usuń tę linię z `.env.local`.
+2. **Cron:** w Vercelu dodaj zmienną `CRON_SECRET` (losowy ciąg, np.
+   `openssl rand -hex 32`). Bez niej codzienne zadanie dostaje 401 i nie liczy
+   wyników ani nie wysyła maili. Sprawdź też, że projekt ma włączone Fluid
+   compute (Settings → Functions) - zadanie potrzebuje do 300 s.
+3. **Maile - osobny skrypt** (nie ten od formularzy): na koncie Samorządu
+   script.google.com → Nowy projekt → wklej `docs/apps-script/Powiadomienia-SM.gs`
+   → w CONFIG wpisz `SEKRET` (co najmniej 32 znaki) i `ADRES_TESTOWY` →
+   uruchom `testPowiadomien` (zgoda na wysyłanie poczty) → Wdróż → Nowe
+   wdrożenie → Aplikacja internetowa, wykonuj jako: Ty, dostęp: Każdy →
+   skopiuj adres `/exec`. W Vercelu: `SM_APPS_SCRIPT_URL` = ten adres,
+   `SM_APPS_SCRIPT_SECRET` = ten sam sekret. `Code.gs` od formularzy zostaje
+   bez zmian.
+4. **Ochrona danych:** przed 1 stycznia 2027 wyślij Inspektorowi Ochrony
+   Danych Uczelni krótką informację z `docs/sm-informacja-dla-iod.md`.
+5. **Start:** projektowiec zakłada pierwszy projekt przed oknem 1-5 stycznia
+   (ocena za grudzień). Instrukcja: `docs/JAK-EDYTOWAC.md`, „System motywacyjny”.
+
 ## 🟡 Fakty do potwierdzenia
 
 Rzeczy, które są już na stronie, ale opierają się na niepewnym źródle.

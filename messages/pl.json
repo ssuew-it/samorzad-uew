@@ -5693,5 +5693,295 @@
       "oldScript": "Odpowiadanie na stronie zadziała po wdrożeniu nowej wersji skryptu arkusza (instrukcja: docs/WRZUC-TUTAJ.md, Karteczki Kaizen). Do tego czasu odpowiadaj w zakładce „Kaizen” w arkuszu."
     },
     "boardLoading": "Wczytuję tablicę…"
+  },
+  "sm": {
+    "metaTitle": "Oceny miesięczne",
+    "metaDesc": "Miesięczne oceny w projektach systemu motywacyjnego Samorządu - tylko dla zalogowanych Działaczy.",
+    "ogLabel": "Strefa Działacza",
+    "heroTitle": "Oceny miesięczne",
+    "heroLead": "Co miesiąc oceniasz osoby, z którymi pracujesz w projekcie. Oceny za poprzedni miesiąc oddajesz od 1. do 5. dnia miesiąca i do tego czasu możesz je poprawiać.",
+    "privacy": "Oceny przechowujemy w bazie danych w Unii Europejskiej. Widzą je tylko projektowiec, Koordynator projektu i administrator Strefy - osoba oceniana ich nie widzi.",
+    "notConfigured": "System ocen nie jest jeszcze włączony.",
+    "lista": {
+      "heading": "Twoje oceny",
+      "oknoOtwarte": "Trwa ocena za {miesiac}. Możesz ją oddać do {termin}.",
+      "oknoZamkniete": "Następne oceny od {data}.",
+      "pusto": "Nie oceniasz w żadnym projekcie w tym miesiącu.",
+      "meta": "Ocena za {miesiac} · termin {termin}",
+      "stan": {
+        "oddane": "Oddane",
+        "doOddania": "Do oddania",
+        "nieOddane": "Nieoddane"
+      }
+    },
+    "funkcje": {
+      "kg": "Koordynator",
+      "wice": "Wicekoordynator",
+      "cz": "Członek Zarządu",
+      "team": "Członek Teamu",
+      "zewnetrzny": "Oceniający z zewnątrz"
+    },
+    "form": {
+      "metaTitle": "Formularz oceny",
+      "lead": "Ocena za {miesiac}. Termin: {termin}.",
+      "faktyMiesiac": "Ocena za",
+      "faktyTermin": "Termin",
+      "faktyOsoby": "Do oceny",
+      "osoby": "{n, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}",
+      "powrot": "Wszystkie oceny",
+      "uzasadnienie": "Uzasadnienie (nieobowiązkowe)",
+      "brakOceny": "Brakuje oceny od 0 do 10.",
+      "brakOcenSuma": "Oceny brakuje jeszcze przy:",
+      "wyroznienie": "Wyróżnienie miesiąca (nieobowiązkowe)",
+      "wyroznienieHint": "Jedna osoba z tego formularza. Wyróżnienie dodaje jej 2 punkty.",
+      "bezWyroznienia": "Bez wyróżnienia",
+      "pytaniaKoncowe": "Pytania na koniec",
+      "pytaniaKoncoweHint": "Odpowiedzi nie wpływają na punkty.",
+      "komentarz": "Dodatkowy komentarz (nieobowiązkowy)",
+      "wyslij": "Wyślij oceny",
+      "zapiszZmiany": "Zapisz zmiany",
+      "wysylam": "Wysyłam…",
+      "oddane": "Oceny oddane - możesz je poprawić do {termin}.",
+      "zamknieteOddane": "Okno ocen zamknęło się {termin}. Tak wyglądają Twoje oddane oceny.",
+      "zamknieteNieoddane": "Okno ocen zamknęło się {termin}. Za ten miesiąc ocen nie oddano.",
+      "bledy": {
+        "zamkniete": "Okno ocen jest już zamknięte, więc oceny nie zostały zapisane.",
+        "nie_oceniasz": "W tym miesiącu nie oceniasz w tym projekcie.",
+        "zla_lista": "Skład projektu się zmienił. Odśwież stronę i oddaj oceny jeszcze raz.",
+        "zla_ocena": "Któreś pole ma niepoprawną wartość albo jest dłuższe niż 2000 znaków.",
+        "unauthorized": "Twoja sesja wygasła. Zaloguj się ponownie w Strefie Działacza i oddaj oceny jeszcze raz.",
+        "not_configured": "System ocen nie jest jeszcze włączony.",
+        "error": "Nie udało się zapisać ocen. Spróbuj ponownie za chwilę."
+      }
+    },
+    "skale": {
+      "male": "Małe",
+      "srednie": "Średnie",
+      "wieksze": "Większe",
+      "duze": "Duże"
+    },
+    "bledyWspolne": {
+      "unauthorized": "Twoja sesja wygasła. Zaloguj się ponownie w Strefie Działacza i spróbuj jeszcze raz.",
+      "forbidden": "To konto nie ma dostępu do panelu projektowca.",
+      "not_configured": "System ocen nie jest jeszcze włączony.",
+      "error": "Nie udało się zapisać. Spróbuj ponownie za chwilę."
+    },
+    "panel": {
+      "metaTitle": "System motywacyjny",
+      "metaDesc": "Panel projektowca systemu motywacyjnego - tylko dla zalogowanych.",
+      "heroTitle": "System motywacyjny",
+      "heroLead": "Projekty, w których Działacze oceniają się co miesiąc. Tu ustawiasz skład i pytania, sprawdzasz, kto oddał oceny, i oglądasz wyniki miesiąca.",
+      "listaHeading": "Projekty",
+      "listaPusto": "Nie ma jeszcze żadnego projektu.",
+      "listaMeta": "{skala} · {od} - {do}",
+      "nowyProjekt": "Nowy projekt",
+      "mnoznikiLink": "Mnożniki",
+      "mnoznikiOpis": "Tabela mnożników jest wspólna dla wszystkich projektów. Zmienia ją administrator Strefy.",
+      "powrot": "Wszystkie projekty",
+      "miesiacNav": "Miesiąc",
+      "miesiacNavHint": "Wyniki, oddane oceny i podgląd dotyczą wybranego miesiąca.",
+      "startWPolowie": "start w połowie miesiąca",
+      "okres": "{od} - {do}",
+      "wynikiHeading": "Wyniki za {miesiac}",
+      "statusHeading": "Kto oddał oceny",
+      "macierzHeading": "Kto kogo ocenia",
+      "skladHeading": "Skład",
+      "pytaniaHeading": "Pytania",
+      "daneHeading": "Dane projektu",
+      "spis": "Na tej stronie"
+    },
+    "projektForm": {
+      "nazwa": "Nazwa projektu",
+      "skala": "Skala",
+      "skalaHint": "Od skali zależy mnożnik.",
+      "start": "Miesiąc startu",
+      "startWPolowie": "Start w połowie miesiąca",
+      "startWPolowieHint": "Wynik za pierwszy miesiąc liczy się wtedy razy 0,5.",
+      "final": "Miesiąc finałowy",
+      "finalHint": "W tym miesiącu obowiązuje mnożnik finałowy.",
+      "formatMiesiaca": "RRRR-MM",
+      "zaloz": "Załóż projekt",
+      "zapisz": "Zapisz dane projektu",
+      "zapisuje": "Zapisuję…",
+      "zapisano": "Zapisano.",
+      "bledy": {
+        "zle_dane": "Sprawdź pola: nazwa do 200 znaków, skala i miesiące w formacie RRRR-MM. Miesiąc finałowy nie może być wcześniejszy niż miesiąc startu."
+      }
+    },
+    "wyniki": {
+      "niePoliczone": "Wyniki za {miesiac} nie są jeszcze policzone.",
+      "niePoliczoneHint": "Liczą się same po zamknięciu okna ocen. Możesz je też policzyć od razu.",
+      "poZamknieciu": "Wyniki policzą się po {termin}.",
+      "przelicz": "Przelicz miesiąc ponownie",
+      "przeliczam": "Liczę…",
+      "przeliczono": "Wyniki policzone.",
+      "przeliczHint": "Po zmianie składu albo mnożników przelicz miesiąc, żeby wyniki je uwzględniły. Każde przeliczenie zostaje w historii.",
+      "przeliczenia": "Przeliczenia",
+      "przeliczenie": "{kto} · {kiedy}",
+      "tabela": "Tabela wyników",
+      "kolumny": {
+        "osoba": "Osoba",
+        "funkcja": "Funkcja",
+        "srednia": "Średnia",
+        "punkty": "Punkty dodatkowe",
+        "mnoznik": "Mnożnik",
+        "wynik": "Wynik",
+        "uwagi": "Uwagi"
+      },
+      "kara": "kara: brak ocen",
+      "zastepcze": "ocena zastępcza 5 × {n}",
+      "zastepcza": "ocena zastępcza 5",
+      "ocena": "Ocena",
+      "nikt": "nikt nie ocenił - sprawdź skład",
+      "polowa": "× 0,5 - start w połowie miesiąca",
+      "brakMnoznika": "brak mnożnika w tabeli",
+      "brak": "-",
+      "szczegolyHeading": "Oceny i odpowiedzi",
+      "szczegolyLead": "Rozwiń osobę, żeby zobaczyć jej oceny z uzasadnieniami i odpowiedzi na pytania o nią.",
+      "szczegolyOceny": "{n, plural, one {# ocena} few {# oceny} many {# ocen} other {# oceny}}",
+      "bezUzasadnienia": "Bez uzasadnienia.",
+      "brakOcen": "Brak ocen.",
+      "odpowiedzi": "Odpowiedzi na pytania o tę osobę",
+      "komentarze": "Komentarze",
+      "komentarzePusto": "Nikt nie dodał komentarza.",
+      "sondaz": "Pytania na koniec",
+      "sondazPusto": "Nikt nie odpowiedział na pytania na koniec.",
+      "bledy": {
+        "zle_dane": "Nie udało się przeliczyć - niepoprawny projekt albo miesiąc.",
+        "okno_niezamkniete": "Okno ocen za ten miesiąc jeszcze się nie zamknęło. Wyniki policzysz po jego zamknięciu."
+      }
+    },
+    "status": {
+      "przed": "Okno ocen za {miesiac} otworzy się {data}.",
+      "otwarte": "Okno ocen za {miesiac} trwa do {termin}.",
+      "zamkniete": "Okno ocen za {miesiac} zamknęło się {termin}.",
+      "suma": "Formularze oddane: {oddane} z {wszyscy}",
+      "oddane": "Oddane {kiedy}",
+      "nieOddane": "Nieoddane",
+      "nikogo": "Nie ocenia nikogo w tym miesiącu",
+      "pusto": "W tym miesiącu nikt nie jest w składzie."
+    },
+    "przypomnij": {
+      "przycisk": "Przypomnij teraz",
+      "wysylam": "Wysyłam…",
+      "wyslano": "{n, plural, one {Wysłano # przypomnienie osobie bez formularza.} few {Wysłano # przypomnienia osobom bez formularza.} many {Wysłano # przypomnień osobom bez formularza.} other {Wysłano # przypomnienia osobom bez formularza.}}",
+      "nikt": "Wszyscy oceniający oddali już formularze - nie było do kogo pisać.",
+      "nieWyslane": "{n, plural, one {# przypomnienie nie wyszło.} few {# przypomnienia nie wyszły.} many {# przypomnień nie wyszło.} other {# przypomnienia nie wyszły.}} Sprawdź adresy w składzie.",
+      "bledy": {
+        "zle_dane": "Nie udało się wysłać - niepoprawny projekt.",
+        "okno_zamkniete": "Okno ocen jest zamknięte. Przypomnienie można wysłać tylko w trakcie okna.",
+        "brak_poczty": "Poczta systemu ocen nie jest jeszcze włączona.",
+        "blad_poczty": "Nie udało się wysłać przypomnień. Spróbuj ponownie za chwilę."
+      }
+    },
+    "macierz": {
+      "lead": "Wynika z funkcji i pionów w składzie za {miesiac}. Sprawdź go przed otwarciem okna ocen.",
+      "ocenia": "Ocenia",
+      "oceniaja": "Oceniają",
+      "nikogo": "Nikogo.",
+      "nikt": "Nikt nie ocenia tej osoby - sprawdź pion i funkcję.",
+      "zewnetrzny": "Ocenia tylko Koordynatora i nie ma wyniku.",
+      "pion": "pion {pion}",
+      "pusto": "W tym miesiącu nikt nie jest w składzie."
+    },
+    "sklad": {
+      "lead": "Każda osoba ma okres w projekcie: od miesiąca do miesiąca. Zmiana funkcji to zakończenie jednego okresu i nowy okres od kolejnego miesiąca.",
+      "tabela": "Skład projektu",
+      "kolumny": {
+        "osoba": "Osoba",
+        "funkcja": "Funkcja",
+        "pion": "Pion",
+        "okres": "Okres",
+        "koniec": "Koniec okresu"
+      },
+      "doKonca": "do końca projektu",
+      "pusto": "W składzie nie ma jeszcze nikogo.",
+      "dodajHeading": "Dodaj osobę do składu",
+      "email": "Adres e-mail",
+      "emailHint": "Konto w domenie @samorzad.ue.wroc.pl - po nim osoba loguje się do Strefy.",
+      "imieNazwisko": "Imię i nazwisko",
+      "funkcja": "Funkcja",
+      "pion": "Pion",
+      "pionHint": "Dla Członka Zarządu i Teamu, np. Logistyka. Członek Teamu ocenia Członka Zarządu z tego samego pionu.",
+      "od": "Od miesiąca",
+      "do": "Do miesiąca (nieobowiązkowo)",
+      "doBrak": "Do końca projektu",
+      "dodaj": "Dodaj osobę",
+      "dodaje": "Dodaję…",
+      "dodano": "Dodano do składu.",
+      "ostatni": "Ostatni miesiąc",
+      "zakoncz": "Zakończ okres",
+      "zmienKoniec": "Zmień koniec",
+      "zapisano": "Zapisano.",
+      "bledy": {
+        "zle_dane": "Sprawdź pola: adres w domenie @samorzad.ue.wroc.pl, imię i nazwisko do 200 znaków i miesiąc końcowy nie wcześniejszy niż początkowy.",
+        "nakladajace_okresy": "Ta osoba ma już w tym czasie okres w składzie. Zakończ poprzedni okres i dodaj nowy od kolejnego miesiąca.",
+        "zly_zakres": "Okres nie może skończyć się przed swoim początkiem.",
+        "nie_znaleziono": "Tej osoby nie ma już w składzie. Odśwież stronę.",
+        "ma_oceny": "Ta osoba ma już oceny w systemie - zamiast usuwać, zakończ jej okres."
+      },
+      "usun": "Usuń wpis",
+      "usunPotwierdz": "Usunąć {osoba} ze składu? Tego nie da się cofnąć.",
+      "usunieto": "Usunięto ze składu."
+    },
+    "pytania": {
+      "lead": "Pytania nie wpływają na punkty. Możesz je zmieniać do otwarcia okna ocen.",
+      "zablokowane": "Trwa ocena za {miesiac}, więc pytań teraz nie zmienisz. Będzie to możliwe od {data}.",
+      "pusto": "Projekt nie ma jeszcze pytań.",
+      "doWszystkich": "Pytanie na koniec (do wszystkich)",
+      "oOsobe": "O osobę: {osoba}",
+      "meta": "{typ} · {adresat} · kolejność {kolejnosc}",
+      "typy": {
+        "tekst": "Odpowiedź tekstowa",
+        "skala": "Skala 0-10"
+      },
+      "noweHeading": "Nowe pytanie",
+      "tresc": "Treść pytania",
+      "typ": "Rodzaj odpowiedzi",
+      "doKogo": "Do kogo",
+      "doKogoHint": "Pytanie o konkretną osobę zobaczą tylko ci, którzy ją oceniają.",
+      "kolejnosc": "Kolejność",
+      "dodaj": "Dodaj pytanie",
+      "zmien": "Zmień pytanie",
+      "zapisz": "Zapisz pytanie",
+      "usun": "Usuń pytanie",
+      "zapisuje": "Zapisuję…",
+      "zapisano": "Zapisano.",
+      "bledy": {
+        "zle_dane": "Wpisz treść pytania (do 200 znaków) i wybierz rodzaj odpowiedzi.",
+        "okno_otwarte": "Trwa okno ocen - pytania zmienisz po jego zamknięciu.",
+        "zly_czlonek": "Tej osoby nie ma w składzie projektu. Odśwież stronę.",
+        "nie_udalo_sie": "Nie udało się usunąć pytania - trwa okno ocen albo pytania już nie ma."
+      }
+    },
+    "mnozniki": {
+      "metaTitle": "Mnożniki",
+      "heroTitle": "Mnożniki",
+      "heroLead": "Wspólne dla wszystkich projektów. Wynik to średnia z punktami dodatkowymi razy mnożnik. Zmiana działa od następnego przeliczenia miesiąca - policzone już wyniki zostają bez zmian.",
+      "grupy": {
+        "kg": "Koordynator",
+        "zarzad": "Zarząd (Wicekoordynator i Członek Zarządu)",
+        "team": "Team"
+      },
+      "zwykly": "Zwykły miesiąc",
+      "finalowy": "Miesiąc finałowy",
+      "finalowyHint": "Puste pole - bez mnożnika finałowego.",
+      "brakWiersza": "Brak wiersza - Zarząd dostaje mnożnik Teamu.",
+      "zapisz": "Zapisz",
+      "zapisuje": "Zapisuję…",
+      "zapisano": "Zapisano.",
+      "bledy": {
+        "zle_dane": "Mnożnik musi być liczbą większą od zera, np. 1,5. Finałowy może zostać pusty.",
+        "forbidden": "Mnożniki zmienia tylko administrator Strefy."
+      }
+    },
+    "kg": {
+      "metaTitle": "Wyniki projektu",
+      "lead": "Wyniki za {miesiac}.",
+      "prywatnosc": "Twojego wiersza tu nie ma, a przy ocenach nie pokazujemy, kto je wystawił.",
+      "niePoliczone": "Wyniki za ten miesiąc nie są jeszcze policzone.",
+      "link": "Wyniki projektu",
+      "powrot": "Wszystkie oceny"
+    }
   }
 }

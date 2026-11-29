@@ -9,6 +9,7 @@
  * zaimportował ją w komponencie klienckim.
  */
 import "server-only";
+import { SM_PROJEKTOWCY } from "./sm/dostep";
 import type { RoleId } from "./roles-core";
 
 export interface PanelTile {
@@ -53,6 +54,15 @@ export const panelTiles: PanelTile[] = [
     tint: "linear-gradient(135deg, #4A66FF, #1B2DB3)",
   },
   {
+    name: "System motywacyjny",
+    desc: "Prowadzisz tu projekt w systemie motywacyjnym: skład osób, pytania do oceniających i podgląd, kto już oddał ocenę. Po zamknięciu okna zobaczysz wyniki miesiąca razem z uzasadnieniami i mnożnikiem.",
+    url: "",
+    internal: "/strefa-dzialacza/system-motywacyjny",
+    roles: SM_PROJEKTOWCY,
+    icon: "/strefa/system-motywacyjny.svg",
+    tint: "linear-gradient(135deg, #6C3CE9, #1B2DB3)",
+  },
+  {
     name: "Role i dostęp",
     desc: "Decydujesz, kto co widzi w Strefie: nadajesz role, ustawiasz, do kiedy obowiązują, a w razie potrzeby blokujesz dostęp. Role Zarządu i radnych same wygasają 31 maja, z końcem kadencji.",
     url: "",
@@ -68,6 +78,14 @@ export const panelTiles: PanelTile[] = [
     internal: "/strefa-dzialacza/kaizen",
     icon: "/strefa/kaizen.svg",
     tint: "linear-gradient(135deg, #2C4BFF, #0E7C66)",
+  },
+  {
+    name: "Oceny miesięczne",
+    desc: "Jeśli jesteś w zespole projektu z systemem motywacyjnym, tu co miesiąc oceniasz osoby, z którymi pracujesz, i odpowiadasz na krótkie pytania projektowca. Masz na to pierwsze pięć dni miesiąca.",
+    url: "",
+    internal: "/strefa-dzialacza/oceny",
+    icon: "/strefa/oceny.svg",
+    tint: "linear-gradient(135deg, #17B978, #0B6B52)",
   },
   {
     name: "CRA",

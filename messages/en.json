@@ -5693,5 +5693,295 @@
       "oldScript": "Replying here will work once the new version of the sheet script is deployed (see docs/WRZUC-TUTAJ.md, Kaizen cards). Until then, reply in the „Kaizen” tab of the sheet."
     },
     "boardLoading": "Loading the board…"
+  },
+  "sm": {
+    "metaTitle": "Monthly ratings",
+    "metaDesc": "Monthly ratings in the Student Government's motivation system projects - for signed-in Members only.",
+    "ogLabel": "Members area",
+    "heroTitle": "Monthly ratings",
+    "heroLead": "Each month you rate the people you work with on a project. Ratings for the previous month are open from the 1st to the 5th of the month, and you can change them until then.",
+    "privacy": "We store ratings in a database in the European Union. Only the projects officer, the project Coordinator and the Members area administrator can see them - the person being rated cannot.",
+    "notConfigured": "The rating system is not switched on yet.",
+    "lista": {
+      "heading": "Your ratings",
+      "oknoOtwarte": "Ratings for {miesiac} are open. You can submit them until {termin}.",
+      "oknoZamkniete": "Next ratings open on {data}.",
+      "pusto": "You are not rating anyone in a project this month.",
+      "meta": "Ratings for {miesiac} · due {termin}",
+      "stan": {
+        "oddane": "Submitted",
+        "doOddania": "To submit",
+        "nieOddane": "Not submitted"
+      }
+    },
+    "funkcje": {
+      "kg": "Coordinator",
+      "wice": "Vice-coordinator",
+      "cz": "Board member",
+      "team": "Team member",
+      "zewnetrzny": "External rater"
+    },
+    "form": {
+      "metaTitle": "Rating form",
+      "lead": "Ratings for {miesiac}. Due {termin}.",
+      "faktyMiesiac": "Ratings for",
+      "faktyTermin": "Due",
+      "faktyOsoby": "To rate",
+      "osoby": "{n, plural, one {# person} other {# people}}",
+      "powrot": "All ratings",
+      "uzasadnienie": "Reason (optional)",
+      "brakOceny": "A rating from 0 to 10 is missing.",
+      "brakOcenSuma": "A rating is still missing for:",
+      "wyroznienie": "Distinction of the month (optional)",
+      "wyroznienieHint": "One person from this form. A distinction adds 2 points.",
+      "bezWyroznienia": "No distinction",
+      "pytaniaKoncowe": "Final questions",
+      "pytaniaKoncoweHint": "Answers do not affect points.",
+      "komentarz": "Additional comment (optional)",
+      "wyslij": "Submit ratings",
+      "zapiszZmiany": "Save changes",
+      "wysylam": "Sending…",
+      "oddane": "Ratings submitted - you can change them until {termin}.",
+      "zamknieteOddane": "The rating window closed on {termin}. These are the ratings you submitted.",
+      "zamknieteNieoddane": "The rating window closed on {termin}. No ratings were submitted for this month.",
+      "bledy": {
+        "zamkniete": "The rating window is already closed, so your ratings were not saved.",
+        "nie_oceniasz": "You are not rating anyone in this project this month.",
+        "zla_lista": "The project team has changed. Refresh the page and submit your ratings again.",
+        "zla_ocena": "One of the fields has an invalid value or is longer than 2000 characters.",
+        "unauthorized": "Your session has expired. Sign in again in the Members area and submit your ratings again.",
+        "not_configured": "The rating system is not switched on yet.",
+        "error": "Your ratings could not be saved. Please try again in a moment."
+      }
+    },
+    "skale": {
+      "male": "Small",
+      "srednie": "Medium",
+      "wieksze": "Larger",
+      "duze": "Large"
+    },
+    "bledyWspolne": {
+      "unauthorized": "Your session has expired. Sign in to the Members area again and try once more.",
+      "forbidden": "This account has no access to the projects panel.",
+      "not_configured": "The rating system is not switched on yet.",
+      "error": "Could not save. Please try again in a moment."
+    },
+    "panel": {
+      "metaTitle": "Motivation system",
+      "metaDesc": "Projects panel of the motivation system - signed-in members only.",
+      "heroTitle": "Motivation system",
+      "heroLead": "Projects in which members rate each other every month. Set up the team and the questions, check who has submitted ratings and see the results of each month.",
+      "listaHeading": "Projects",
+      "listaPusto": "There are no projects yet.",
+      "listaMeta": "{skala} · {od} - {do}",
+      "nowyProjekt": "New project",
+      "mnoznikiLink": "Multipliers",
+      "mnoznikiOpis": "The multiplier table is shared by all projects. Only the Members area administrator can change it.",
+      "powrot": "All projects",
+      "miesiacNav": "Month",
+      "miesiacNavHint": "Results, submitted ratings and the preview refer to the selected month.",
+      "startWPolowie": "starts mid-month",
+      "okres": "{od} - {do}",
+      "wynikiHeading": "Results for {miesiac}",
+      "statusHeading": "Who has submitted",
+      "macierzHeading": "Who rates whom",
+      "skladHeading": "Team",
+      "pytaniaHeading": "Questions",
+      "daneHeading": "Project details",
+      "spis": "On this page"
+    },
+    "projektForm": {
+      "nazwa": "Project name",
+      "skala": "Scale",
+      "skalaHint": "The multiplier depends on the scale.",
+      "start": "Start month",
+      "startWPolowie": "Starts mid-month",
+      "startWPolowieHint": "The result for the first month is then multiplied by 0.5.",
+      "final": "Final month",
+      "finalHint": "The final-month multiplier applies in this month.",
+      "formatMiesiaca": "YYYY-MM",
+      "zaloz": "Create project",
+      "zapisz": "Save project details",
+      "zapisuje": "Saving…",
+      "zapisano": "Saved.",
+      "bledy": {
+        "zle_dane": "Check the fields: a name of up to 200 characters, a scale and months as YYYY-MM. The final month cannot be earlier than the start month."
+      }
+    },
+    "wyniki": {
+      "niePoliczone": "Results for {miesiac} have not been calculated yet.",
+      "niePoliczoneHint": "They are calculated automatically after the rating window closes. You can also calculate them right away.",
+      "poZamknieciu": "Results will be calculated after {termin}.",
+      "przelicz": "Recalculate month",
+      "przeliczam": "Calculating…",
+      "przeliczono": "Results calculated.",
+      "przeliczHint": "After changing the team or the multipliers, recalculate the month so the results include the change. Every recalculation is kept in the history.",
+      "przeliczenia": "Recalculations",
+      "przeliczenie": "{kto} · {kiedy}",
+      "tabela": "Results table",
+      "kolumny": {
+        "osoba": "Person",
+        "funkcja": "Role",
+        "srednia": "Average",
+        "punkty": "Bonus points",
+        "mnoznik": "Multiplier",
+        "wynik": "Result",
+        "uwagi": "Notes"
+      },
+      "kara": "penalty: no ratings",
+      "zastepcze": "substitute rating 5 × {n}",
+      "zastepcza": "substitute rating 5",
+      "ocena": "Rating",
+      "nikt": "nobody rated - check the team",
+      "polowa": "× 0.5 - starts mid-month",
+      "brakMnoznika": "no multiplier in the table",
+      "brak": "-",
+      "szczegolyHeading": "Ratings and answers",
+      "szczegolyLead": "Expand a person to see their ratings with justifications and the answers to questions about them.",
+      "szczegolyOceny": "{n, plural, one {# rating} other {# ratings}}",
+      "bezUzasadnienia": "No justification.",
+      "brakOcen": "No ratings.",
+      "odpowiedzi": "Answers to questions about this person",
+      "komentarze": "Comments",
+      "komentarzePusto": "Nobody added a comment.",
+      "sondaz": "Final questions",
+      "sondazPusto": "Nobody answered the final questions.",
+      "bledy": {
+        "zle_dane": "Could not recalculate - invalid project or month.",
+        "okno_niezamkniete": "The rating window for this month has not closed yet. You can calculate the results after it closes."
+      }
+    },
+    "status": {
+      "przed": "The rating window for {miesiac} opens on {data}.",
+      "otwarte": "The rating window for {miesiac} is open until {termin}.",
+      "zamkniete": "The rating window for {miesiac} closed on {termin}.",
+      "suma": "Forms submitted: {oddane} of {wszyscy}",
+      "oddane": "Submitted {kiedy}",
+      "nieOddane": "Not submitted",
+      "nikogo": "Rates nobody this month",
+      "pusto": "Nobody is on the team this month."
+    },
+    "przypomnij": {
+      "przycisk": "Remind now",
+      "wysylam": "Sending…",
+      "wyslano": "{n, plural, one {Sent # reminder to a person without a form.} other {Sent # reminders to people without a form.}}",
+      "nikt": "Everyone who rates has already submitted - there was nobody to remind.",
+      "nieWyslane": "{n, plural, one {# reminder was not sent.} other {# reminders were not sent.}} Check the addresses on the team.",
+      "bledy": {
+        "zle_dane": "Could not send - invalid project.",
+        "okno_zamkniete": "The rating window is closed. Reminders can only be sent while it is open.",
+        "brak_poczty": "Email for the rating system is not switched on yet.",
+        "blad_poczty": "Could not send the reminders. Try again in a moment."
+      }
+    },
+    "macierz": {
+      "lead": "Follows from the roles and divisions on the team for {miesiac}. Check it before the rating window opens.",
+      "ocenia": "Rates",
+      "oceniaja": "Rated by",
+      "nikogo": "Nobody.",
+      "nikt": "Nobody rates this person - check the division and the role.",
+      "zewnetrzny": "Rates only the Coordinator and has no result.",
+      "pion": "division {pion}",
+      "pusto": "Nobody is on the team this month."
+    },
+    "sklad": {
+      "lead": "Each person has a period in the project: from one month to another. A change of role means ending one period and starting a new one from the next month.",
+      "tabela": "Project team",
+      "kolumny": {
+        "osoba": "Person",
+        "funkcja": "Role",
+        "pion": "Division",
+        "okres": "Period",
+        "koniec": "End of period"
+      },
+      "doKonca": "until the end of the project",
+      "pusto": "Nobody is on the team yet.",
+      "dodajHeading": "Add a person to the team",
+      "email": "Email address",
+      "emailHint": "An @samorzad.ue.wroc.pl account - the person signs in to the Members area with it.",
+      "imieNazwisko": "First and last name",
+      "funkcja": "Role",
+      "pion": "Division",
+      "pionHint": "For Board members and Team members, e.g. Logistics. A Team member rates the Board member of the same division.",
+      "od": "From month",
+      "do": "To month (optional)",
+      "doBrak": "Until the end of the project",
+      "dodaj": "Add person",
+      "dodaje": "Adding…",
+      "dodano": "Added to the team.",
+      "ostatni": "Last month",
+      "zakoncz": "End period",
+      "zmienKoniec": "Change end",
+      "zapisano": "Saved.",
+      "bledy": {
+        "zle_dane": "Check the fields: an @samorzad.ue.wroc.pl address, a name of up to 200 characters and an end month no earlier than the start month.",
+        "nakladajace_okresy": "This person already has a period on the team at that time. End the previous period and add a new one from the next month.",
+        "zly_zakres": "A period cannot end before it starts.",
+        "nie_znaleziono": "This person is no longer on the team. Refresh the page.",
+        "ma_oceny": "This person already has ratings in the system - end their period instead of removing them."
+      },
+      "usun": "Remove entry",
+      "usunPotwierdz": "Remove {osoba} from the team? This cannot be undone.",
+      "usunieto": "Removed from the team."
+    },
+    "pytania": {
+      "lead": "Questions do not affect the points. You can change them until the rating window opens.",
+      "zablokowane": "Ratings for {miesiac} are in progress, so the questions cannot be changed now. You can change them from {data}.",
+      "pusto": "The project has no questions yet.",
+      "doWszystkich": "Final question (for everyone)",
+      "oOsobe": "About: {osoba}",
+      "meta": "{typ} · {adresat} · order {kolejnosc}",
+      "typy": {
+        "tekst": "Text answer",
+        "skala": "Scale 0-10"
+      },
+      "noweHeading": "New question",
+      "tresc": "Question text",
+      "typ": "Answer type",
+      "doKogo": "For whom",
+      "doKogoHint": "A question about a specific person is shown only to those who rate them.",
+      "kolejnosc": "Order",
+      "dodaj": "Add question",
+      "zmien": "Edit question",
+      "zapisz": "Save question",
+      "usun": "Delete question",
+      "zapisuje": "Saving…",
+      "zapisano": "Saved.",
+      "bledy": {
+        "zle_dane": "Enter the question text (up to 200 characters) and choose the answer type.",
+        "okno_otwarte": "The rating window is open - you can change questions after it closes.",
+        "zly_czlonek": "This person is not on the project team. Refresh the page.",
+        "nie_udalo_sie": "Could not delete the question - the rating window is open or the question no longer exists."
+      }
+    },
+    "mnozniki": {
+      "metaTitle": "Multipliers",
+      "heroTitle": "Multipliers",
+      "heroLead": "Shared by all projects. The result is the average plus bonus points, times the multiplier. A change applies from the next recalculation of a month - results already calculated stay as they are.",
+      "grupy": {
+        "kg": "Coordinator",
+        "zarzad": "Board (Vice-coordinator and Board member)",
+        "team": "Team"
+      },
+      "zwykly": "Regular month",
+      "finalowy": "Final month",
+      "finalowyHint": "Leave empty for no final-month multiplier.",
+      "brakWiersza": "No row - the Board gets the Team multiplier.",
+      "zapisz": "Save",
+      "zapisuje": "Saving…",
+      "zapisano": "Saved.",
+      "bledy": {
+        "zle_dane": "A multiplier must be a number greater than zero, e.g. 1.5. The final one can stay empty.",
+        "forbidden": "Only the Members area administrator can change the multipliers."
+      }
+    },
+    "kg": {
+      "metaTitle": "Project results",
+      "lead": "Results for {miesiac}.",
+      "prywatnosc": "Your own row is not shown here, and the ratings do not show who gave them.",
+      "niePoliczone": "Results for this month have not been calculated yet.",
+      "link": "Project results",
+      "powrot": "All ratings"
+    }
   }
 }

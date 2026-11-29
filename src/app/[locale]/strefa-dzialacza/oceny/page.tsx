@@ -1,0 +1,126 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ChartBar, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+import { PageHero } from "@/components/PageHero";
+import { Link } from "@/i18n/navigation";
+import { withPageMessages } from "@/i18n/page-messages";
+import { requireAccess } from "@/lib/access";
+import { ogMeta } from "@/lib/og";
+import { getDb, smNow } from "@/lib/sm/db";
+import { dzienMiesiacTekst, nastepneOtwarcie, terminTekst } from "@/lib/sm/formaty";
+import { biezaceOkno, nazwaMiesiaca, oknoDla } from "@/lib/sm/kalendarz";
+import { projektyDoOceny } from "@/lib/sm/repo-oceny";
+import styles from "@/components/sm/sm.module.css";
+import panelStyles from "@/components/sm/panel.module.css";
+
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "sm" });
+  return {
+    title: t("metaTitle"),
+    description: t("metaDesc"),
+    robots: { index: false, follow: false },
+    ...ogMeta(t("metaTitle"), t("ogLabel"), { locale, path: "/strefa-dzialacza/oceny" }),
+  };
+}
+
+/**
+ * Oceny miesięczne - lista projektów, w których zalogowana osoba ocenia
+ * w bieżącym oknie (albo w ostatnim, już zamkniętym). Dane wyłącznie po
+ * sprawdzeniu sesji; strona jest dynamiczna (ciasteczko sesji), więc nie
+ * trafia do CDN.
+ */
+async function OcenyPage({ params }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const access = await requireAccess(locale);
+  const jezyk = locale === "en" ? "en" : "pl";
+
+  const t = await getTranslations({ locale, namespace: "sm" });
+  const tc = await getTranslations({ locale, namespace: "common" });
+  const ts = await getTranslations({ locale, namespace: "strefaDzialacza" });
+
+  return (
+    <>
+      <PageHero
+        title={t("heroTitle")}
+        lead={t("heroLead")}
+        breadcrumbs={[
+          { label: tc("home"), href: "/" },
+          { label: ts("metaTitle"), href: "/strefa-dzialacza" },
+          { label: t("metaTitle") },
+        ]}
+      />
+      <section className="section-padding" aria-labelledby="sm-lista">
+        <div className={styles.layout}>
+          <div>
+            <h2 id="sm-lista" className={styles.listHeading}>
+              {t("lista.heading")}
+            </h2>
+            <Lista email={access.session.email} jezyk={jezyk} />
+          </div>
+          <aside className={styles.aside}>
+            <p className={styles.note}>
+              <ShieldCheck size={20} weight="duotone" aria-hidden="true" className="shrink-0 text-accent" />
+              {t("privacy")}
+            </p>
+          </aside>
+        </div>
+      </section>
+    </>
+  );
+}
+
+async function Lista({ email, jezyk }: { email: string; jezyk: "pl" | "en" }) {
+  const t = await getTranslations({ locale: jezyk, namespace: "sm" });
+  const db = await getDb();
+  if (!db) return <p className={styles.empty}>{t("notConfigured")}</p>;
+
+  const now = await smNow();
+  const { miesiac, otwarte } = biezaceOkno(now);
+  const projekty = await projektyDoOceny(db, email, miesiac);
+  const nazwa = nazwaMiesiaca(miesiac, jezyk);
+  const termin = terminTekst(oknoDla(miesiac).zamkniecie, jezyk);
+
+  return (
+    <>
+      <p className={styles.window}>
+        {otwarte
+          ? t("lista.oknoOtwarte", { miesiac: nazwa, termin })
+          : t("lista.oknoZamkniete", { data: dzienMiesiacTekst(nastepneOtwarcie(miesiac), jezyk) })}
+      </p>
+      {projekty.length === 0 ? (
+        otwarte && <p className={styles.empty}>{t("lista.pusto")}</p>
+      ) : (
+        <ul className={styles.projects}>
+          {projekty.map(({ projekt, ja, oddano }) => {
+            const stan = oddano ? "oddane" : otwarte ? "doOddania" : "nieOddane";
+            return (
+              <li key={projekt.id} className={styles.project} data-stan={stan}>
+                <div>
+                  <Link href={`/strefa-dzialacza/oceny/${projekt.id}`} className={styles.projectName}>
+                    {projekt.nazwa}
+                  </Link>
+                  <p className={styles.projectMeta}>{t("lista.meta", { miesiac: nazwa, termin })}</p>
+                  {/* Wyniki projektu widzi tylko jego Koordynator (strona i tak sprawdza to sama). */}
+                  {ja.funkcja === "kg" && (
+                    <Link href={`/strefa-dzialacza/oceny/${projekt.id}/wyniki`} className={`${styles.back} ${panelStyles.overLink}`}>
+                      <ChartBar size={16} weight="bold" aria-hidden="true" />
+                      {t("kg.link")}
+                      <span className="sr-only"> {projekt.nazwa}</span>
+                    </Link>
+                  )}
+                </div>
+                <span className={styles.badge}>{t(`lista.stan.${stan}`)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
+
+export default withPageMessages("/strefa-dzialacza/oceny", OcenyPage);
