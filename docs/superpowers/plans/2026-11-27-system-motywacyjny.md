@@ -270,23 +270,27 @@ scripts/sm-migrate.mjs       migracje na produkcyjnej bazie
 ### Task 9: Powiadomienia i cron
 
 **Files:**
-- Create: `src/lib/sm/powiadomienia.ts`, `src/lib/sm/cron.ts`, `src/app/api/cron/sm/route.ts`
-- Modify: `docs/apps-script/Code.gs` (formularz `sm-powiadomienie`, `wersja: 3` w odpowiedzi `kaizen-tablica`), `src/lib/kaizen.ts` (`skryptObslugujeOdpowiedzi` bez zmian; nowa `skryptMaWersje(odp: unknown, min: number): boolean`), `vercel.json` (`"crons": [{ "path": "/api/cron/sm", "schedule": "0 21 * * *" }]`)
-- Test: `src/lib/sm/cron.test.ts`
+- Create: `docs/apps-script/Powiadomienia-SM.gs` (osobny projekt Apps Script), `src/lib/sm/powiadomienia.ts`, `src/lib/sm/cron.ts`, `src/app/api/cron/sm/route.ts`, `src/components/sm/PrzypomnijTeraz.tsx`
+- Modify: `vercel.json` (`"crons": [{ "path": "/api/cron/sm", "schedule": "0 21 * * *" }]`), `src/app/actions/sm.ts` (`przypomnijTerazAkcja`), strona projektu projektowca (przycisk w slocie `akcjaPrzypomnienia` w `StatusOkna`), `messages/pl.json`, `messages/en.json`
+- **Nie zmieniać:** `docs/apps-script/Code.gs`, `src/lib/kaizen.ts` (decyzja 29.11.2026 - osobny skrypt)
+- Test: `src/lib/sm/powiadomienia.test.ts`, `src/lib/sm/cron.test.ts`
 
 **Interfaces:**
-- Consumes: Task 2 (`akcjeCrona`, `nazwaMiesiaca`), Tasks 4-5
+- Consumes: Task 2 (`akcjeCrona`, `biezaceOkno`, `oknoDla`, `wynikiDostepne`, `nazwaMiesiaca`, `miesiaceProjektu`), Tasks 4-5, Task 8 (`StatusOkna` slot)
 - Produces:
-  - `interface Mailer { wyslij(m: { do: string; temat: string; tresc: string; link: string }): Promise<void> }`
-  - `mailerAppsScript(): Promise<Mailer | null>` - null, gdy brak `APPS_SCRIPT_URL/SECRET` albo skrypt zwraca `wersja < 3` (bramka jak przy Kaizen: stary skrypt zapisałby nieznane żądanie jako formularz kontaktowy)
-  - `uruchomCron(db: Db, now: Date, mailer: Mailer | null): Promise<{ wyslane: number; policzone: number }>` - dla każdego projektu trwającego w miesiącu okna: `otwarcie` → mail do wszystkich oceniających; `przypomnienie` → tylko do tych bez formularza; `wyniki` → `policzIZapisz` + mail do projektowca (`sm_projekty.utworzono_przez`) i KG projektu; każda para (projekt, miesiąc, rodzaj) raz (`sm_wysylki`), także gdy mailer jest null (wyniki liczą się zawsze)
+  - `interface Mail { do: string; temat: string; tresc: string; link: string }`
+  - `interface Mailer { wyslij(maile: Mail[]): Promise<{ wyslane: number; bledy: string[] }> }` - jedna paczka = jedno żądanie
+  - `mailerSm(): Mailer | null` - null bez `SM_APPS_SCRIPT_URL`/`SM_APPS_SCRIPT_SECRET`; POST `{ secret, maile }` (timeout 60 s), odpowiedź `{ ok, wyslane, bledy }`
+  - `mailOtwarcie(...)`, `mailPrzypomnienie(...)`, `mailWyniki(...)` - czyste budowniczki treści (pl)
+  - `uruchomCron(db: Db, now: Date, mailer: Mailer | null): Promise<{ wyslane: number; policzone: number }>` - idempotentny (`sm_wysylki`, claim-then-act)
+  - `autoryzujCron(naglowek: string | null, sekret: string | undefined): boolean`
   - `GET /api/cron/sm` - 401 bez `Authorization: Bearer ${CRON_SECRET}`; `getDb()` null → 200 `{ skipped: true }`
-  - Apps Script `sm-powiadomienie`: przyjmuje tylko adresy `@samorzad.ue.wroc.pl`, wysyła z konta Samorządu, temat i treść ze strony, link do Strefy.
+  - `Powiadomienia-SM.gs`: `doPost` przyjmuje tylko zgodny sekret i listę ≤ 300 maili; każdy adres musi kończyć się na `@samorzad.ue.wroc.pl`; wysyła MailApp z konta Samorządu; zwraca `{ ok, wyslane, bledy }`; funkcja `testPowiadomien()` do uruchomienia w edytorze
 
-- [ ] **Step 1: Testy** (PGlite + mailer w pamięci): 1 stycznia → maile „otwarcie” do wszystkich oceniających; drugie uruchomienie tego samego dnia → 0 nowych maili; 4 stycznia → przypomnienie tylko do osób bez formularza; 6 stycznia → wyniki policzone i mail do KG; pominięty 6, uruchomienie 7 → wyniki policzone; projekt po miesiącu finałowym → nic.
-- [ ] **Step 2:** `npx vitest run src/lib/sm/cron.test.ts` → FAIL.
-- [ ] **Step 3:** Implementacja + Code.gs + `vercel.json`; `node -e` sprawdzenie składni Code.gs jak przy Kaizen.
-- [ ] **Step 4:** test → PASS; `OPINIE=1 npm run build` → OK.
+- [ ] **Step 1: Testy** (PGlite + mailer w pamięci): 1 stycznia → maile „otwarcie” do wszystkich oceniających (jedna paczka); drugie uruchomienie tego samego dnia → 0 nowych; 4 stycznia → przypomnienie tylko do osób bez formularza; 6 stycznia → wyniki policzone i mail do KG i projektowca; pominięty 6, uruchomienie 7 → wyniki policzone; projekt po miesiącu finałowym → nic; mailer null → wyniki liczą się, slot otwarcia/przypomnienia nie jest zajęty; wyniki nigdy w otwartym oknie; `autoryzujCron` przypadki.
+- [ ] **Step 2:** `npx vitest run src/lib/sm/cron.test.ts src/lib/sm/powiadomienia.test.ts` → FAIL.
+- [ ] **Step 3:** Implementacja + `Powiadomienia-SM.gs` + `vercel.json` + przycisk „Przypomnij teraz”; sprawdzenie składni `.gs` przez `node -e "new Function(...)"`.
+- [ ] **Step 4:** testy → PASS; `OPINIE=1 npm run build` → OK; `npx playwright test tests/sm.spec.ts` → PASS.
 - [ ] **Step 5: Commit** `feat(sm): przypomnienia, mail z wynikami i codzienny cron`
 
 ### Task 10: Wdrożenie (z udziałem Mikołaja)
@@ -296,7 +300,7 @@ scripts/sm-migrate.mjs       migracje na produkcyjnej bazie
 - Create: `docs/sm-informacja-dla-iod.md` (krótka informacja dla Inspektora Ochrony Danych: jakie dane, cel, gdzie przechowywane - Neon, region UE, kto ma dostęp, jak długo)
 
 - [ ] **Step 1:** Dokumentacja jak wyżej (dla Mikołaja i projektowca, prostym językiem).
-- [ ] **Step 2 (Mikołaj):** podłączenie Neon w panelu Vercela (Marketplace → Neon → projekt strony, region Frankfurt) albo `vercel integration add neon`; dodanie zmiennej `CRON_SECRET` (losowy ciąg) w Vercelu; wklejenie nowego `Code.gs` i wdrożenie nowej wersji skryptu.
+- [ ] **Step 2 (Mikołaj):** podłączenie Neon w panelu Vercela (Marketplace → Neon → projekt strony, region Frankfurt) albo `vercel integration add neon`; dodanie zmiennej `CRON_SECRET` (losowy ciąg) w Vercelu; nowy projekt Apps Script z `docs/apps-script/Powiadomienia-SM.gs` na koncie Samorządu, wdrożenie jako aplikacja internetowa, zmienne `SM_APPS_SCRIPT_URL` i `SM_APPS_SCRIPT_SECRET` w Vercelu.
 - [ ] **Step 3:** `vercel env pull .env.local --yes`, `npm run sm:migrate` → migracje na produkcji; sprawdzenie w panelu, że `/strefa-dzialacza/system-motywacyjny` działa z bazą.
 - [ ] **Step 4:** Commit dokumentacji + push; smoke test na produkcji: założenie testowego projektu, podgląd macierzy, usunięcie.
 - [ ] **Step 5:** Przypomnienie dla Mikołaja: wysłać `docs/sm-informacja-dla-iod.md` do IOD przed 1 stycznia 2027; pierwszy prawdziwy projekt założyć przed oknem 1-5 stycznia.
