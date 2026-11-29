@@ -7,7 +7,8 @@
  * Jak włączyć:
  * 1. Na koncie Samorządu: script.google.com -> Nowy projekt. Wklej cały ten
  *    plik w miejsce domyślnego kodu.
- * 2. W CONFIG niżej wpisz SEKRET (długi, losowy ciąg) i ADRES_TESTOWY.
+ * 2. W CONFIG niżej wpisz SEKRET (losowy ciąg, co najmniej 32 znaki - z domyślnym
+ *    skrypt nie wyśle niczego) i ADRES_TESTOWY.
  * 3. Uruchom funkcję testPowiadomien (lista funkcji u góry -> Uruchom) i zgódź
  *    się na uprawnienia do wysyłania poczty. Na ADRES_TESTOWY przyjdzie mail.
  * 4. Wdróż -> Nowe wdrożenie -> Aplikacja internetowa. „Wykonuj jako”: Ja,
@@ -67,6 +68,14 @@ function testPowiadomien() {
   Logger.log(wynik.getContent());
 }
 
+var ADRES_STRONY = "https://samorzad.ue.wroc.pl";
+var SEKRET_DOMYSLNY = "WSTAW_TEN_SAM_SEKRET_CO_W_VERCELU";
+
+function sekretUstawiony() {
+  var sekret = String(CONFIG.SEKRET || "");
+  return sekret !== SEKRET_DOMYSLNY && sekret.length >= 32;
+}
+
 function doPost(e) {
   try {
     if (!e || !e.postData) {
@@ -76,6 +85,11 @@ function doPost(e) {
 
     // Bez zgodnego sekretu nic nie wychodzi - inaczej każdy, kto pozna adres
     // wdrożenia, mógłby wysyłać maile z konta Samorządu.
+    // Domyślny sekret jest publiczny (stoi w repozytorium) - z nim skrypt nie
+    // działa wcale, nawet przy zgodnym żądaniu. Krótki sekret też odrzucamy.
+    if (!sekretUstawiony()) {
+      return odpowiedz({ ok: false, blad: "sekret_nieustawiony" });
+    }
     if (!dane || dane.secret !== CONFIG.SEKRET) {
       return odpowiedz({ ok: false, blad: "brak_autoryzacji" });
     }
@@ -117,7 +131,9 @@ function sprawdzMail(mail) {
   if (adres.toLowerCase().slice(-DOMENA.length) !== DOMENA) return "adres spoza domeny Samorządu";
   if (typeof mail.temat !== "string" || !mail.temat.trim() || mail.temat.length > MAKS_TEMAT) return "zły temat";
   if (typeof mail.tresc !== "string" || !mail.tresc.trim() || mail.tresc.length > MAKS_TRESC) return "zła treść";
-  if (typeof mail.link !== "string" || mail.link.indexOf("https://") !== 0) return "zły link";
+  // Tylko linki do strony Samorządu - nawet z wyciekłym sekretem nikt nie
+  // wyśle z konta Samorządu maila z linkiem do obcej strony.
+  if (typeof mail.link !== "string" || mail.link.indexOf(ADRES_STRONY + "/") !== 0) return "zły link";
   return "";
 }
 

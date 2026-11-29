@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { nazwaMiesiaca } from "@/lib/sm/kalendarz";
 import { porownajCzlonkow, type CzlonekOkres, type Miesiac } from "@/lib/sm/zasady";
 import { DodajCzlonka } from "./DodajCzlonka";
+import { UsunCzlonka } from "./UsunCzlonka";
 import { ZakonczOkres } from "./ZakonczOkres";
 import styles from "./panel.module.css";
 
@@ -65,6 +66,7 @@ export async function SkladProjektu({
                       domyslny={o.doMiesiaca ?? (ostatni >= o.odMiesiaca ? ostatni : o.odMiesiaca)}
                       maKoniec={o.doMiesiaca !== null}
                     />
+                    <UsunCzlonka czlonekId={o.id} osoba={o.imieNazwisko} />
                   </td>
                 </tr>
               ))}

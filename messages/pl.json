@@ -5711,7 +5711,7 @@
       "stan": {
         "oddane": "Oddane",
         "doOddania": "Do oddania",
-        "nieOddane": "Nie oddane"
+        "nieOddane": "Nieoddane"
       }
     },
     "funkcje": {
@@ -5917,8 +5917,12 @@
         "zle_dane": "Sprawdź pola: adres w domenie @samorzad.ue.wroc.pl, imię i nazwisko do 200 znaków i miesiąc końcowy nie wcześniejszy niż początkowy.",
         "nakladajace_okresy": "Ta osoba ma już w tym czasie okres w składzie. Zakończ poprzedni okres i dodaj nowy od kolejnego miesiąca.",
         "zly_zakres": "Okres nie może skończyć się przed swoim początkiem.",
-        "nie_znaleziono": "Tej osoby nie ma już w składzie. Odśwież stronę."
-      }
+        "nie_znaleziono": "Tej osoby nie ma już w składzie. Odśwież stronę.",
+        "ma_oceny": "Ta osoba ma już oceny w systemie - zamiast usuwać, zakończ jej okres."
+      },
+      "usun": "Usuń wpis",
+      "usunPotwierdz": "Usunąć {osoba} ze składu? Tego nie da się cofnąć.",
+      "usunieto": "Usunięto ze składu."
     },
     "pytania": {
       "lead": "Pytania nie wpływają na punkty. Możesz je zmieniać do otwarcia okna ocen.",

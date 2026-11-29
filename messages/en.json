@@ -5917,8 +5917,12 @@
         "zle_dane": "Check the fields: an @samorzad.ue.wroc.pl address, a name of up to 200 characters and an end month no earlier than the start month.",
         "nakladajace_okresy": "This person already has a period on the team at that time. End the previous period and add a new one from the next month.",
         "zly_zakres": "A period cannot end before it starts.",
-        "nie_znaleziono": "This person is no longer on the team. Refresh the page."
-      }
+        "nie_znaleziono": "This person is no longer on the team. Refresh the page.",
+        "ma_oceny": "This person already has ratings in the system - end their period instead of removing them."
+      },
+      "usun": "Remove entry",
+      "usunPotwierdz": "Remove {osoba} from the team? This cannot be undone.",
+      "usunieto": "Removed from the team."
     },
     "pytania": {
       "lead": "Questions do not affect the points. You can change them until the rating window opens.",

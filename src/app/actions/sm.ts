@@ -25,6 +25,7 @@ import { biezaceOkno, miesiaceProjektu, wynikiDostepne } from "@/lib/sm/kalendar
 import { mailerSm, mailPrzypomnienie } from "@/lib/sm/powiadomienia";
 import {
   dodajCzlonka,
+  usunCzlonka,
   zakonczOkres,
   zapiszPytanie,
   zapiszProjekt,
@@ -268,6 +269,35 @@ export async function zakonczOkresAkcja(formData: FormData): Promise<ZakonczOkre
     return { status: "ok" };
   } catch (error) {
     console.error("[sm] Błąd zakończenia okresu w składzie", { error });
+    return { status: "error" };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// usunCzlonkaAkcja
+// ---------------------------------------------------------------------------
+
+export type UsunCzlonkaResult =
+  | { status: "ok" }
+  | { status: "zle_dane" | "nie_znaleziono" | "ma_oceny" }
+  | { status: "unauthorized" | "forbidden" | "not_configured" | "error" };
+
+/** Usunięcie pomyłkowego wpisu ze składu - tylko bez śladów w ocenach (repo). */
+export async function usunCzlonkaAkcja(formData: FormData): Promise<UsunCzlonkaResult> {
+  try {
+    const bramka = await bramkaProjektowca();
+    if (!bramka.ok) return bramka.wynik;
+
+    const czlonekId = tekst(formData, "czlonekId").trim();
+    if (!jestUuid(czlonekId)) return { status: "zle_dane" };
+
+    const wynik = await usunCzlonka(bramka.db, czlonekId);
+    if (!wynik.ok) return { status: wynik.blad };
+
+    odswiezStronySm();
+    return { status: "ok" };
+  } catch (error) {
+    console.error("[sm] Błąd usuwania wpisu ze składu", { error });
     return { status: "error" };
   }
 }

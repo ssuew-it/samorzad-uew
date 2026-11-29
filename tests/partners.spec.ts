@@ -9,6 +9,9 @@ test.beforeEach(async ({ page }) => {
 for (const locale of ["pl", "en"]) {
   test(`partners ${locale}: topic changes preserve user edits and route to Zuzanna`, async ({ page }) => {
     await page.goto(`/${locale}/partnerzy`);
+    // Temat wpisuje wyspa formularza (nasłuch zdarzenia po hydratacji) -
+    // klik przed nią przewijał tylko do formularza bez tematu.
+    await page.waitForLoadState("networkidle");
     const choices = page.locator("#dopasowanie label");
     const proceed = page.locator('#dopasowanie a[href="#kontakt-partnerzy"]').first();
     const message = page.locator('textarea[name="message"]');
@@ -62,6 +65,7 @@ test("koło atutów: najechanie i strzałki zmieniają panel, bez naruszeń dost
 test("projekty: wybór projektu pokazuje formy zaangażowania i wpisuje temat do formularza", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/pl/partnerzy");
+  await page.waitForLoadState("networkidle");
   const projekty = page.locator("#projekty");
   await projekty.getByRole("tab", { name: "TEDxUEW" }).click();
   const panel = projekty.getByRole("tabpanel");

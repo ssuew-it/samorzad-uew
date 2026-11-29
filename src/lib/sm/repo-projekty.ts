@@ -177,6 +177,34 @@ export async function zakonczOkres(
   return { ok: true };
 }
 
+/**
+ * Usunięcie wpisu ze składu - na pomyłki (zły adres, zła osoba). Tylko gdy
+ * osoba nie ma jeszcze żadnych śladów w ocenach: nie oddała formularza, nikt
+ * jej nie ocenił, nie dostała wyróżnienia ani wyniku. Inaczej kasowanie
+ * (kaskady w schemacie) zabrałoby historię - wtedy zostaje zakończenie okresu.
+ */
+export async function usunCzlonka(
+  db: Db,
+  czlonekId: string,
+): Promise<{ ok: true } | { ok: false; blad: "nie_znaleziono" | "ma_oceny" }> {
+  const [wiersz] = await db.query<{ id: string }>("select id from sm_czlonkowie where id = $1", [czlonekId]);
+  if (!wiersz) return { ok: false, blad: "nie_znaleziono" };
+
+  const [slady] = await db.query<{ ile: number }>(
+    `select (
+       (select count(*) from sm_formularze where oceniajacy_id = $1 or wyroznienie_id = $1) +
+       (select count(*) from sm_oceny where oceniany_id = $1) +
+       (select count(*) from sm_wyniki where czlonek_id = $1) +
+       (select count(*) from sm_odpowiedzi where oceniany_id = $1)
+     )::int as ile`,
+    [czlonekId],
+  );
+  if ((slady?.ile ?? 0) > 0) return { ok: false, blad: "ma_oceny" };
+
+  await db.query("delete from sm_czlonkowie where id = $1", [czlonekId]);
+  return { ok: true };
+}
+
 export interface Pytanie {
   id: string;
   czlonekId: string | null;

@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BazaTestowa } from "./testowa-baza";
-import { wstawFixture, type FixtureIds } from "./fixture-testowa";
+import { wstawFixture, wstawOcenyDniAdaptacyjne, type FixtureIds } from "./fixture-testowa";
 import {
   dodajCzlonka,
   listaProjektow,
   pytania,
   skladProjektu,
+  usunCzlonka,
   usunPytanie,
   zakonczOkres,
   zapiszPytanie,
@@ -301,5 +302,34 @@ describe("usunPytanie", () => {
     const wynik = await usunPytanie(db, dodane.id, wOknie);
     expect(wynik).toEqual({ ok: false });
     expect(await pytania(db, ids.mosty.projektId)).toHaveLength(1);
+  });
+});
+
+describe("usunCzlonka", () => {
+  it("usuwa wpis osoby, która nie ma jeszcze żadnych ocen", async () => {
+    const dodanie = await dodajCzlonka(db, ids.mosty.projektId, {
+      email: "pomylka@samorzad.ue.wroc.pl",
+      imieNazwisko: "Pomyłkowa Osoba",
+      funkcja: "team",
+      pion: "Logistyka",
+      odMiesiaca: "2026-12",
+      doMiesiaca: null,
+    });
+    if (!dodanie.ok) throw new Error("fixture");
+    expect(await usunCzlonka(db, dodanie.id)).toEqual({ ok: true });
+    const sklad = await skladProjektu(db, ids.mosty.projektId);
+    expect(sklad.some((c) => c.id === dodanie.id)).toBe(false);
+  });
+
+  it("odmawia, gdy osoba ma oceny - historia zostaje, zostaje zakończenie okresu", async () => {
+    await wstawOcenyDniAdaptacyjne(db, ids);
+    expect(await usunCzlonka(db, ids.dniAdaptacyjne.kg)).toEqual({ ok: false, blad: "ma_oceny" });
+    expect(await usunCzlonka(db, ids.dniAdaptacyjne.team1)).toEqual({ ok: false, blad: "ma_oceny" });
+    const sklad = await skladProjektu(db, ids.dniAdaptacyjne.projektId);
+    expect(sklad.some((c) => c.id === ids.dniAdaptacyjne.kg)).toBe(true);
+  });
+
+  it("nieznany wpis -> nie_znaleziono", async () => {
+    expect(await usunCzlonka(db, "00000000-0000-4000-8000-000000000000")).toEqual({ ok: false, blad: "nie_znaleziono" });
   });
 });
