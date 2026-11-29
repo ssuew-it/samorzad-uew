@@ -390,6 +390,32 @@ test("wyniki dopiero po zamknięciu okna: w trakcie bez przeliczenia, a KG bez w
   await expect(page.getByRole("navigation", { name: "Miesiąc" }).getByRole("link", { name: "grudzień 2026" })).toHaveCount(0);
 });
 
+test("„Przypomnij teraz” tylko w trakcie okna; bez poczty uczciwy komunikat", async ({ page, context }) => {
+  // Serwer testowy nie ma SM_APPS_SCRIPT_URL - żaden mail nie wychodzi.
+  await zaloguj(context, SUPERADMIN, W_OKNIE);
+  await page.goto(`${PANEL}/${ids.mosty.projektId}?m=2026-12`);
+  const status = sekcja(page, "Kto oddał oceny");
+  await status.getByRole("button", { name: "Przypomnij teraz" }).click();
+  await expect(status.getByRole("alert")).toContainText("Poczta systemu ocen nie jest jeszcze włączona.");
+  const wynik = await new AxeBuilder({ page }).include("main").analyze();
+  expect(wynik.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+  await page.setViewportSize({ width: 375, height: 1000 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+
+  await zaloguj(context, SUPERADMIN, PO_OKNIE);
+  await page.goto(`${PANEL}/${ids.mosty.projektId}?m=2026-12`);
+  await expect(sekcja(page, "Kto oddał oceny").getByRole("button", { name: "Przypomnij teraz" })).toHaveCount(0);
+});
+
+test("endpoint crona bez CRON_SECRET odrzuca każde wywołanie", async ({ request }) => {
+  const warianty: Record<string, string>[] = [{}, { Authorization: "Bearer " }, { Authorization: "Bearer undefined" }];
+  for (const headers of warianty) {
+    const res = await request.get("/api/cron/sm", { headers });
+    expect(res.status()).toBe(401);
+    expect(res.headers()["cache-control"] ?? "").toMatch(/no-store/);
+  }
+});
+
 test("pytania: dodanie, zmiana i usunięcie poza oknem; w oknie zablokowane", async ({ page, context }) => {
   await zaloguj(context, SUPERADMIN, PO_OKNIE);
   await page.goto(`${PANEL}/${ids.mosty.projektId}`);

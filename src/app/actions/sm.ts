@@ -13,20 +13,23 @@
  * (e-mail) WYŁĄCZNIE z sesji, nigdy z danych formularza - inaczej dałoby się
  * wysłać ocenę jako kto inny.
  *
- * `przypomnijTerazAkcja` - celowo NIE tutaj. Potrzebuje mailera z Tasku 9
- * i dojdzie razem z nim.
+ * `przypomnijTerazAkcja` - przycisk „Przypomnij teraz” projektowca: maile do
+ * osób bez oddanego formularza, tylko w trakcie okna (poczta: src/lib/sm/powiadomienia.ts).
  */
 import { revalidatePath } from "next/cache";
 import { getAccess } from "@/lib/access";
 import { getDb, smNow } from "@/lib/sm/db";
 import { jestProjektowcem } from "@/lib/sm/dostep";
-import { wynikiDostepne } from "@/lib/sm/kalendarz";
+import { adresyPrzypomnienia } from "@/lib/sm/cron";
+import { biezaceOkno, miesiaceProjektu, wynikiDostepne } from "@/lib/sm/kalendarz";
+import { mailerSm, mailPrzypomnienie } from "@/lib/sm/powiadomienia";
 import {
   dodajCzlonka,
   zakonczOkres,
   zapiszPytanie,
   zapiszProjekt,
   usunPytanie,
+  projekt as wczytajProjekt,
   type Pytanie,
   type Projekt,
 } from "@/lib/sm/repo-projekty";
@@ -374,6 +377,56 @@ export async function przeliczMiesiacAkcja(projektId: string, m: Miesiac): Promi
     return { status: "ok" };
   } catch (error) {
     console.error("[sm] Błąd przeliczenia miesiąca", { error });
+    return { status: "error" };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// przypomnijTerazAkcja - „Przypomnij teraz” w statusie okna
+// ---------------------------------------------------------------------------
+
+export type PrzypomnijTerazResult =
+  | { status: "ok"; wyslane: number; nieWyslane: number }
+  | { status: "zle_dane" | "okno_zamkniete" | "brak_poczty" | "blad_poczty" }
+  | { status: "unauthorized" | "forbidden" | "not_configured" | "error" };
+
+/**
+ * Jedna paczka maili do oceniających bez oddanego formularza za miesiąc
+ * bieżącego okna. Tylko gdy to okno trwa i projekt w tym miesiącu trwa.
+ * Bez zajmowania slotu `sm_wysylki` - ręczne przypomnienie nie blokuje
+ * przypomnienia z crona 4. dnia (i odwrotnie).
+ */
+export async function przypomnijTerazAkcja(projektId: string): Promise<PrzypomnijTerazResult> {
+  try {
+    const bramka = await bramkaProjektowca();
+    if (!bramka.ok) return bramka.wynik;
+
+    if (!jestUuid(projektId)) return { status: "zle_dane" };
+    const p = await wczytajProjekt(bramka.db, projektId);
+    if (!p) return { status: "zle_dane" };
+
+    const { miesiac, otwarte } = biezaceOkno(await smNow());
+    if (!otwarte || !miesiaceProjektu(p.startMiesiac, p.finalMiesiac).includes(miesiac)) {
+      return { status: "okno_zamkniete" };
+    }
+
+    const mailer = mailerSm();
+    if (!mailer) return { status: "brak_poczty" };
+
+    const adresy = await adresyPrzypomnienia(bramka.db, projektId, miesiac);
+    if (adresy.length === 0) return { status: "ok", wyslane: 0, nieWyslane: 0 };
+
+    const maile = adresy.map((adres) => mailPrzypomnienie({ do: adres, projekt: p.nazwa, miesiac }));
+    try {
+      const { wyslane, bledy } = await mailer.wyslij(maile);
+      if (bledy.length > 0) console.error("[sm] Część przypomnień nie wyszła", { projektId, bledy });
+      return { status: "ok", wyslane, nieWyslane: maile.length - wyslane };
+    } catch (error) {
+      console.error("[sm] Błąd wysyłki przypomnień", { projektId, error: error instanceof Error ? error.message : String(error) });
+      return { status: "blad_poczty" };
+    }
+  } catch (error) {
+    console.error("[sm] Błąd przypomnienia", { error });
     return { status: "error" };
   }
 }

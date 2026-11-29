@@ -5861,6 +5861,19 @@
       "nikogo": "Nie ocenia nikogo w tym miesiącu",
       "pusto": "W tym miesiącu nikt nie jest w składzie."
     },
+    "przypomnij": {
+      "przycisk": "Przypomnij teraz",
+      "wysylam": "Wysyłam…",
+      "wyslano": "{n, plural, one {Wysłano # przypomnienie osobie bez formularza.} few {Wysłano # przypomnienia osobom bez formularza.} many {Wysłano # przypomnień osobom bez formularza.} other {Wysłano # przypomnienia osobom bez formularza.}}",
+      "nikt": "Wszyscy oceniający oddali już formularze - nie było do kogo pisać.",
+      "nieWyslane": "{n, plural, one {# przypomnienie nie wyszło.} few {# przypomnienia nie wyszły.} many {# przypomnień nie wyszło.} other {# przypomnienia nie wyszły.}} Sprawdź adresy w składzie.",
+      "bledy": {
+        "zle_dane": "Nie udało się wysłać - niepoprawny projekt.",
+        "okno_zamkniete": "Okno ocen jest zamknięte. Przypomnienie można wysłać tylko w trakcie okna.",
+        "brak_poczty": "Poczta systemu ocen nie jest jeszcze włączona.",
+        "blad_poczty": "Nie udało się wysłać przypomnień. Spróbuj ponownie za chwilę."
+      }
+    },
     "macierz": {
       "lead": "Wynika z funkcji i pionów w składzie za {miesiac}. Sprawdź go przed otwarciem okna ocen.",
       "ocenia": "Ocenia",

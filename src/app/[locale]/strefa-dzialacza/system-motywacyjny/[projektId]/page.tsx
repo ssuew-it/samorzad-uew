@@ -6,6 +6,7 @@ import { PageHero } from "@/components/PageHero";
 import { PanelWyniki } from "@/components/sm/PanelWyniki";
 import { PodgladMacierzy } from "@/components/sm/PodgladMacierzy";
 import { ProjektForm } from "@/components/sm/ProjektForm";
+import { PrzypomnijTeraz } from "@/components/sm/PrzypomnijTeraz";
 import { PytaniaProjektu } from "@/components/sm/PytaniaProjektu";
 import { SkladProjektu } from "@/components/sm/SkladProjektu";
 import { StatusOkna } from "@/components/sm/StatusOkna";
@@ -160,8 +161,13 @@ async function ProjektPage({ params, searchParams }: Props) {
             <h2 id="status-h" className={styles.heading}>
               {tytul("status")}
             </h2>
-            {/* „Przypomnij teraz” dojdzie w Tasku 9 przez akcjaPrzypomnienia. */}
-            <StatusOkna status={status} miesiac={miesiac} now={now} jezyk={jezyk} />
+            <StatusOkna
+              status={status}
+              miesiac={miesiac}
+              now={now}
+              jezyk={jezyk}
+              akcjaPrzypomnienia={<PrzypomnijTeraz projektId={p.id} />}
+            />
           </section>
 
           <section id="macierz" className={styles.section} aria-labelledby="macierz-h">
