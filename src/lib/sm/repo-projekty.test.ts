@@ -7,6 +7,7 @@ import {
   pytania,
   skladProjektu,
   usunCzlonka,
+  usunProjekt,
   usunPytanie,
   zakonczOkres,
   zapiszPytanie,
@@ -331,5 +332,32 @@ describe("usunCzlonka", () => {
 
   it("nieznany wpis -> nie_znaleziono", async () => {
     expect(await usunCzlonka(db, "00000000-0000-4000-8000-000000000000")).toEqual({ ok: false, blad: "nie_znaleziono" });
+  });
+});
+
+describe("usunCzlonka z ocenami i usunProjekt", () => {
+  it("po potwierdzeniu usuwa osobę razem z jej ocenami i wyróżnieniami", async () => {
+    await wstawOcenyDniAdaptacyjne(db, ids);
+    expect(await usunCzlonka(db, ids.dniAdaptacyjne.team1, { zOcenami: true })).toEqual({ ok: true });
+    const sklad = await skladProjektu(db, ids.dniAdaptacyjne.projektId);
+    expect(sklad.some((c) => c.id === ids.dniAdaptacyjne.team1)).toBe(false);
+    const [{ ile }] = await db.query<{ ile: number }>(
+      "select count(*)::int as ile from sm_oceny where oceniany_id = $1",
+      [ids.dniAdaptacyjne.team1],
+    );
+    expect(ile).toBe(0);
+  });
+
+  it("usuwa projekt ze wszystkim, co do niego należy", async () => {
+    await wstawOcenyDniAdaptacyjne(db, ids);
+    expect(await usunProjekt(db, ids.dniAdaptacyjne.projektId)).toEqual({ ok: true });
+    const projekty = await listaProjektow(db);
+    expect(projekty.some((p) => p.id === ids.dniAdaptacyjne.projektId)).toBe(false);
+    const [{ ile }] = await db.query<{ ile: number }>(
+      "select count(*)::int as ile from sm_czlonkowie where projekt_id = $1",
+      [ids.dniAdaptacyjne.projektId],
+    );
+    expect(ile).toBe(0);
+    expect(await usunProjekt(db, ids.dniAdaptacyjne.projektId)).toEqual({ ok: false, blad: "nie_znaleziono" });
   });
 });

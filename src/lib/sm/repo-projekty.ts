@@ -186,9 +186,21 @@ export async function zakonczOkres(
 export async function usunCzlonka(
   db: Db,
   czlonekId: string,
+  opcje: { zOcenami?: boolean } = {},
 ): Promise<{ ok: true } | { ok: false; blad: "nie_znaleziono" | "ma_oceny" }> {
   const [wiersz] = await db.query<{ id: string }>("select id from sm_czlonkowie where id = $1", [czlonekId]);
   if (!wiersz) return { ok: false, blad: "nie_znaleziono" };
+
+  // Świadome usunięcie razem z ocenami (projektowiec potwierdził): jej
+  // formularze, oceny o niej i wyniki znikają kaskadą, wyróżnienia dla niej
+  // zerujemy, odpowiedzi o niej tracą wskazanie osoby (set null w schemacie).
+  if (opcje.zOcenami) {
+    await db.transaction(async (tx) => {
+      await tx.query("update sm_formularze set wyroznienie_id = null where wyroznienie_id = $1", [czlonekId]);
+      await tx.query("delete from sm_czlonkowie where id = $1", [czlonekId]);
+    });
+    return { ok: true };
+  }
 
   const [slady] = await db.query<{ ile: number }>(
     `select (
@@ -203,6 +215,12 @@ export async function usunCzlonka(
 
   await db.query("delete from sm_czlonkowie where id = $1", [czlonekId]);
   return { ok: true };
+}
+
+/** Usunięcie całego projektu - skład, pytania, formularze, oceny i wyniki znikają kaskadą. */
+export async function usunProjekt(db: Db, projektId: string): Promise<{ ok: true } | { ok: false; blad: "nie_znaleziono" }> {
+  const usuniete = await db.query<{ id: string }>("delete from sm_projekty where id = $1 returning id", [projektId]);
+  return usuniete.length ? { ok: true } : { ok: false, blad: "nie_znaleziono" };
 }
 
 export interface Pytanie {

@@ -5905,7 +5905,7 @@
       "imieNazwisko": "Imię i nazwisko",
       "funkcja": "Funkcja",
       "pion": "Pion",
-      "pionHint": "Dla Członka Zarządu i Teamu, np. Logistyka. Członek Teamu ocenia Członka Zarządu z tego samego pionu.",
+      "pionHint": "Dla Członka Zarządu i Teamu, np. Finanse. Członek Teamu ocenia Członka Zarządu z tego samego pionu.",
       "od": "Od miesiąca",
       "do": "Do miesiąca (nieobowiązkowo)",
       "doBrak": "Do końca projektu",
@@ -5921,11 +5921,13 @@
         "nakladajace_okresy": "Ta osoba ma już w tym czasie okres w składzie. Zakończ poprzedni okres i dodaj nowy od kolejnego miesiąca.",
         "zly_zakres": "Okres nie może skończyć się przed swoim początkiem.",
         "nie_znaleziono": "Tej osoby nie ma już w składzie. Odśwież stronę.",
-        "ma_oceny": "Ta osoba ma już oceny w systemie - zamiast usuwać, zakończ jej okres."
+        "ma_oceny": "Ta osoba ma już oceny. Możesz usunąć ją razem z ocenami albo tylko zakończyć jej okres."
       },
       "usun": "Usuń wpis",
       "usunPotwierdz": "Usunąć {osoba} ze składu? Tego nie da się cofnąć.",
-      "usunieto": "Usunięto ze składu."
+      "usunieto": "Usunięto ze składu.",
+      "usunZOcenami": "Usuń razem z ocenami",
+      "usunZOcenamiPotwierdz": "Usunąć {osoba} razem z jej ocenami, formularzami i wynikami? Tego nie da się cofnąć."
     },
     "pytania": {
       "lead": "Pytania nie wpływają na punkty. Możesz je zmieniać do otwarcia okna ocen.",
@@ -5985,6 +5987,27 @@
       "niePoliczone": "Wyniki za ten miesiąc nie są jeszcze policzone.",
       "link": "Wyniki projektu",
       "powrot": "Wszystkie oceny"
+    },
+    "import": {
+      "heading": "Dodaj wiele osób z arkusza",
+      "pole": "Wklej skład",
+      "hint": "Skopiuj wiersze z Excela albo Arkuszy Google w kolejności kolumn: e-mail, imię i nazwisko, funkcja (KG, Wice KG, Członek Zarządu, Team, zewnętrzny), pion, od (np. 2026-11), do (puste = do końca projektu). Wiersz nagłówka możesz zostawić.",
+      "przycisk": "Dodaj wszystkich",
+      "trwa": "Dodaję…",
+      "dodano": "Dodano do składu: {n}.",
+      "bledyWierszy": "Do poprawy w arkuszu ({n}) - zostały w polu wyżej:",
+      "wiersz": "wiersz {nr}: {blad}",
+      "bledy": {
+        "zle_dane": "Wklej co najmniej jeden wiersz (najwyżej 300).",
+        "nie_znaleziono": "Tego projektu już nie ma. Odśwież stronę."
+      }
+    },
+    "usunProjekt": {
+      "opis": "Usunięcie projektu kasuje też jego skład, pytania, oceny i wyniki.",
+      "przycisk": "Usuń projekt",
+      "potwierdz": "Usunięcie skasuje skład, oceny i wyniki projektu. Wpisz nazwę projektu, żeby potwierdzić: {nazwa}",
+      "zlaNazwa": "Nazwa się nie zgadza - projekt nie został usunięty.",
+      "nieZnaleziono": "Tego projektu już nie ma. Odśwież stronę."
     }
   }
 }

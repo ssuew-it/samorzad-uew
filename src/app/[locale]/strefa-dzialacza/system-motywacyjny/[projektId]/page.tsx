@@ -9,6 +9,7 @@ import { ProjektForm } from "@/components/sm/ProjektForm";
 import { PrzypomnijTeraz } from "@/components/sm/PrzypomnijTeraz";
 import { PytaniaProjektu } from "@/components/sm/PytaniaProjektu";
 import { SkladProjektu } from "@/components/sm/SkladProjektu";
+import { UsunProjekt } from "@/components/sm/UsunProjekt";
 import { StatusOkna } from "@/components/sm/StatusOkna";
 import { WyborMiesiaca } from "@/components/sm/WyborMiesiaca";
 import { Link } from "@/i18n/navigation";
@@ -200,6 +201,12 @@ async function ProjektPage({ params, searchParams }: Props) {
             </h2>
             <div className={styles.formCard}>
               <ProjektForm projekt={p} labelledBy="dane-h" />
+            </div>
+            <div className={`${styles.formCard} mt-4`}>
+              <p className="text-[0.875rem] text-ink-secondary">{t("usunProjekt.opis")}</p>
+              <div className="mt-3">
+                <UsunProjekt projektId={p.id} nazwa={p.nazwa} />
+              </div>
             </div>
           </section>
 

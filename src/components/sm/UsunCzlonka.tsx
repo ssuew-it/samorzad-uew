@@ -7,13 +7,24 @@ import { KomunikatAkcji } from "./KomunikatAkcji";
 import styles from "./panel.module.css";
 
 /**
- * „Usuń wpis” - na pomyłki w składzie. Serwer odmówi, jeśli osoba ma już
- * oceny (wtedy zostaje zakończenie okresu), więc tu wystarczy potwierdzenie.
+ * „Usuń wpis” w składzie. Osobę bez ocen usuwa od razu (po potwierdzeniu).
+ * Jeśli ma już oceny, serwer odmawia i pojawia się drugi przycisk „Usuń
+ * razem z ocenami” - świadomy krok, bo znikają też jej formularze i wyniki.
  */
 export function UsunCzlonka({ czlonekId, osoba }: { czlonekId: string; osoba: string }) {
   const t = useTranslations("sm");
   const [wynik, setWynik] = useState<UsunCzlonkaResult | null>(null);
   const [pending, startTransition] = useTransition();
+  const maOceny = wynik?.status === "ma_oceny";
+
+  const usun = (zOcenami: boolean) => {
+    const pytanie = zOcenami ? t("sklad.usunZOcenamiPotwierdz", { osoba }) : t("sklad.usunPotwierdz", { osoba });
+    if (!window.confirm(pytanie)) return;
+    const dane = new FormData();
+    dane.set("czlonekId", czlonekId);
+    if (zOcenami) dane.set("zOcenami", "1");
+    startTransition(async () => setWynik(await usunCzlonkaAkcja(dane)));
+  };
 
   const blad =
     !wynik || wynik.status === "ok"
@@ -25,21 +36,12 @@ export function UsunCzlonka({ czlonekId, osoba }: { czlonekId: string; osoba: st
           : t(`bledyWspolne.${wynik.status}`);
 
   return (
-    <form
-      className={styles.inline}
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!window.confirm(t("sklad.usunPotwierdz", { osoba }))) return;
-        const dane = new FormData(e.currentTarget);
-        startTransition(async () => setWynik(await usunCzlonkaAkcja(dane)));
-      }}
-    >
-      <input type="hidden" name="czlonekId" value={czlonekId} />
-      <button type="submit" disabled={pending} className={styles.secondary}>
-        {t("sklad.usun")}
+    <div className={styles.inline}>
+      <button type="button" disabled={pending} onClick={() => usun(maOceny)} className={styles.secondary}>
+        {maOceny ? t("sklad.usunZOcenami") : t("sklad.usun")}
         <span className="sr-only">: {osoba}</span>
       </button>
       <KomunikatAkcji ok={wynik?.status === "ok" ? t("sklad.usunieto") : ""} blad={blad} />
-    </form>
+    </div>
   );
 }

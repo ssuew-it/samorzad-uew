@@ -5905,7 +5905,7 @@
       "imieNazwisko": "First and last name",
       "funkcja": "Role",
       "pion": "Division",
-      "pionHint": "For Board members and Team members, e.g. Logistics. A Team member rates the Board member of the same division.",
+      "pionHint": "For Board members and Team, e.g. Finance. A Team member rates the Board member of the same division.",
       "od": "From month",
       "do": "To month (optional)",
       "doBrak": "Until the end of the project",
@@ -5921,11 +5921,13 @@
         "nakladajace_okresy": "This person already has a period on the team at that time. End the previous period and add a new one from the next month.",
         "zly_zakres": "A period cannot end before it starts.",
         "nie_znaleziono": "This person is no longer on the team. Refresh the page.",
-        "ma_oceny": "This person already has ratings in the system - end their period instead of removing them."
+        "ma_oceny": "This person already has ratings. You can remove them together with their ratings or just end their period."
       },
       "usun": "Remove entry",
       "usunPotwierdz": "Remove {osoba} from the team? This cannot be undone.",
-      "usunieto": "Removed from the team."
+      "usunieto": "Removed from the team.",
+      "usunZOcenami": "Remove with ratings",
+      "usunZOcenamiPotwierdz": "Remove {osoba} together with their ratings, forms and results? This cannot be undone."
     },
     "pytania": {
       "lead": "Questions do not affect the points. You can change them until the rating window opens.",
@@ -5985,6 +5987,27 @@
       "niePoliczone": "Results for this month have not been calculated yet.",
       "link": "Project results",
       "powrot": "All ratings"
+    },
+    "import": {
+      "heading": "Add many people from a spreadsheet",
+      "pole": "Paste the team",
+      "hint": "Copy rows from Excel or Google Sheets in this column order: e-mail, full name, function (KG, Deputy KG, Board member, Team, external), division, from (e.g. 2026-11), to (empty = until the end of the project). You can keep the header row.",
+      "przycisk": "Add everyone",
+      "trwa": "Adding…",
+      "dodano": "Added to the team: {n}.",
+      "bledyWierszy": "To fix in the spreadsheet ({n}) - they stayed in the field above:",
+      "wiersz": "row {nr}: {blad}",
+      "bledy": {
+        "zle_dane": "Paste at least one row (at most 300).",
+        "nie_znaleziono": "This project no longer exists. Refresh the page."
+      }
+    },
+    "usunProjekt": {
+      "opis": "Deleting the project also deletes its team, questions, ratings and results.",
+      "przycisk": "Delete project",
+      "potwierdz": "This deletes the project's team, ratings and results. Type the project name to confirm: {nazwa}",
+      "zlaNazwa": "The name doesn't match - the project was not deleted.",
+      "nieZnaleziono": "This project no longer exists. Refresh the page."
     }
   }
 }

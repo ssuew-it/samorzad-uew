@@ -26,6 +26,7 @@ import { mailerSm, mailPrzypomnienie } from "@/lib/sm/powiadomienia";
 import {
   dodajCzlonka,
   usunCzlonka,
+  usunProjekt,
   zakonczOkres,
   zapiszPytanie,
   zapiszProjekt,
@@ -38,6 +39,7 @@ import { zapiszFormularz, type ZgloszenieOcen } from "@/lib/sm/repo-oceny";
 import { policzIZapisz, zapiszMnoznik } from "@/lib/sm/repo-wyniki";
 import type { CzlonekOkres, Funkcja, Miesiac, Mnoznik, Skala } from "@/lib/sm/zasady";
 import { jestUuid, parsujZgloszenie } from "@/lib/sm/walidacja";
+import { parsujSklad } from "@/lib/sm/import-skladu";
 
 // Ścieżki stron panelu - dynamiczne per sesja, więc wystarczy odświeżenie po
 // ścieżce (bez tagów, patrz node_modules/next/dist/docs/01-app/01-getting-started/09-revalidating.md).
@@ -290,14 +292,93 @@ export async function usunCzlonkaAkcja(formData: FormData): Promise<UsunCzlonkaR
 
     const czlonekId = tekst(formData, "czlonekId").trim();
     if (!jestUuid(czlonekId)) return { status: "zle_dane" };
+    // „Usuń razem z ocenami” - drugi krok po świadomym potwierdzeniu.
+    const zOcenami = tekst(formData, "zOcenami") === "1";
 
-    const wynik = await usunCzlonka(bramka.db, czlonekId);
+    const wynik = await usunCzlonka(bramka.db, czlonekId, { zOcenami });
     if (!wynik.ok) return { status: wynik.blad };
 
     odswiezStronySm();
     return { status: "ok" };
   } catch (error) {
     console.error("[sm] Błąd usuwania wpisu ze składu", { error });
+    return { status: "error" };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// importujSkladAkcja - wielu osób naraz, wklejonych z arkusza
+// ---------------------------------------------------------------------------
+
+export type ImportSkladuResult =
+  | { status: "ok"; dodane: number; bledy: { nr: number; blad: string }[] }
+  | { status: "zle_dane" | "nie_znaleziono" }
+  | { status: "unauthorized" | "forbidden" | "not_configured" | "error" };
+
+/**
+ * Wiersze bez błędów dodajemy po kolei przez dodajCzlonka - każdy sprawdza
+ * nakładające się okresy, także z osobami dodanymi wcześniej w tej paczce.
+ * Wiersze z błędami wracają z numerem, żeby poprawić je w arkuszu.
+ */
+export async function importujSkladAkcja(formData: FormData): Promise<ImportSkladuResult> {
+  try {
+    const bramka = await bramkaProjektowca();
+    if (!bramka.ok) return bramka.wynik;
+
+    const projektId = tekst(formData, "projektId").trim();
+    const wklejone = tekst(formData, "sklad");
+    if (!jestUuid(projektId) || !wklejone.trim() || wklejone.length > 50_000) return { status: "zle_dane" };
+
+    const p = await wczytajProjekt(bramka.db, projektId);
+    if (!p) return { status: "nie_znaleziono" };
+
+    const wiersze = parsujSklad(wklejone, p.startMiesiac);
+    if (wiersze.length > 300) return { status: "zle_dane" };
+
+    let dodane = 0;
+    const bledy: { nr: number; blad: string }[] = [];
+    for (const w of wiersze) {
+      if (!w.dane) {
+        bledy.push({ nr: w.nr, blad: w.blad ?? "zły wiersz" });
+        continue;
+      }
+      const wynik = await dodajCzlonka(bramka.db, projektId, w.dane);
+      if (wynik.ok) dodane += 1;
+      else bledy.push({ nr: w.nr, blad: "ta osoba ma już w tym czasie okres w składzie" });
+    }
+
+    if (dodane) odswiezStronySm();
+    return { status: "ok", dodane, bledy };
+  } catch (error) {
+    console.error("[sm] Błąd importu składu", { error });
+    return { status: "error" };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// usunProjektAkcja
+// ---------------------------------------------------------------------------
+
+export type UsunProjektResult =
+  | { status: "ok" }
+  | { status: "zle_dane" | "nie_znaleziono" }
+  | { status: "unauthorized" | "forbidden" | "not_configured" | "error" };
+
+export async function usunProjektAkcja(formData: FormData): Promise<UsunProjektResult> {
+  try {
+    const bramka = await bramkaProjektowca();
+    if (!bramka.ok) return bramka.wynik;
+
+    const projektId = tekst(formData, "projektId").trim();
+    if (!jestUuid(projektId)) return { status: "zle_dane" };
+
+    const wynik = await usunProjekt(bramka.db, projektId);
+    if (!wynik.ok) return { status: wynik.blad };
+
+    odswiezStronySm();
+    return { status: "ok" };
+  } catch (error) {
+    console.error("[sm] Błąd usuwania projektu", { error });
     return { status: "error" };
   }
 }
