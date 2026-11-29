@@ -5877,6 +5877,16 @@
         "blad_poczty": "Nie udało się wysłać przypomnień. Spróbuj ponownie za chwilę."
       }
     },
+    "maileTestowe": {
+      "heading": "Podgląd maili",
+      "opis": "Trzy przykładowe maile systemu - otwarcie okna, przypomnienie i wyniki - trafią tylko na Twój adres. Działa niezależnie od okna ocen.",
+      "przycisk": "Wyślij mi przykładowe maile",
+      "wysylam": "Wysyłam…",
+      "wyslano": "{n, plural, one {Wysłano # mail.} few {Wysłano # maile.} many {Wysłano # maili.} other {Wysłano # maila.}} Sprawdź skrzynkę, także folder spam.",
+      "nieWyslane": "{n, plural, one {# mail nie wyszedł.} few {# maile nie wyszły.} many {# maili nie wyszło.} other {# maila nie wyszło.}}",
+      "brak_poczty": "Poczta systemu ocen nie jest jeszcze włączona.",
+      "blad_poczty": "Skrypt maili nie odpowiedział albo odrzucił paczkę. Sprawdź, czy sekret w skrypcie jest taki sam jak w Vercelu."
+    },
     "macierz": {
       "lead": "Wynika z funkcji i pionów w składzie za {miesiac}. Sprawdź go przed otwarciem okna ocen.",
       "ocenia": "Ocenia",

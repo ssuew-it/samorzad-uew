@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, ShieldCheck } from "@phosphor-icons/react/ssr";
 import { PageHero } from "@/components/PageHero";
+import { MaileTestowe } from "@/components/sm/MaileTestowe";
 import { ProjektForm } from "@/components/sm/ProjektForm";
 import { Link } from "@/i18n/navigation";
 import { withPageMessages } from "@/i18n/page-messages";
@@ -90,6 +91,12 @@ async function PanelPage({ params }: Props) {
                   {t("panel.nowyProjekt")}
                 </h2>
                 <ProjektForm labelledBy="sm-nowy-projekt" />
+              </div>
+            )}
+            {db && (
+              <div className={styles.formCard}>
+                <h2 className={styles.formTitle}>{t("maileTestowe.heading")}</h2>
+                <MaileTestowe />
               </div>
             )}
             <p className={smStyles.note}>

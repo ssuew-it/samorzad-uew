@@ -22,7 +22,8 @@ import { getDb, smNow } from "@/lib/sm/db";
 import { jestProjektowcem } from "@/lib/sm/dostep";
 import { adresyPrzypomnienia } from "@/lib/sm/cron";
 import { biezaceOkno, miesiaceProjektu, wynikiDostepne } from "@/lib/sm/kalendarz";
-import { mailerSm, mailPrzypomnienie } from "@/lib/sm/powiadomienia";
+import { pageUrl } from "@/lib/og";
+import { mailerSm, mailOtwarcie, mailPrzypomnienie, mailWyniki, type Mail } from "@/lib/sm/powiadomienia";
 import {
   dodajCzlonka,
   usunCzlonka,
@@ -538,6 +539,53 @@ export async function przypomnijTerazAkcja(projektId: string): Promise<Przypomni
     }
   } catch (error) {
     console.error("[sm] Błąd przypomnienia", { error });
+    return { status: "error" };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// wyslijMaileTestoweAkcja - „Wyślij mi przykładowe maile” w panelu
+// ---------------------------------------------------------------------------
+
+export type MaileTestoweResult =
+  | { status: "ok"; wyslane: number; nieWyslane: number }
+  | { status: "brak_poczty" | "blad_poczty" }
+  | { status: "unauthorized" | "forbidden" | "not_configured" | "error" };
+
+/**
+ * Trzy maile systemu (otwarcie, przypomnienie, wyniki) na przykładowym
+ * projekcie - wyłącznie na adres zalogowanej osoby. Sprawdza całą drogę
+ * Vercel → skrypt Google → skrzynka bez czekania na okno ocen.
+ */
+export async function wyslijMaileTestoweAkcja(): Promise<MaileTestoweResult> {
+  try {
+    const bramka = await bramkaProjektowca();
+    if (!bramka.ok) return bramka.wynik;
+
+    const mailer = mailerSm();
+    if (!mailer) return { status: "brak_poczty" };
+
+    const { miesiac } = biezaceOkno(await smNow());
+    const projekt = "Projekt przykładowy";
+    const test = (m: Mail): Mail => ({ ...m, temat: `[TEST] ${m.temat}` });
+    const wyniki = mailWyniki({ do: bramka.email, projekt, projektId: "przyklad", miesiac, odbiorca: "projektowiec" });
+    const maile = [
+      test(mailOtwarcie({ do: bramka.email, projekt, miesiac })),
+      test(mailPrzypomnienie({ do: bramka.email, projekt, miesiac })),
+      // Przykładowy projekt nie istnieje - link prowadzi do listy projektów.
+      { ...test(wyniki), link: pageUrl("pl", "/strefa-dzialacza/system-motywacyjny") },
+    ];
+
+    try {
+      const { wyslane, bledy } = await mailer.wyslij(maile);
+      if (bledy.length > 0) console.error("[sm] Część maili testowych nie wyszła", { bledy });
+      return { status: "ok", wyslane, nieWyslane: maile.length - wyslane };
+    } catch (error) {
+      console.error("[sm] Błąd wysyłki maili testowych", { error: error instanceof Error ? error.message : String(error) });
+      return { status: "blad_poczty" };
+    }
+  } catch (error) {
+    console.error("[sm] Błąd maili testowych", { error });
     return { status: "error" };
   }
 }
