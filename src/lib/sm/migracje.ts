@@ -186,21 +186,25 @@ export const MIGRACJE: Migracja[] = [
  * `sm_migracje` pamięta, co już zrobiono - drugie wywołanie nic nie zmienia.
  */
 export async function migruj(db: Db): Promise<void> {
-  await db.query("create table if not exists sm_migracje (id text primary key, wykonano timestamptz not null default now())");
+  // Wszystko w jednej transakcji pod blokadą doradczą: na Vercelu kilka
+  // instancji może wystartować naraz i każda woła migruj() - druga czeka na
+  // pierwszą, a potem widzi już zapisane migracje i nic nie robi. Bez blokady
+  // równoległe `create table` potrafią się wywrócić na duplikacie.
+  await db.transaction(async (tx) => {
+    await tx.query("select pg_advisory_xact_lock(724301)");
+    await tx.query("create table if not exists sm_migracje (id text primary key, wykonano timestamptz not null default now())");
 
-  const wykonane = await db.query<{ id: string }>("select id from sm_migracje");
-  const zrobione = new Set(wykonane.map((w) => w.id));
+    const wykonane = await tx.query<{ id: string }>("select id from sm_migracje");
+    const zrobione = new Set(wykonane.map((w) => w.id));
 
-  for (const migracja of MIGRACJE) {
-    if (zrobione.has(migracja.id)) continue;
-
-    await db.transaction(async (tx) => {
+    for (const migracja of MIGRACJE) {
+      if (zrobione.has(migracja.id)) continue;
       for (const polecenie of podzielNaPolecenia(migracja.sql)) {
         await tx.query(polecenie);
       }
       await tx.query("insert into sm_migracje (id) values ($1)", [migracja.id]);
-    });
-  }
+    }
+  });
 }
 
 // `Db.query` jest myślane jako jedno polecenie (tak zachowuje się PGlite -

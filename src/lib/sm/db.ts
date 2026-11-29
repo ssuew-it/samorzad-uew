@@ -33,7 +33,12 @@ const KLUCZ = Symbol.for("ssuew.sm.db");
 const globalny = globalThis as typeof globalThis & { [KLUCZ]?: Promise<Db | null> };
 
 export function getDb(): Promise<Db | null> {
-  globalny[KLUCZ] ??= zbudujDb();
+  // Nieudane połączenie albo migracja nie może zostać w pamięci na zawsze -
+  // kolejne żądanie spróbuje od nowa.
+  globalny[KLUCZ] ??= zbudujDb().catch((blad: unknown) => {
+    delete globalny[KLUCZ];
+    throw blad;
+  });
   return globalny[KLUCZ];
 }
 
@@ -73,7 +78,12 @@ async function zbudujDb(): Promise<Db | null> {
   if (wybor.rodzaj === "neon") {
     const { Pool } = await import("@neondatabase/serverless");
     const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-    return Object.assign(dbZPoola(pool), { rodzaj: "neon" as const });
+    const db = Object.assign(dbZPoola(pool), { rodzaj: "neon" as const });
+    // Tabele zakłada sama strona przy pierwszym połączeniu instancji (zmienne
+    // z Neona są w Vercelu „sensitive”, więc nie da się ich pobrać na komputer
+    // i odpalić `npm run sm:migrate`). Migracje są idempotentne i pod blokadą.
+    await migruj(db);
+    return db;
   }
 
   if (wybor.rodzaj === "pglite") {

@@ -170,12 +170,9 @@ włączony.” i nic nie zapisuje.
 
 1. **Baza Neon:** Vercel → projekt strony → Storage → Neon (Marketplace) →
    Create, region **Frankfurt (eu-central-1)** → Connect do projektu. Vercel
-   sam doda `DATABASE_URL`. Potem lokalnie (Node 24): `vercel env pull .env.local --yes`
-   i `npm run sm:migrate` - tworzy tabele.
-   **Uwaga:** z `DATABASE_URL` w `.env.local` testy przeglądarkowe odmówią
-   pracy (zabezpieczenie przed wyczyszczeniem produkcyjnej bazy) - przed
-   `npx playwright test` usuń tę linię z `.env.local`.
-2. **Cron:** w Vercelu dodaj zmienną `CRON_SECRET` (losowy ciąg, np.
+   sam doda `DATABASE_URL`. Tabele zakłada sama strona przy pierwszym wejściu
+   do panelu (nie trzeba nic uruchamiać). ✅ podłączone 29.11.2026.
+2. **Cron:** ✅ `CRON_SECRET` dodany 29.11.2026. Gdyby trzeba go zmienić: w Vercelu zmienna `CRON_SECRET` (losowy ciąg, np.
    `openssl rand -hex 32`). Bez niej codzienne zadanie dostaje 401 i nie liczy
    wyników ani nie wysyła maili. Sprawdź też, że projekt ma włączone Fluid
    compute (Settings → Functions) - zadanie potrzebuje do 300 s.

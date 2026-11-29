@@ -105,3 +105,16 @@ describe("migracje systemu motywacyjnego", () => {
     await db.close();
   });
 });
+
+describe("migruj - równoległe starty", () => {
+  it("dwa wywołania naraz nie wywracają się i zapisują każdą migrację raz", async () => {
+    const db = await nowaBazaTestowa();
+    try {
+      await Promise.all([migruj(db), migruj(db)]);
+      const wiersze = await db.query<{ id: string }>("select id from sm_migracje order by id");
+      expect(new Set(wiersze.map((w) => w.id)).size).toBe(wiersze.length);
+    } finally {
+      await db.close();
+    }
+  });
+});
