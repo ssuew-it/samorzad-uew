@@ -97,6 +97,13 @@ export const panelTiles: PanelTile[] = [
     tint: "#0b1322",
   },
   {
+    name: "Wniosek do Komisji Administracji",
+    desc: "Sprawa, przy której potrzebujesz wsparcia administracyjnego? Złóż tu wniosek, np. podanie o stoisko promocyjne, o salę, o przedłużone korzystanie z sali w budynku B lub L albo o zwolnienie rektorskie.",
+    url: "https://admin-os-lake.vercel.app/wniosek",
+    roles: ["zarzad"],
+    notice: "Link wyłącznie dla Członków Zarządu. Pod żadnym pozorem go nie udostępniaj.",
+  },
+  {
     name: "Generator stopki mailowej",
     desc: "Wpisz imię, funkcję i telefon, a generator ułoży stopkę mailową w barwach Samorządu. Wybierasz jedną z trzech wersji i wklejasz ją do Gmaila lub Outlooka.",
     url: "",

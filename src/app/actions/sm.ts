@@ -20,10 +20,10 @@ import { revalidatePath } from "next/cache";
 import { getAccess } from "@/lib/access";
 import { getDb, smNow } from "@/lib/sm/db";
 import { jestProjektowcem } from "@/lib/sm/dostep";
-import { adresyPrzypomnienia } from "@/lib/sm/cron";
+import { adresyPrzypomnienia, doMaila } from "@/lib/sm/cron";
 import { biezaceOkno, miesiaceProjektu, wynikiDostepne } from "@/lib/sm/kalendarz";
 import { pageUrl } from "@/lib/og";
-import { mailerSm, mailOtwarcie, mailPrzypomnienie, mailWyniki, type Mail } from "@/lib/sm/powiadomienia";
+import { imieZ, mailerSm, mailOtwarcie, mailPrzypomnienie, mailWyniki, type Mail } from "@/lib/sm/powiadomienia";
 import {
   dodajCzlonka,
   usunCzlonka,
@@ -138,7 +138,7 @@ export async function wyslijOceny(projektId: string, z: ZgloszenieOcen): Promise
 type BladDostepu = { status: "unauthorized" | "forbidden" | "not_configured" };
 
 async function bramkaProjektowca(): Promise<
-  { ok: true; email: string; db: NonNullable<Awaited<ReturnType<typeof getDb>>> } | { ok: false; wynik: BladDostepu }
+  { ok: true; email: string; imie: string; db: NonNullable<Awaited<ReturnType<typeof getDb>>> } | { ok: false; wynik: BladDostepu }
 > {
   const access = await getAccess();
   if (!access) return { ok: false, wynik: { status: "unauthorized" } };
@@ -147,7 +147,7 @@ async function bramkaProjektowca(): Promise<
   const db = await getDb();
   if (!db) return { ok: false, wynik: { status: "not_configured" } };
 
-  return { ok: true, email: access.session.email, db };
+  return { ok: true, email: access.session.email, imie: imieZ(access.session.name), db };
 }
 
 // ---------------------------------------------------------------------------
@@ -528,7 +528,7 @@ export async function przypomnijTerazAkcja(projektId: string): Promise<Przypomni
     const adresaci = await adresyPrzypomnienia(bramka.db, projektId, miesiac);
     if (adresaci.length === 0) return { status: "ok", wyslane: 0, nieWyslane: 0 };
 
-    const maile = adresaci.map((a) => mailPrzypomnienie({ do: a.email, projekt: p.nazwa, miesiac, zewnetrzny: a.zewnetrzny }));
+    const maile = adresaci.map((a) => mailPrzypomnienie({ ...doMaila(a), projekt: p.nazwa, miesiac }));
     try {
       const { wyslane, bledy } = await mailer.wyslij(maile);
       if (bledy.length > 0) console.error("[sm] Część przypomnień nie wyszła", { projektId, bledy });
@@ -568,10 +568,13 @@ export async function wyslijMaileTestoweAkcja(): Promise<MaileTestoweResult> {
     const { miesiac } = biezaceOkno(await smNow());
     const projekt = "Projekt przykładowy";
     const test = (m: Mail): Mail => ({ ...m, temat: `[TEST] ${m.temat}` });
-    const wyniki = mailWyniki({ do: bramka.email, projekt, projektId: "przyklad", miesiac, odbiorca: "projektowiec" });
+    // Przykładowy skład - żeby było widać listę osób do oceny tak, jak zobaczy ją zespół.
+    const osoba = { do: bramka.email, projekt, miesiac, imie: bramka.imie || undefined };
+    const doOceny = ["Anna Przykładowa, Koordynator", "Jan Przykładowy, Członek Zarządu, Finanse", "Ola Przykładowa, Członek Teamu, Finanse"];
+    const wyniki = mailWyniki({ ...osoba, projektId: "przyklad", odbiorca: "projektowiec" });
     const maile = [
-      test(mailOtwarcie({ do: bramka.email, projekt, miesiac })),
-      test(mailPrzypomnienie({ do: bramka.email, projekt, miesiac })),
+      test(mailOtwarcie({ ...osoba, doOceny })),
+      test(mailPrzypomnienie({ ...osoba, doOceny })),
       // Przykładowy projekt nie istnieje - link prowadzi do listy projektów.
       { ...test(wyniki), link: pageUrl("pl", "/strefa-dzialacza/system-motywacyjny") },
     ];

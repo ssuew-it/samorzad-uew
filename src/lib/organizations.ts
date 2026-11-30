@@ -118,17 +118,20 @@ export const organizations: Organization[] = [
   {
     id: "esn",
     logo: "/photos/organizacje/logo/esn.webp",
-    name: "ESN UE Wrocław",
+    // Nazwa, logotyp (z polem ochronnym), opis i linki od sekcji - 30.11.2026.
+    name: "ESN UEW Wrocław",
     kind: "organizacja",
     campus: "wroclaw",
     desc: {
-      pl: "Oddział Erasmus Student Network, największej organizacji studenckiej w Europie. Pomaga studentom z wymiany odnaleźć się na Uczelni, organizuje wydarzenia integracyjne i zachęca do wyjazdów za granicę.",
-      en: "A branch of the Erasmus Student Network, Europe's largest student organisation. It helps exchange students settle in at the University, runs integration events and encourages studying abroad.",
+      pl: "Lokalna sekcja Erasmus Student Network - jednej z największych organizacji studenckich w Europie - wspierająca studentów zagranicznych podczas wymian międzynarodowych. Organizuje wydarzenia, integracje oraz wyjazdy, które ułatwiają aklimatyzację i pozwalają nawiązać przyjaźnie na lata.",
+      en: "The local section of the Erasmus Student Network - one of the largest student organisations in Europe - supporting international students during their exchanges. It organises events, social meetups and trips that make it easier to settle in and build friendships that last for years.",
     },
     topics: ["erasmus", "wymiana", "międzynarodowe", "języki", "exchange", "international"],
     links: [
       { kind: "www", url: "https://accounts.esn.org/section/pl-wroc-ue1" },
+      { kind: "instagram", url: "https://www.instagram.com/esnuewwroclaw/" },
       { kind: "facebook", url: "https://www.facebook.com/esnuewwroclaw" },
+      { kind: "linkedin", url: "https://www.linkedin.com/company/esnuewwroclaw/posts/" },
     ],
   },
   {
@@ -200,12 +203,19 @@ export const organizations: Organization[] = [
     name: "Zrzeszenie Studentów Polskich (ZSP)",
     kind: "organizacja",
     campus: "wroclaw",
+    // Logotyp, opis i linki od organizacji - 30.11.2026.
     desc: {
-      pl: "Oddział Zrzeszenia Studentów Polskich z ponad setką aktywnych członków. Projekty merytoryczne, charytatywne i rozrywkowe, a na co dzień praca w pięciu pionach: od administracji i finansów po HR, kontakty zewnętrzne i promocję.",
-      en: "A branch of the Polish Students' Association with over a hundred active members. Educational, charity and entertainment projects, and day-to-day work in five teams: from administration and finance to HR, external relations and promotion.",
+      pl: "Zrzeszenie Studentów Polskich (ZSP) to organizacja studencka z ponad 70-letnią tradycją, zrzeszająca aktywnych studentów zaangażowanych w życie akademickie i społeczne. Naszą działalność opieramy na reprezentowaniu interesów studentów, wspieraniu ich inicjatyw oraz organizowaniu projektów edukacyjnych, kulturalnych i integracyjnych. Tworzymy przestrzeń do rozwoju, współpracy i zdobywania doświadczeń, jednocześnie działając na rzecz środowiska studenckiego.",
+      en: "The Polish Students' Association (ZSP) is a student organisation with a tradition of more than 70 years, bringing together students active in academic and social life. Our work is based on representing students' interests, supporting their initiatives and running educational, cultural and social projects. We create a space for growth, cooperation and gaining experience while working for the student community.",
     },
     topics: ["projekty", "charytatywne", "kultura", "projects", "charity", "culture"],
-    links: [{ kind: "www", url: "https://zspuewro.wixsite.com/zsp-ue-wroc-aw/blank-7" }],
+    links: [
+      { kind: "www", url: "https://zspuewroc.com" },
+      { kind: "facebook", url: "https://www.facebook.com/zspuewroclaw/" },
+      { kind: "instagram", url: "https://www.instagram.com/zspuewroclaw/" },
+      { kind: "tiktok", url: "https://www.tiktok.com/@zspuewroclaw" },
+      { kind: "linkedin", url: "https://www.linkedin.com/company/zspuewroc/" },
+    ],
   },
   {
     id: "sfbcc",

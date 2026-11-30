@@ -132,6 +132,9 @@ describe("uruchomCron - otwarcie okna (1-3. dnia)", () => {
     for (const mail of mailer.paczki[0]) {
       expect(mail.temat).toContain("grudzień 2026");
       expect(mail.link).toBe("https://samorzad.ue.wroc.pl/pl/strefa-dzialacza/oceny");
+      // Personalizacja ze składu: imię i lista osób, które ta osoba ocenia.
+      expect(mail.powitanie).toMatch(/^Cześć, \S+!$/);
+      expect(mail.lista?.pozycje.length).toBeGreaterThan(0);
     }
     expect(mailer.paczki[0].find((m) => m.do === "kg@samorzad.ue.wroc.pl")?.temat).toContain("Mosty Ekonomiczne");
     expect(mailer.paczki[0].find((m) => m.do === "da.kg@samorzad.ue.wroc.pl")?.temat).toContain("Dni Adaptacyjne");

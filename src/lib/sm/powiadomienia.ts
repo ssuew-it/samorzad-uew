@@ -14,8 +14,19 @@ import type { Miesiac } from "./zasady";
 export interface Mail {
   do: string;
   temat: string;
+  /** Akapity rozdzielone pustą linią; pierwszy to sedno, reszta - drobny druk pod przyciskiem. */
   tresc: string;
   link: string;
+  // Pola układu (skrypt od wersji 2). Starszy skrypt je pomija - wtedy
+  // sama `tresc` dalej mówi wszystko, co trzeba.
+  /** „Cześć, Anna!” nad treścią. */
+  powitanie?: string;
+  /** Wyróżniona ramka pod pierwszym akapitem - termin. */
+  ramka?: string;
+  /** Lista pod ramką, np. osoby do oceny. */
+  lista?: { naglowek: string; pozycje: string[] };
+  /** Napis na przycisku; domyślnie „Otwórz w Strefie Działacza”. */
+  przycisk?: string;
 }
 
 export interface Mailer {
@@ -105,26 +116,60 @@ function kara(zewnetrzny: boolean): string {
   return zewnetrzny ? `${oceniani}.` : `${oceniani}, a Twoja średnia za ten miesiąc wyniesie 5, bez punktów dodatkowych.`;
 }
 
+/** Pierwsze słowo „Imię Nazwisko” - do powitania i tematu; pusty napis, gdy brak. */
+export function imieZ(imieNazwisko: string | undefined): string {
+  return (imieNazwisko ?? "").trim().split(/\s+/)[0] ?? "";
+}
+
+/** „1 osobę”, „3 osoby”, „5 osób”, „22 osoby”. */
+function osoby(n: number): string {
+  const r10 = n % 10;
+  const r100 = n % 100;
+  if (n === 1) return "1 osobę";
+  if (r10 >= 2 && r10 <= 4 && (r100 < 12 || r100 > 14)) return `${n} osoby`;
+  return `${n} osób`;
+}
+
 /** Adresat maila do oceniających; `zewnetrzny` - oceniający z zewnątrz (bez własnego wyniku). */
 interface DoOceniajacego {
   do: string;
   projekt: string;
   miesiac: Miesiac;
   zewnetrzny?: boolean;
+  /** Imię do powitania i tematu. */
+  imie?: string;
+  /** Kogo ta osoba ocenia w tym miesiącu (gotowe opisy, np. „Jan Nowak, Członek Zarządu, Finanse”). */
+  doOceny?: string[];
+}
+
+/** Powitanie i lista osób do oceny - wspólne dla otwarcia i przypomnienia. */
+function personalizacja(p: DoOceniajacego): Pick<Mail, "powitanie" | "lista"> {
+  return {
+    ...(p.imie ? { powitanie: `Cześć, ${p.imie}!` } : {}),
+    ...(p.doOceny && p.doOceny.length > 0 ? { lista: { naglowek: "Kogo oceniasz w tym miesiącu", pozycje: p.doOceny } } : {}),
+  };
 }
 
 /** Od 1. dnia: okno ocen za miesiąc `miesiac` w projekcie jest otwarte. */
 export function mailOtwarcie(p: DoOceniajacego): Mail {
   const nazwa = nazwaMiesiaca(p.miesiac, "pl");
+  const ile = p.doOceny?.length ?? 0;
+  const zakres =
+    ile > 0
+      ? `Tym razem oceniasz ${osoby(ile)} - każdej dajesz ocenę od 1 do 10`
+      : "Każdej osobie, którą oceniasz, dajesz ocenę od 1 do 10";
   return {
     do: p.do,
-    temat: `Ocena za ${nazwa} jest otwarta - ${p.projekt}`,
+    temat: p.imie ? `${p.imie}, ocena za ${nazwa} jest otwarta - ${p.projekt}` : `Ocena za ${nazwa} jest otwarta - ${p.projekt}`,
     tresc: [
-      `Okno ocen za ${nazwa} w projekcie „${p.projekt}” jest otwarte. Formularz czeka w Strefie Działacza do ${koniecOkna(p.miesiac)}.`,
+      `Rusza ocena za ${nazwa} w projekcie „${p.projekt}”. ${zakres}, a uzasadnienie dopisujesz, jeśli chcesz. Formularz czeka w Strefie Działacza do ${koniecOkna(p.miesiac)}.`,
       `Oceny możesz poprawiać do końca okna. ${kara(p.zewnetrzny === true)}`,
       STOPKA,
     ].join("\n\n"),
     link: LINK_OCENY,
+    ...personalizacja(p),
+    ramka: `Termin: ${koniecOkna(p.miesiac)}`,
+    przycisk: "Wypełnij formularz",
   };
 }
 
@@ -133,13 +178,18 @@ export function mailPrzypomnienie(p: DoOceniajacego): Mail {
   const nazwa = nazwaMiesiaca(p.miesiac, "pl");
   return {
     do: p.do,
-    temat: `Przypomnienie: ocena za ${nazwa} - ${p.projekt}`,
+    temat: p.imie
+      ? `Przypomnienie: ${p.imie}, czekamy na Twoją ocenę za ${nazwa} - ${p.projekt}`
+      : `Przypomnienie: ocena za ${nazwa} - ${p.projekt}`,
     tresc: [
-      `Nie ma jeszcze Twojego formularza ocen za ${nazwa} w projekcie „${p.projekt}”. Okno zamyka się ${koniecOkna(p.miesiac)}.`,
+      `Nie ma jeszcze Twojego formularza ocen za ${nazwa} w projekcie „${p.projekt}”. Okno zamyka się ${koniecOkna(p.miesiac)} - wypełnij go, póki jest czas.`,
       kara(p.zewnetrzny === true),
       STOPKA,
     ].join("\n\n"),
     link: LINK_OCENY,
+    ...personalizacja(p),
+    ramka: `Okno zamyka się ${koniecOkna(p.miesiac)}`,
+    przycisk: "Wypełnij formularz",
   };
 }
 
@@ -150,6 +200,7 @@ export function mailWyniki(p: {
   projektId: string;
   miesiac: Miesiac;
   odbiorca: "projektowiec" | "kg";
+  imie?: string;
 }): Mail {
   const nazwa = nazwaMiesiaca(p.miesiac, "pl");
   const m = encodeURIComponent(p.miesiac);
@@ -158,14 +209,18 @@ export function mailWyniki(p: {
     do: p.do,
     temat: `Wyniki za ${nazwa} gotowe - ${p.projekt}`,
     tresc: [
-      `Wyniki systemu motywacyjnego za ${nazwa} w projekcie „${p.projekt}” są policzone.`,
-      projektowiec
-        ? "Tabela wyników, oceny i odpowiedzi czekają w panelu projektu. Po zmianie składu albo mnożników możesz przeliczyć miesiąc ponownie."
-        : "Wyniki zespołu zobaczysz w Strefie Działacza, w widoku wyników projektu.",
+      `Wyniki systemu motywacyjnego za ${nazwa} w projekcie „${p.projekt}” są policzone. ${
+        projektowiec
+          ? "Tabela wyników, oceny i odpowiedzi czekają w panelu projektu."
+          : "Wyniki zespołu zobaczysz w Strefie Działacza, w widoku wyników projektu."
+      }`,
+      ...(projektowiec ? ["Po zmianie składu albo mnożników możesz przeliczyć miesiąc ponownie."] : []),
       STOPKA,
     ].join("\n\n"),
     link: projektowiec
       ? pageUrl("pl", `/strefa-dzialacza/system-motywacyjny/${p.projektId}?m=${m}`)
       : pageUrl("pl", `/strefa-dzialacza/oceny/${p.projektId}/wyniki?m=${m}`),
+    ...(p.imie ? { powitanie: `Cześć, ${p.imie}!` } : {}),
+    przycisk: projektowiec ? "Otwórz panel projektu" : "Zobacz wyniki",
   };
 }

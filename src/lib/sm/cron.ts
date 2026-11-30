@@ -42,11 +42,11 @@
 import "server-only";
 import type { Db } from "./db";
 import { akcjeCrona, biezaceOkno, miesiaceProjektu, wynikiDostepne, type AkcjaCrona } from "./kalendarz";
-import { LIMIT_CZASU_MS, mailOtwarcie, mailPrzypomnienie, mailWyniki, type Mail, type Mailer } from "./powiadomienia";
+import { imieZ, LIMIT_CZASU_MS, mailOtwarcie, mailPrzypomnienie, mailWyniki, type Mail, type Mailer } from "./powiadomienia";
 import { statusOddania } from "./repo-oceny";
 import { listaProjektow, skladProjektu, type Projekt } from "./repo-projekty";
 import { policzIZapisz } from "./repo-wyniki";
-import { aktywniWMiesiacu, kogoOcenia, type Miesiac } from "./zasady";
+import { aktywniWMiesiacu, kogoOcenia, type Czlonek, type Funkcja, type Miesiac } from "./zasady";
 
 /** Kto podpisuje przeliczenia zrobione przez cron w historii (`sm_przeliczenia.kto`). */
 export const KTO_CRON = "cron";
@@ -99,6 +99,29 @@ export interface Adresat {
   email: string;
   /** Oceniający z zewnątrz - nie ma własnego wyniku (inna treść zdania o karze). */
   zewnetrzny: boolean;
+  /** Imię do powitania w mailu. */
+  imie: string;
+  /** Kogo ocenia w tym miesiącu - opisy do listy w mailu. */
+  doOceny: string[];
+}
+
+/** Nazwy funkcji jak w panelu (messages `sm.funkcje`) - maile idą tylko po polsku. */
+const FUNKCJA_OPIS: Record<Funkcja, string> = {
+  kg: "Koordynator",
+  wice: "Wicekoordynator",
+  cz: "Członek Zarządu",
+  team: "Członek Teamu",
+  zewnetrzny: "Oceniający z zewnątrz",
+};
+
+/** „Jan Nowak, Członek Zarządu, Finanse”. */
+function opisOsoby(c: Czlonek): string {
+  return [c.imieNazwisko, FUNKCJA_OPIS[c.funkcja], c.pion].filter(Boolean).join(", ");
+}
+
+/** Pola personalizacji maila do oceniającego (cron, „Przypomnij teraz”). */
+export function doMaila(a: Adresat): { do: string; zewnetrzny: boolean; imie: string; doOceny: string[] } {
+  return { do: a.email, zewnetrzny: a.zewnetrzny, imie: a.imie, doOceny: a.doOceny };
 }
 
 /**
@@ -114,12 +137,18 @@ async function oceniajacy(db: Db, projektId: string, m: Miesiac, tylkoBezFormula
   const wynik: Adresat[] = [];
   for (const s of status) {
     if (tylkoBezFormularza && s.oddano) continue;
-    if (kogoOcenia(s.czlonek, aktywni).length === 0) continue;
+    const docelowi = kogoOcenia(s.czlonek, aktywni);
+    if (docelowi.length === 0) continue;
     const email = s.czlonek.email.trim();
     const klucz = email.toLowerCase();
     if (!klucz || widziane.has(klucz)) continue;
     widziane.add(klucz);
-    wynik.push({ email, zewnetrzny: s.czlonek.funkcja === "zewnetrzny" });
+    wynik.push({
+      email,
+      zewnetrzny: s.czlonek.funkcja === "zewnetrzny",
+      imie: imieZ(s.czlonek.imieNazwisko),
+      doOceny: docelowi.map(opisOsoby),
+    });
   }
   return wynik;
 }
@@ -141,15 +170,15 @@ async function maileWynikow(db: Db, p: Projekt, m: Miesiac): Promise<Mail[]> {
 
   const maile: Mail[] = [];
   const widziane = new Set<string>();
-  const dodaj = (adres: string | undefined, odbiorca: "projektowiec" | "kg") => {
+  const dodaj = (adres: string | undefined, odbiorca: "projektowiec" | "kg", imie?: string) => {
     const czysty = adres?.trim() ?? "";
     const klucz = czysty.toLowerCase();
     if (!klucz || widziane.has(klucz)) return;
     widziane.add(klucz);
-    maile.push(mailWyniki({ do: czysty, projekt: p.nazwa, projektId: p.id, miesiac: m, odbiorca }));
+    maile.push(mailWyniki({ do: czysty, projekt: p.nazwa, projektId: p.id, miesiac: m, odbiorca, imie }));
   };
   dodaj(wiersz?.utworzono_przez, "projektowiec");
-  for (const c of kg) dodaj(c.email, "kg");
+  for (const c of kg) dodaj(c.email, "kg", imieZ(c.imieNazwisko));
   return maile;
 }
 
@@ -317,7 +346,7 @@ async function mailDoOceniajacych(
       // Pusta lista (np. wszyscy już oddali) - slot zostaje zajęty, sprawa załatwiona.
       zlecenia.push({
         projektId: p.id,
-        maile: adresaci.map((a) => budowniczka({ do: a.email, projekt: p.nazwa, miesiac: m, zewnetrzny: a.zewnetrzny })),
+        maile: adresaci.map((a) => budowniczka({ ...doMaila(a), projekt: p.nazwa, miesiac: m })),
       });
     } catch (error) {
       console.error(`[sm] Cron: przygotowanie „${akcja}” nie powiodło się - spróbuje ponownie przy kolejnym uruchomieniu`, {

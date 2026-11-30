@@ -58,6 +58,36 @@ describe("treści maili", () => {
     expect(mail.link).toBe("https://samorzad.ue.wroc.pl/pl/strefa-dzialacza/oceny");
   });
 
+  it("personalizacja: imię w temacie i powitaniu, lista osób do oceny, liczba osób z dobrą odmianą", () => {
+    const doOceny = ["Jan Nowak, Koordynator", "Ola Lis, Członek Zarządu, Finanse", "Ewa Kot, Członek Teamu, Finanse"];
+    const mail = mailOtwarcie({ do: "anna@samorzad.ue.wroc.pl", projekt: "Mosty Ekonomiczne", miesiac: "2026-12", imie: "Anna", doOceny });
+    sprawdzWspolne(mail);
+    expect(mail.temat).toBe("Anna, ocena za grudzień 2026 jest otwarta - Mosty Ekonomiczne");
+    expect(mail.powitanie).toBe("Cześć, Anna!");
+    expect(mail.lista).toEqual({ naglowek: "Kogo oceniasz w tym miesiącu", pozycje: doOceny });
+    expect(mail.tresc).toContain("oceniasz 3 osoby");
+    expect(mail.ramka).toContain("5 stycznia 2027, 23:59");
+    expect(mail.przycisk).toBe("Wypełnij formularz");
+
+    const odmiana = (n: number) =>
+      mailOtwarcie({ do: "a@samorzad.ue.wroc.pl", projekt: "X", miesiac: "2026-12", doOceny: Array.from({ length: n }, () => "Ktoś") }).tresc;
+    expect(odmiana(1)).toContain("oceniasz 1 osobę");
+    expect(odmiana(5)).toContain("oceniasz 5 osób");
+    expect(odmiana(12)).toContain("oceniasz 12 osób");
+    expect(odmiana(22)).toContain("oceniasz 22 osoby");
+
+    const przyp = mailPrzypomnienie({ do: "anna@samorzad.ue.wroc.pl", projekt: "Mosty Ekonomiczne", miesiac: "2026-12", imie: "Anna", doOceny });
+    expect(przyp.temat).toMatch(/^Przypomnienie: Anna, czekamy na Twoją ocenę za grudzień 2026/);
+    expect(przyp.lista?.pozycje).toEqual(doOceny);
+  });
+
+  it("bez imienia i listy - mail bez powitania i listy (np. dawny skład bez danych)", () => {
+    const mail = mailOtwarcie({ do: "team1@samorzad.ue.wroc.pl", projekt: "Mosty Ekonomiczne", miesiac: "2026-12" });
+    expect(mail.powitanie).toBeUndefined();
+    expect(mail.lista).toBeUndefined();
+    expect(mail.temat).toMatch(/^Ocena za grudzień 2026/);
+  });
+
   it("wyniki dla projektowca: link do panelu projektu z miesiącem", () => {
     const mail = mailWyniki({
       do: "projektowiec@samorzad.ue.wroc.pl",

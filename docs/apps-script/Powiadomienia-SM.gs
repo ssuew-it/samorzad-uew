@@ -17,7 +17,13 @@
  *    ten sam SEKRET co tutaj.
  *
  * Strona wysyła jednym żądaniem całą paczkę maili:
- *   { secret, maile: [{ do, temat, tresc, link }, ...] }
+ *   { secret, maile: [{ do, temat, tresc, link, powitanie?, ramka?, lista?, przycisk? }, ...] }
+ * Pola ze znakiem zapytania (wersja 2, 30.11.2026) układają mail: powitanie
+ * z imieniem, ramka z terminem, lista osób do oceny i napis na przycisku.
+ *
+ * AKTUALIZACJA skryptu bez zmiany adresu: wklej nowy kod, zapisz, potem
+ * Wdróż -> Zarządzaj wdrożeniami -> ołówek -> Wersja: „Nowa wersja” -> Wdróż.
+ * (Nowe wdrożenie dałoby nowy adres - wtedy trzeba by go zmienić w Vercelu.)
  * Skrypt przyjmuje tylko adresy w domenie Samorządu i odpowiada
  *   { ok: true, wyslane, bledy }   (bledy - maile odrzucone albo niewysłane)
  * albo { ok: false, blad } przy złym sekrecie lub złym formacie.
@@ -42,6 +48,8 @@ const DOMENA = "@samorzad.ue.wroc.pl";
 const MAKS_MAILI = 300;
 const MAKS_TEMAT = 200;
 const MAKS_TRESC = 4000;
+const MAKS_POLE = 300;
+const MAKS_POZYCJI = 60;
 
 /**
  * TEST - uruchom TĘ funkcję w edytorze. Symuluje żądanie ze strony z poprawnym
@@ -60,6 +68,10 @@ function testPowiadomien() {
             temat: "TEST powiadomień systemu ocen - proszę zignorować",
             tresc: "Wiadomość testowa wysłana funkcją testPowiadomien.\n\nJeśli ją widzisz, skrypt działa.",
             link: "https://samorzad.ue.wroc.pl/pl/strefa-dzialacza/oceny",
+            powitanie: "Cześć!",
+            ramka: "Tak wygląda wyróżniony termin",
+            lista: { naglowek: "Przykładowa lista", pozycje: ["Pierwsza pozycja", "Druga pozycja"] },
+            przycisk: "Otwórz Strefę Działacza",
           },
         ],
       }),
@@ -134,38 +146,110 @@ function sprawdzMail(mail) {
   // Tylko linki do strony Samorządu - nawet z wyciekłym sekretem nikt nie
   // wyśle z konta Samorządu maila z linkiem do obcej strony.
   if (typeof mail.link !== "string" || mail.link.indexOf(ADRES_STRONY + "/") !== 0) return "zły link";
+  // Pola układu (wersja 2) są opcjonalne - ale jeśli są, muszą mieć sensowny kształt.
+  if (!krotkiTekstLubBrak(mail.powitanie) || !krotkiTekstLubBrak(mail.ramka) || !krotkiTekstLubBrak(mail.przycisk)) {
+    return "złe pole układu";
+  }
+  if (mail.lista !== undefined) {
+    const l = mail.lista;
+    if (!l || typeof l !== "object" || !krotkiTekstLubBrak(l.naglowek) || !Array.isArray(l.pozycje) || l.pozycje.length > MAKS_POZYCJI) {
+      return "zła lista";
+    }
+    for (let i = 0; i < l.pozycje.length; i++) {
+      if (typeof l.pozycje[i] !== "string" || !l.pozycje[i] || l.pozycje[i].length > MAKS_POLE) return "zła lista";
+    }
+  }
   return "";
+}
+
+function krotkiTekstLubBrak(v) {
+  return v === undefined || (typeof v === "string" && v.length <= MAKS_POLE);
 }
 
 function wyslijJeden(mail) {
   const granat = "#0b1735";
   const akcent = "#2C4BFF";
   const szary = "#5b6478";
+  const tlo = "#eef1ff";
+  const linia = "#e3e7f2";
   const czcionka = "font-family:Arial,Helvetica,sans-serif;";
-  const akapity = mail.tresc
-    .split(/\n{2,}/)
-    .map(function (akapit) {
-      return (
-        '<p style="' + czcionka + "font-size:15px;line-height:1.6;color:" + granat + ';margin:0 0 14px;">' +
-        html(akapit).replace(/\n/g, "<br>") +
-        "</p>"
-      );
+  const akapit = function (tekst, rozmiar, kolor) {
+    return (
+      '<p style="' + czcionka + "font-size:" + rozmiar + "px;line-height:1.6;color:" + kolor + ';margin:0 0 12px;">' +
+      html(tekst).replace(/\n/g, "<br>") +
+      "</p>"
+    );
+  };
+
+  // Pierwszy akapit to sedno; reszta (kara, stopka) idzie drobnym drukiem pod przyciskiem.
+  const czesci = mail.tresc.split(/\n{2,}/);
+  const sedno = akapit(czesci[0], 16, granat);
+  const drobny = czesci
+    .slice(1)
+    .map(function (t) {
+      return akapit(t, 13, szary);
     })
     .join("");
+
+  const powitanie = mail.powitanie
+    ? '<p style="' + czcionka + "font-size:18px;font-weight:bold;color:" + granat + ';margin:0 0 10px;">' + html(mail.powitanie) + "</p>"
+    : "";
+
+  const ramka = mail.ramka
+    ? '<div style="' + czcionka + "background:" + tlo + ";border-radius:10px;padding:12px 16px;margin:4px 0 18px;font-size:15px;font-weight:bold;color:" + akcent + ';">' +
+      html(mail.ramka) +
+      "</div>"
+    : "";
+
+  let lista = "";
+  let listaTekst = "";
+  if (mail.lista && mail.lista.pozycje.length > 0) {
+    const wiersze = mail.lista.pozycje
+      .map(function (p, i) {
+        const kreska = i === 0 ? "" : "border-top:1px solid " + linia + ";";
+        return '<tr><td style="' + czcionka + kreska + "padding:9px 14px;font-size:14px;color:" + granat + ';">' + html(p) + "</td></tr>";
+      })
+      .join("");
+    lista =
+      '<div style="' + czcionka + "font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:" + szary + ';margin:0 0 6px;">' +
+      html(mail.lista.naglowek || "") +
+      "</div>" +
+      '<table role="presentation" cellspacing="0" cellpadding="0" style="width:100%;border:1px solid ' + linia + ';border-radius:10px;border-collapse:separate;margin:0 0 20px;">' +
+      wiersze +
+      "</table>";
+    listaTekst =
+      "\n\n" +
+      (mail.lista.naglowek || "") +
+      ":\n" +
+      mail.lista.pozycje
+        .map(function (p) {
+          return "- " + p;
+        })
+        .join("\n");
+  }
+
+  const napis = mail.przycisk || "Otwórz w Strefie Działacza";
 
   MailApp.sendEmail({
     to: mail.do.trim(),
     subject: mail.temat.trim(),
-    body: mail.tresc + "\n\n" + mail.link,
+    body:
+      (mail.powitanie ? mail.powitanie + "\n\n" : "") +
+      czesci[0] +
+      (mail.ramka ? "\n\n" + mail.ramka : "") +
+      listaTekst +
+      "\n\n" + napis + ": " + mail.link +
+      (czesci.length > 1 ? "\n\n" + czesci.slice(1).join("\n\n") : ""),
     htmlBody:
       '<!doctype html><html lang="pl"><body style="margin:0;padding:24px 12px;background:#f3f5fa;">' +
       '<div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;">' +
       '<div style="background:' + granat + ';padding:20px 26px;">' +
       '<div style="' + czcionka + 'font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#9eb1ff;">Strefa Działacza · System motywacyjny</div>' +
       '<div style="' + czcionka + 'font-size:20px;font-weight:bold;color:#ffffff;margin-top:6px;">' + html(mail.temat) + "</div></div>" +
-      '<div style="padding:22px 26px 24px;">' + akapity +
-      '<a href="' + html(mail.link) + '" style="' + czcionka + "display:inline-block;margin-top:6px;background:" + akcent + ';color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:8px;">Otwórz w Strefie Działacza</a>' +
-      '<div style="' + czcionka + "font-size:12px;line-height:1.5;color:" + szary + ';margin-top:18px;">Link nie działa? Skopiuj adres: ' + html(mail.link) + "</div>" +
+      '<div style="padding:24px 26px;">' + powitanie + sedno + ramka + lista +
+      '<a href="' + html(mail.link) + '" style="' + czcionka + "display:inline-block;margin:2px 0 22px;background:" + akcent + ';color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none;padding:13px 22px;border-radius:8px;">' + html(napis) + "</a>" +
+      drobny +
+      '<div style="' + czcionka + "font-size:12px;line-height:1.5;color:" + szary + ';margin-top:8px;">Link nie działa? Skopiuj adres: ' + html(mail.link) + "</div>" +
       "</div></div></body></html>",
     name: CONFIG.NADAWCA_NAZWA,
   });

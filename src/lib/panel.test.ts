@@ -21,7 +21,7 @@ describe("panelTiles", () => {
     for (const t of panelTiles) for (const r of t.roles ?? []) expect(znane.has(r)).toBe(true);
   });
 
-  it("każdy widzi to, co ustalono (3.11.2026; Karteczki Kaizen dla wszystkich od 13.11.2026; system motywacyjny od 27.11.2026)", () => {
+  it("każdy widzi to, co ustalono (3.11.2026; Karteczki Kaizen dla wszystkich od 13.11.2026; system motywacyjny od 27.11.2026; wniosek do Komisji Administracji dla Zarządu od 30.11.2026)", () => {
     const widzi = (role: RoleId) =>
       panelTiles
         .filter((t) => canSee(t.roles, { isSuperadmin: role === "superadmin", roles: [{ role, until: null }] }))
@@ -32,6 +32,7 @@ describe("panelTiles", () => {
       "Karteczki Kaizen",
       "Oceny miesięczne",
       "CRA",
+      "Wniosek do Komisji Administracji",
       "Generator stopki mailowej",
       "Project D.E.C.K",
     ]);
