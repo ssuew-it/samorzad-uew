@@ -1292,7 +1292,9 @@
     "otherLangEn": "Uchwała {number} po angielsku",
     "otherLangPl": "Uchwała {number} po polsku (oryginał)",
     "attachment": "Załącznik nr {n}",
-    "attachmentOf": "do uchwały {number}"
+    "attachmentOf": "do uchwały {number}",
+    "attachmentEn": "Załącznik nr {n} do uchwały {number} po angielsku",
+    "attachmentPl": "Załącznik nr {n} do uchwały {number} po polsku (oryginał)"
   },
   "wladze": {
     "metaTitle": "Władze Uczelni",

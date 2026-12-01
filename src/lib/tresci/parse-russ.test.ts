@@ -83,6 +83,21 @@ describe("parseUchwaly", () => {
     expect(errors.map((e) => e.line)).toEqual([2]);
   });
 
+  it("łączy tłumaczenia załączników linia w linię, „-” to brak tłumaczenia", () => {
+    const { items, errors } = parseUchwaly(
+      "Numer,Data,Tytuł,Link,Załączniki,Załączniki EN\n" +
+        '1/2026/2027,21.10.2026,W sprawie regulaminu,https://x.pl/1,"https://x.pl/z1\nhttps://x.pl/z2\nhttps://x.pl/z3","-\nhttps://x.pl/z2-en\nzly"\n' +
+        '2/2026/2027,22.10.2026,Za dużo tłumaczeń,https://x.pl/2,https://x.pl/y1,"https://x.pl/y1-en\nhttps://x.pl/y2-en"\n',
+    );
+    expect(items.find((r) => r.number === "1/2026/2027")?.attachments).toEqual([
+      { n: 1, href: "https://x.pl/z1" },
+      { n: 2, href: "https://x.pl/z2", hrefEn: "https://x.pl/z2-en" },
+      { n: 3, href: "https://x.pl/z3" },
+    ]);
+    expect(items.find((r) => r.number === "2/2026/2027")?.attachments).toEqual([{ n: 1, href: "https://x.pl/y1", hrefEn: "https://x.pl/y1-en" }]);
+    expect(errors.map((e) => e.line)).toEqual([2, 3]);
+  });
+
   it("pomija wiersz bez numeru albo z linkiem bez https", () => {
     const { items, errors } = parseUchwaly(HEAD + ",21.10.2026,Bez numeru,,\n" + "3/2026/2027,21.10.2026,Zły link,,x.pl\n");
     expect(items).toEqual([]);

@@ -30,8 +30,9 @@ export interface RussResolution {
   /**
    * Załączniki (kolumna „załączniki”, link w każdej linii). Numer to pozycja
    * w komórce, więc pominięty zły link nie przesuwa numeracji pozostałych.
+   * `hrefEn` - tłumaczenie z tej samej linii kolumny „załączniki EN”.
    */
-  attachments?: { n: number; href: string }[];
+  attachments?: { n: number; href: string; hrefEn?: string }[];
 }
 
 export const POSIEDZENIA_Z_KODU: RussMeeting[] = [];

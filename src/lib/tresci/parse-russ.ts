@@ -4,7 +4,8 @@
  * Posiedzenia: data, godzina, miejsce, miejsce EN, rodzaj (zwyczajne /
  * nadzwyczajne), protokół (link, dopisywany po posiedzeniu).
  * Uchwały: numer, data, tytuł, tytuł EN, link, link EN (opcjonalny - angielska wersja),
- * załączniki (opcjonalna - link w każdej linii komórki, w kolejności numeracji).
+ * załączniki (opcjonalna - link w każdej linii komórki, w kolejności numeracji),
+ * załączniki EN (opcjonalna - tłumaczenia linia w linię, „-” = brak tłumaczenia).
  *
  * Błędny wiersz jest pomijany i opisany po ludzku - patrz docs/JAK-EDYTOWAC.md.
  */
@@ -112,11 +113,28 @@ export function parseUchwaly(csv: string): { items: RussResolution[]; errors: Ro
       hrefEn = undefined;
     }
     // Adres nie ma spacji, więc linki można rozdzielić nową linią (Alt+Enter) albo spacją.
-    const attachments: { n: number; href: string }[] = [];
-    for (const [i, a] of (v.zalaczniki ?? "").split(/\s+/).filter(Boolean).entries()) {
-      if (isUrl(a) && !isPlaceholder(a)) attachments.push({ n: i + 1, href: a });
-      // Uchwała zostaje, znika tylko zły załącznik.
-      else fail(`załącznik nr ${i + 1} musi być pełnym adresem (https://…), a jest „${a}” - pomijamy go`);
+    const links = (v.zalaczniki ?? "").split(/\s+/).filter(Boolean);
+    // Tłumaczenia idą linia w linię z „załącznikami”, więc liczą się też puste
+    // linie i „-” (brak tłumaczenia tego załącznika).
+    const linksEn = (v.zalacznikien ?? "").split(/\r?\n/).map((s) => s.trim());
+    if (linksEn.length > links.length && linksEn.slice(links.length).some((s) => s && s !== "-")) {
+      fail(`„załączniki EN” mają więcej linii niż „załączniki” - tłumaczenie bez polskiego załącznika pomijamy`);
+    }
+    const attachments: { n: number; href: string; hrefEn?: string }[] = [];
+    for (const [i, a] of links.entries()) {
+      const n = i + 1;
+      if (!isUrl(a) || isPlaceholder(a)) {
+        // Uchwała zostaje, znika tylko zły załącznik.
+        fail(`załącznik nr ${n} musi być pełnym adresem (https://…), a jest „${a}” - pomijamy go`);
+        continue;
+      }
+      const en = linksEn[i] ?? "";
+      const hasEn = en !== "" && en !== "-";
+      const goodEn = hasEn && isUrl(en) && !isPlaceholder(en) && !/\s/.test(en);
+      if (hasEn && !goodEn) {
+        fail(`tłumaczenie załącznika nr ${n} musi być pełnym adresem (https://…), a jest „${en}” - pomijamy wersję angielską`);
+      }
+      attachments.push({ n, href: a, ...(goodEn ? { hrefEn: en } : {}) });
     }
     items.push({
       number,

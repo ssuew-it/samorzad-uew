@@ -1292,7 +1292,9 @@
     "otherLangEn": "Resolution {number} in English",
     "otherLangPl": "Resolution {number} in Polish (original)",
     "attachment": "Annex {n}",
-    "attachmentOf": "to resolution {number}"
+    "attachmentOf": "to resolution {number}",
+    "attachmentEn": "Annex {n} to resolution {number} in English",
+    "attachmentPl": "Annex {n} to resolution {number} in Polish (original)"
   },
   "wladze": {
     "metaTitle": "University Authorities",
