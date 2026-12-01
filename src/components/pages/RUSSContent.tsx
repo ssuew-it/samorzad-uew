@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { LangBadgeLink } from "../LangBadgeLink";
-import { ArrowUpRight, CaretDown, DownloadSimple } from "@phosphor-icons/react";
+import { ArrowUpRight, CaretDown, DownloadSimple, Paperclip } from "@phosphor-icons/react";
 import { SectionRail } from "../SectionRail";
 import Image from "next/image";
 import { russMembers as members, russPhotos } from "@/lib/people";
@@ -457,6 +457,7 @@ function ResolutionItem({
   /** Któraś uchwała w liście ma wersję EN - trzymaj miejsce, żeby strzałki stały równo. */
   reserveBadge: boolean;
 }) {
+  const t = useTranslations("russ");
   // Na /en główny link prowadzi do wersji angielskiej, jeśli jest.
   const main = (loc === "en" && r.hrefEn) || r.href;
   const other = r.hrefEn && r.href ? (loc === "en" ? r.href : r.hrefEn) : undefined;
@@ -472,21 +473,40 @@ function ResolutionItem({
     </>
   );
   return (
-    <li className="flex items-stretch gap-3">
-      {main ? (
-        <a href={main} target="_blank" rel="noopener noreferrer" className={`${styles.docLink} min-w-0 flex-1`}>
-          {body}
-          <span className="sr-only"> ({newTab})</span>
-        </a>
-      ) : (
-        <div className={`${styles.docLink} min-w-0 flex-1`} data-static="true">
-          {body}
-        </div>
-      )}
-      {other ? (
-        <LangBadgeLink href={other} locale={loc} label={`${otherLabel} (${newTab})`} />
-      ) : reserveBadge ? (
-        <span aria-hidden="true" className="min-w-11 shrink-0" />
+    <li>
+      <div className="flex items-stretch gap-3">
+        {main ? (
+          <a href={main} target="_blank" rel="noopener noreferrer" className={`${styles.docLink} min-w-0 flex-1`}>
+            {body}
+            <span className="sr-only"> ({newTab})</span>
+          </a>
+        ) : (
+          <div className={`${styles.docLink} min-w-0 flex-1`} data-static="true">
+            {body}
+          </div>
+        )}
+        {other ? (
+          <LangBadgeLink href={other} locale={loc} label={`${otherLabel} (${newTab})`} />
+        ) : reserveBadge ? (
+          <span aria-hidden="true" className="min-w-11 shrink-0" />
+        ) : null}
+      </div>
+      {r.attachments ? (
+        <ul className={styles.attachList}>
+          {r.attachments.map((a) => (
+            <li key={a.n}>
+              <a href={a.href} target="_blank" rel="noopener noreferrer" className={styles.attachLink}>
+                <Paperclip size={15} weight="regular" aria-hidden="true" className="shrink-0" />
+                {t("attachment", { n: a.n })}
+                <span className="sr-only">
+                  {" "}
+                  {t("attachmentOf", { number: r.number })} ({newTab})
+                </span>
+                <ArrowUpRight size={14} weight="bold" aria-hidden="true" className="shrink-0" />
+              </a>
+            </li>
+          ))}
+        </ul>
       ) : null}
     </li>
   );

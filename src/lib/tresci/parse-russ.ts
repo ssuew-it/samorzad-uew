@@ -3,7 +3,8 @@
  *
  * Posiedzenia: data, godzina, miejsce, miejsce EN, rodzaj (zwyczajne /
  * nadzwyczajne), protokół (link, dopisywany po posiedzeniu).
- * Uchwały: numer, data, tytuł, tytuł EN, link, link EN (opcjonalny - angielska wersja).
+ * Uchwały: numer, data, tytuł, tytuł EN, link, link EN (opcjonalny - angielska wersja),
+ * załączniki (opcjonalna - link w każdej linii komórki, w kolejności numeracji).
  *
  * Błędny wiersz jest pomijany i opisany po ludzku - patrz docs/JAK-EDYTOWAC.md.
  */
@@ -110,7 +111,21 @@ export function parseUchwaly(csv: string): { items: RussResolution[]; errors: Ro
       fail(`„link EN” musi być pełnym adresem (https://…), a jest „${hrefEn}” - pomijamy wersję angielską`);
       hrefEn = undefined;
     }
-    items.push({ number, date, title: { pl: title, en: v.tytulen || title }, ...(href ? { href } : {}), ...(hrefEn ? { hrefEn } : {}) });
+    // Adres nie ma spacji, więc linki można rozdzielić nową linią (Alt+Enter) albo spacją.
+    const attachments: { n: number; href: string }[] = [];
+    for (const [i, a] of (v.zalaczniki ?? "").split(/\s+/).filter(Boolean).entries()) {
+      if (isUrl(a) && !isPlaceholder(a)) attachments.push({ n: i + 1, href: a });
+      // Uchwała zostaje, znika tylko zły załącznik.
+      else fail(`załącznik nr ${i + 1} musi być pełnym adresem (https://…), a jest „${a}” - pomijamy go`);
+    }
+    items.push({
+      number,
+      date,
+      title: { pl: title, en: v.tytulen || title },
+      ...(href ? { href } : {}),
+      ...(hrefEn ? { hrefEn } : {}),
+      ...(attachments.length ? { attachments } : {}),
+    });
   }
 
   // Od najnowszej; przy tej samej dacie wyższy numer wyżej.

@@ -69,6 +69,20 @@ describe("parseUchwaly", () => {
     expect(errors.map((e) => e.line)).toEqual([3]);
   });
 
+  it("czyta załączniki z jednej komórki i nie przesuwa numeracji po złym linku", () => {
+    const { items, errors } = parseUchwaly(
+      "Numer,Data,Tytuł,Link,Załączniki\n" +
+        '1/2026/2027,21.10.2026,W sprawie regulaminu,https://x.pl/1,"https://x.pl/z1\nx.pl/zly\nhttps://x.pl/z3"\n' +
+        "2/2026/2027,22.10.2026,Bez załączników,https://x.pl/2,\n",
+    );
+    expect(items.find((r) => r.number === "1/2026/2027")?.attachments).toEqual([
+      { n: 1, href: "https://x.pl/z1" },
+      { n: 3, href: "https://x.pl/z3" },
+    ]);
+    expect(items.find((r) => r.number === "2/2026/2027")).not.toHaveProperty("attachments");
+    expect(errors.map((e) => e.line)).toEqual([2]);
+  });
+
   it("pomija wiersz bez numeru albo z linkiem bez https", () => {
     const { items, errors } = parseUchwaly(HEAD + ",21.10.2026,Bez numeru,,\n" + "3/2026/2027,21.10.2026,Zły link,,x.pl\n");
     expect(items).toEqual([]);

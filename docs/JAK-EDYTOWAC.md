@@ -136,6 +136,7 @@ Uchwały Rady. Strona układa je od najnowszej, sześć widać od razu, resztę 
 | tytuł EN | po angielsku; puste = jak po polsku | |
 | link | pełny adres do PDF; puste = uchwała widoczna bez pliku | `https://drive.google.com/…` |
 | link EN | pełny adres do angielskiej wersji uchwały (nieobowiązkowa kolumna, po prawej od „link”). Na stronie PL obok uchwały pojawi się plakietka „EN”, a na stronie EN uchwała otworzy się od razu po angielsku | `https://drive.google.com/…` |
+| załączniki | pełne adresy załączników (nieobowiązkowa kolumna). Każdy link w osobnej linii tej samej komórki (Alt+Enter, na Macu Cmd+Enter), w kolejności numeracji. Pod uchwałą pojawi się „Załącznik nr 1”, „Załącznik nr 2” itd. | `https://drive.google.com/…` |
 
 Regulamin Samorządu (§ 78 ust. 1) każe opublikować uchwały i protokoły w ciągu 14 dni od posiedzenia. Strona obiecuje to studentom, więc warto dopisywać je od razu.
 
@@ -286,7 +287,7 @@ Robi się to raz. Potem wszystko działa samo.
    | `Zamiany dni` | z szablonu CSV |
    | `Zarządzenia` | `numer`, `data`, `tytuł`, `tytuł EN`, `link`, `link EN` |
    | `Posiedzenia RUSS` | `data`, `godzina`, `miejsce`, `miejsce EN`, `rodzaj`, `protokół` |
-   | `Uchwały RUSS` | `numer`, `data`, `tytuł`, `tytuł EN`, `link`, `link EN` |
+   | `Uchwały RUSS` | `numer`, `data`, `tytuł`, `tytuł EN`, `link`, `link EN`, `załączniki` |
    | `Uchwały SKW` | `numer`, `data`, `tytuł`, `tytuł EN`, `link`, `link EN` |
    | `Rekrutacje` | `rodzaj`, `nazwa`, `nazwa EN`, `projekt`, `opis`, `opis EN`, `termin`, `przewodnik` |
    | `Dyżury` | z szablonu CSV (`tresci-dyzury.csv`) |

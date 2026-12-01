@@ -1290,7 +1290,9 @@
     "showAll": "Pokaż wszystkie uchwały ({count})",
     "showLess": "Zwiń listę uchwał",
     "otherLangEn": "Uchwała {number} po angielsku",
-    "otherLangPl": "Uchwała {number} po polsku (oryginał)"
+    "otherLangPl": "Uchwała {number} po polsku (oryginał)",
+    "attachment": "Załącznik nr {n}",
+    "attachmentOf": "do uchwały {number}"
   },
   "wladze": {
     "metaTitle": "Władze Uczelni",
