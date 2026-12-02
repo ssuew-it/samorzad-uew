@@ -9,6 +9,7 @@ import type { ProjectLogo as ProjectLogoData } from "@/lib/photos";
 import { wybierzTemat } from "@/lib/wspolpraca";
 import { useWybor } from "./useWybor";
 import type { ZdjecieDane } from "./WspolpracaAtuty";
+import { PhotoCredit } from "../PhotoCredit";
 import styles from "./Wspolpraca.module.css";
 
 /**
@@ -80,6 +81,7 @@ export function ProjektyPartnerskie({
         <div key={`${p.key}-photo`} className={styles.swap} data-instant={instant}>
           <div className={styles.photo}>
             <Image src={p.photo.src} alt={p.photo.alt} fill sizes="(min-width: 900px) 560px, 100vw" className="object-cover" />
+            {p.photo.credit ? <PhotoCredit text={p.photo.credit} /> : null}
           </div>
         </div>
         <div key={`${p.key}-text`} className={styles.swap} data-instant={instant}>

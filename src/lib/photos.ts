@@ -48,9 +48,31 @@ export interface SizedPhoto {
 /** Zdjęcie galerii z kluczem opisu alternatywnego (opis tego, co WIDAĆ). */
 export interface KeyedPhoto extends SizedPhoto {
   altKey: string;
+  /** Pseudonim fotografa, gdy umowa wymaga podpisu przy zdjęciu. */
+  credit?: string;
 }
 
 const sized = (src: string): SizedPhoto => ({ src, ...imageSize(src) });
+
+/**
+ * Fotografowie Juwenaliów Wrocławskich 2026. Umowa wymaga podpisu przy KAŻDYM
+ * ich zdjęciu, więc podpis jest częścią danych zdjęcia, a nie miejsca, w którym
+ * akurat wisi. Klucz: `<projekt>/<plik>`.
+ */
+const juwenaliaPhotographers: Record<string, string[]> = {
+  gr_bartek: [
+    "cover", "scena", "tlum-rece", "scena-slonce", "trojka", "tlum-noc", "wokalistka-roz", "rock", "scena-dym",
+    "marka-kaufland", "marka-kitkat", "marka-eska", "marka-bpm", "marka-fresz", "marka-fresz-kubki", "marka-eska-dzien",
+  ],
+  creaky: ["fukaj", "artysta-zielen", "wokalistka", "marka-eska-noc"],
+  skibson: ["scena-zachod", "artysta-tlum", "artysta-bw"],
+};
+const photoCredits: Record<string, string> = Object.fromEntries(
+  Object.entries(juwenaliaPhotographers).flatMap(([who, files]) => files.map((f) => [`juwenalia/${f}`, who])),
+);
+
+/** Podpis fotografa dla zdjęcia z public/photos/projekty albo `undefined`. */
+export const photoCredit = (src: string): string | undefined => photoCredits[src.replace(/^\/photos\/projekty\//, "").replace(/\.webp$/, "")];
 
 /**
  * Projekty - galeria każdego projektu: public/photos/projekty/<klucz>/<plik>.webp
@@ -66,7 +88,7 @@ const projectGallery: Record<string, string[]> = {
   bal: ["parkiet", "grupa-scianka", "taniec", "korony", "ogien", "sala", "selfie", "koncert", "para", "ramka", "statuetka", "wreczenie", "grupa", "logo"],
   dni: ["zachod", "radosc", "prelegent", "wolontariusze", "sala", "mikrofon", "kampus", "stoisko", "mownica", "widownia", "koszulka", "ekran"],
   graduetion: ["birety", "ekran", "przemowa", "absolwentki", "sala", "mownica", "baner"],
-  juwenalia: ["scena"],
+  juwenalia: ["scena-zachod", "tlum-rece", "scena", "artysta-tlum", "scena-slonce", "fukaj", "artysta-zielen", "trojka", "wokalistka", "tlum-noc", "wokalistka-roz", "artysta-bw", "rock", "scena-dym"],
   mosty: ["kombinezony", "ramka", "dworzec", "schody", "peron", "neon", "scianka", "ramka-pusta"],
   test: ["zespol", "skok", "stanowisko", "regulamin"],
   tedx: ["selfie", "scena-ciemna", "ekran", "kwiaty", "sylwetki", "powitanie", "prelegentka", "trojka", "scena", "sciana", "kanapa", "flaga", "plakat", "sala-czerwona"],
@@ -81,12 +103,29 @@ export const projectCoverSize = (key: string) => (projectGallery[key] ? imageSiz
 /** Zdjęcie główne projektu (pierwszy element) - bez zdjęć pusta lista i typograficzny plakat. */
 export const projectPhotos = (key: string): string[] => (projectGallery[key] ? [coverOf(key)] : []);
 
+const keyedProjectPhoto = (key: string, file: string): KeyedPhoto => {
+  const src = `/photos/projekty/${key}/${file}.webp`;
+  const credit = photoCredit(src);
+  return { ...sized(src), altKey: `${key}.${file}`, ...(credit ? { credit } : {}) };
+};
+
 /** Galeria projektu do paska pod zdjęciem głównym. */
-export const projectGalleryPhotos = (key: string): KeyedPhoto[] =>
-  (projectGallery[key] ?? []).map((file) => ({
-    ...sized(`/photos/projekty/${key}/${file}.webp`),
-    altKey: `${key}.${file}`,
-  }));
+export const projectGalleryPhotos = (key: string): KeyedPhoto[] => (projectGallery[key] ?? []).map((file) => keyedProjectPhoto(key, file));
+
+/**
+ * Zdjęcia stref partnerów z wydarzenia - pokazujemy je na Współpracy, nie
+ * w galerii projektu (tam liczy się samo wydarzenie). Pliki leżą obok galerii,
+ * opisy też: `naszeProjekty.gallery.<projekt>.<plik>`.
+ */
+const projectBrandGallery: Record<string, string[]> = {
+  juwenalia: ["marka-kaufland", "marka-kitkat", "marka-eska", "marka-bpm", "marka-fresz", "marka-fresz-kubki", "marka-eska-noc", "marka-eska-dzien"],
+};
+
+export const projectBrandPhotos = (key: string): KeyedPhoto[] => (projectBrandGallery[key] ?? []).map((file) => keyedProjectPhoto(key, file));
+
+/** Jedno zdjęcie projektu - z galerii albo ze stref partnerów. */
+export const findProjectPhoto = (key: string, file: string): KeyedPhoto | undefined =>
+  [...projectGalleryPhotos(key), ...projectBrandPhotos(key)].find((p) => p.altKey === `${key}.${file}`);
 
 /**
  * Czy zdjęcia pokazują TEN projekt. Od tego zależy opis alternatywny:

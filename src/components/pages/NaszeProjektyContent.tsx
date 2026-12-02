@@ -4,9 +4,10 @@ import { ContactCard } from "../ContactCard";
 import { useTranslations } from "next-intl";
 import { ArrowRight, FilePdf } from "@phosphor-icons/react/dist/ssr";
 import { Link } from "@/i18n/navigation";
-import { projectCoverSize, projectGalleryPhotos, projectLogo, projectPhotos, projectPhotosAreAuthentic } from "@/lib/photos";
+import { photoCredit, projectCoverSize, projectGalleryPhotos, projectLogo, projectPhotos, projectPhotosAreAuthentic } from "@/lib/photos";
 import { ProjectLogo } from "../ProjectLogo";
 import { PhotoGallery } from "../PhotoGallery";
+import { PhotoCredit } from "../PhotoCredit";
 import { viceChairs } from "@/lib/people";
 import styles from "./NaszeProjekty.module.css";
 
@@ -221,7 +222,9 @@ function ActHead({ actKey }: { actKey: ActKey }) {
 
 function Scene({ project, finale = false }: { project: Project; finale?: boolean }) {
   const t = useTranslations("naszeProjekty");
+  const tg = useTranslations("gallery");
   const cover = projectPhotos(project.key)[0];
+  const coverCredit = cover ? photoCredit(cover) : undefined;
   const size = projectCoverSize(project.key);
   // Zastępczy kadr z hero to prawdziwe zdjęcie Samorządu, ale nie z TEGO
   // wydarzenia, więc opis alternatywny nie może twierdzić, że przedstawia
@@ -269,6 +272,7 @@ function Scene({ project, finale = false }: { project: Project; finale?: boolean
               sizes={finale ? "100vw" : "(min-width: 1024px) calc(100vw - 340px), 100vw"}
               className={styles.photo}
             />
+            {coverCredit ? <PhotoCredit text={tg("credit", { name: coverCredit })} /> : null}
           </div>
         ) : (
           <div className={styles.poster} aria-hidden="true">

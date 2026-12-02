@@ -3,7 +3,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowUpRight, ClockCountdown, EnvelopeSimple, Phone } from "@phosphor-icons/react/ssr";
 import { partners, type PartnerEntry } from "@/lib/partners";
 import { partnershipContact } from "@/lib/partnership-contact";
-import { projectGalleryPhotos, projectLogo } from "@/lib/photos";
+import { findProjectPhoto, projectBrandPhotos, projectLogo } from "@/lib/photos";
+import { PhotoGallery } from "../PhotoGallery";
 import { ATUTY, POTRZEBY, PROJEKTY_PARTNERSKIE, type ZdjecieProjektu } from "@/lib/wspolpraca";
 import { ScrollReveal } from "../ScrollReveal";
 import type { ContactFormField } from "../ContactForm";
@@ -49,13 +50,21 @@ export function PartnerzyContent() {
   const tk = useTranslations("kontakt");
   const tb = useTranslations("board");
   const tg = useTranslations("naszeProjekty.gallery");
+  const tgal = useTranslations("gallery");
 
-  /** Zdjęcie z galerii projektu z wymiarami i opisem alternatywnym. */
+  /** Zdjęcie projektu (galeria albo strefy partnerów) z wymiarami, opisem i podpisem fotografa. */
   const zdjecie = ([projekt, plik]: ZdjecieProjektu): ZdjecieDane => {
-    const photo = projectGalleryPhotos(projekt).find((p) => p.altKey === `${projekt}.${plik}`);
+    const photo = findProjectPhoto(projekt, plik);
     if (!photo) throw new Error(`Brak zdjęcia ${projekt}/${plik} w galerii projektu`);
-    return { src: photo.src, width: photo.width, height: photo.height, alt: tg(`${projekt}.${plik}`) };
+    return {
+      src: photo.src,
+      width: photo.width,
+      height: photo.height,
+      alt: tg(`${projekt}.${plik}`),
+      ...(photo.credit ? { credit: tgal("credit", { name: photo.credit }) } : {}),
+    };
   };
+  const markiJuwenalia = projectBrandPhotos("juwenalia").map(({ altKey, ...photo }) => ({ ...photo, alt: tg(altKey) }));
   const nazwa = (key: string) => projectLogo(key)?.name ?? key;
 
   const atuty: Atut[] = ATUTY.map(({ key, zdjecie: z }) => ({
@@ -195,6 +204,15 @@ export function PartnerzyContent() {
             {other.map((partner) => <li key={partner.name}><PartnerLogo partner={partner} /></li>)}
             <li><a href="#kontakt-partnerzy" className={styles.joinTile}><span aria-hidden="true">+</span><strong>{c.nextBrand}</strong><span>{c.join}<ArrowUpRight size={16} aria-hidden="true" /></span></a></li>
           </ul>
+          {markiJuwenalia.length > 0 ? (
+            <div className="mt-14">
+              <h3 className="font-display text-[1.375rem] font-semibold leading-tight tracking-[-0.01em] text-ink-primary">{t("markiJuwenalia.heading")}</h3>
+              <p className="mt-2 max-w-[68ch] text-base leading-relaxed text-ink-secondary">{t("markiJuwenalia.lead")}</p>
+              <div className="mt-5">
+                <PhotoGallery label={t("markiJuwenalia.heading")} photos={markiJuwenalia} />
+              </div>
+            </div>
+          ) : null}
         </div>
       </section>
 

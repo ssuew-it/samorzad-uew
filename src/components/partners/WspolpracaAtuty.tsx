@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useId, type CSSProperties } from "react";
 import { Check } from "@phosphor-icons/react";
 import { useWybor } from "./useWybor";
+import { PhotoCredit } from "../PhotoCredit";
 import styles from "./Wspolpraca.module.css";
 
 export interface ZdjecieDane {
@@ -11,6 +12,8 @@ export interface ZdjecieDane {
   width: number;
   height: number;
   alt: string;
+  /** Gotowy podpis fotografa („fot. gr_bartek”), gdy umowa go wymaga. */
+  credit?: string;
 }
 
 export interface Atut {
@@ -85,6 +88,7 @@ export function WspolpracaAtuty({
         <div key={atut.key} className={styles.swap} data-instant={instant}>
           <div className={styles.photo}>
             <Image src={atut.photo.src} alt={atut.photo.alt} fill sizes="(min-width: 960px) 600px, 100vw" className="object-cover" />
+            {atut.photo.credit ? <PhotoCredit text={atut.photo.credit} /> : null}
           </div>
           <p className={styles.photoCaption}>{atut.caption}</p>
           <h3 className={styles.panelTitle}>{atut.title}</h3>

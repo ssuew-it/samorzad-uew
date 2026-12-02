@@ -7,7 +7,8 @@ import { ArrowRight, EnvelopeSimple, FilePdf } from "@phosphor-icons/react";
 import { Link } from "@/i18n/navigation";
 import { APPLY_EMAIL, openRecruitments, recruitmentGeneralForm, type Recruitment } from "@/lib/recruitment";
 import { todayInWarsaw } from "@/lib/russ";
-import { projectPhotos, projectPhotosAreAuthentic } from "@/lib/photos";
+import { photoCredit, projectPhotos, projectPhotosAreAuthentic } from "@/lib/photos";
+import { PhotoCredit } from "../PhotoCredit";
 import styles from "./Rekrutacja.module.css";
 
 /**
@@ -168,17 +169,20 @@ export function NaboryDoSamorzadu(props: Props) {
 
 export function NaboryProjektow(props: Props) {
   const { t, loc, today, projects, applyHref, anchor, fmt } = useNabory(props);
+  const tg = useTranslations("gallery");
   return projects.length > 0 ? (
     <ul className={styles.projectGrid}>
       {projects.map((r, i) => {
         const name = r.project ? PROJECT_NAMES[r.project] : undefined;
         const cover = r.project && projectPhotosAreAuthentic(r.project) ? projectPhotos(r.project)[0] : undefined;
+        const credit = cover ? photoCredit(cover) : undefined;
         const left = r.deadline ? daysBetween(today, r.deadline) : undefined;
         return (
           <li key={r.title.pl + i} id={anchor(r, i)} className={`${styles.projectCard} scroll-mt-28`} style={{ "--i": i } as CSSProperties}>
             {cover ? (
               <div className={styles.projectPhoto}>
                 <Image src={cover} alt="" fill sizes="(min-width: 1024px) 380px, 100vw" className="object-cover" />
+                {credit ? <PhotoCredit text={tg("credit", { name: credit })} /> : null}
                 <p className={`${styles.openBadge} ${styles.openBadgeOnPhoto}`}>
                   <span className={styles.liveDot} aria-hidden="true" />
                   {t("openBadge")}

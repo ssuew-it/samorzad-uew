@@ -3,7 +3,8 @@
  * kole, projekty z formami zaangażowania, dopasowanie „Potrzebuję:”, marki
  * i kontakt. Tu tylko klucze i zdjęcia; teksty są w messages (`partnerzy.*`).
  *
- * Zdjęcia biorę z galerii projektów (public/photos/projekty) - każde ma już
+ * Zdjęcia biorę z galerii projektów i stref partnerów (public/photos/projekty,
+ * `findProjectPhoto`) - każde ma już
  * opis alternatywny w `naszeProjekty.gallery.<projekt>.<plik>`, a rozpiska
  * wymaga prawdziwych zdjęć z wydarzeń, nie ilustracji.
  */
@@ -15,9 +16,9 @@ export type ZdjecieProjektu = readonly [projekt: string, plik: string];
 export const ATUTY = [
   { key: "talenty", zdjecie: ["dni", "prelegent"] },
   { key: "pr", zdjecie: ["animalia", "baner"] },
-  { key: "widocznosc", zdjecie: ["dni", "stoisko"] },
+  { key: "widocznosc", zdjecie: ["juwenalia", "marka-kaufland"] },
   { key: "zasieg", zdjecie: ["party", "tlum"] },
-  { key: "wydarzenia", zdjecie: ["adapciak", "stoiska"] },
+  { key: "wydarzenia", zdjecie: ["juwenalia", "marka-kitkat"] },
 ] as const satisfies readonly { key: string; zdjecie: ZdjecieProjektu }[];
 
 /** Projekty pokazywane partnerom - od najbardziej przyciągających. */

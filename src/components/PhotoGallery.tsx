@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, X } from "@phosphor-icons/react";
+import { PhotoCredit } from "./PhotoCredit";
 import styles from "./PhotoGallery.module.css";
 
 export interface GalleryPhoto {
@@ -12,6 +13,8 @@ export interface GalleryPhoto {
   height: number;
   /** Opis tego, co WIDAĆ na zdjęciu. */
   alt: string;
+  /** Pseudonim fotografa - podpis na miniaturze i w podglądzie. */
+  credit?: string;
 }
 
 /**
@@ -47,6 +50,8 @@ export function PhotoGallery({
   const thumb = (photo: GalleryPhoto, index: number, sizes: string) => (
     <button type="button" className={styles.thumb} onClick={() => setOpen(index)} aria-haspopup="dialog">
       <Image src={photo.src} alt={photo.alt} fill sizes={sizes} className={styles.thumbImage} />
+      {/* Czytnik ekranu dostaje podpis w podglądzie - tu powtarzałby go w nazwie każdej miniatury. */}
+      {photo.credit ? <PhotoCredit text={t("credit", { name: photo.credit })} hidden /> : null}
       <span className="sr-only"> ({t("enlarge")})</span>
     </button>
   );
@@ -208,6 +213,7 @@ function Lightbox({
           <figcaption className={styles.caption}>
             <span className={styles.position}>{t("position", { n: index! + 1, total: photos.length })}</span>
             <span>{photo.alt}</span>
+            {photo.credit ? <span className={styles.position}>{t("credit", { name: photo.credit })}</span> : null}
           </figcaption>
         </figure>
       ) : null}

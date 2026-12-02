@@ -690,6 +690,10 @@
       "successBody": "Your message has reached us.",
       "successAgain": "Send another message",
       "rodoIntro": "The controller of the personal data provided in this form is Wroclaw University of Economics and Business. We process the data solely to reply to your message (Art. 6(1)(f) GDPR, legitimate interest). You have the right to access, rectify and erase your data. Details in the"
+    },
+    "markiJuwenalia": {
+      "heading": "Brands at Juwenalia Wrocławskie 2026",
+      "lead": "This is what our partners' zones looked like at the latest edition, from a radio studio to stations with contests for festival-goers."
     }
   },
   "contactForm": {
@@ -1173,7 +1177,28 @@
         "baner": "A Student Government roll-up reading Działamy, wspieramy, inspirujemy at the entrance to a room"
       },
       "juwenalia": {
-        "scena": "A performer on stage under a Juwenalia Wrocławskie 2025 sign"
+        "scena": "A performer with a microphone on stage under a roof reading Juwenalia Wrocławskie 2026",
+        "scena-zachod": "The Juwenalia main stage at dusk: the lit-up structure, the sound system and the crowd in front",
+        "tlum-rece": "A cheering crowd in front of the stage at night, hands in the air in warm spotlight",
+        "artysta-tlum": "A performer in white at the edge of the stage, facing a crowd stretching to the horizon",
+        "scena-slonce": "The Juwenalia stage against the setting sun, with audience silhouettes in the foreground",
+        "fukaj": "Fukaj on stage with raised arms in red light",
+        "artysta-zielen": "A performer in a hood in green stage light",
+        "trojka": "Three festival-goers posing for a photo on the festival field",
+        "wokalistka": "A smiling singer in a leather jacket singing into a microphone",
+        "tlum-noc": "The crowd in front of the stage at night, with lights and smoke over the stage behind",
+        "wokalistka-roz": "Three singers on stage in pink light",
+        "artysta-bw": "A black-and-white photo of a performer with raised arms above the audience",
+        "rock": "A festival-goer making a rock sign at the camera on the festival field",
+        "scena-dym": "The Juwenalia stage in daylight, with smoke effects and a crowd in front",
+        "marka-kaufland": "Festival-goers walking through an inflatable Kaufland “fresz spot” arch on the festival grounds",
+        "marka-kitkat": "The KitKat zone: a participant in overalls changing a race car wheel at a pit stop station",
+        "marka-eska": "Two DJs in the Radio Eska studio bus",
+        "marka-bpm": "The BPM stage with an open-frame lighting rig above the DJ booth",
+        "marka-fresz": "A participant filling a cup at a green wall with the fresz sign",
+        "marka-fresz-kubki": "Three people in flower crowns raising cups with the fresz logo",
+        "marka-eska-noc": "The lit-up Radio Eska bus at night, with festival-goers in front",
+        "marka-eska-dzien": "Festival-goers stepping out of the Radio Eska bus in daylight"
       },
       "mosty": {
         "kombinezony": "Participants in yellow overalls holding a cardboard sign reading Poznań on a platform at Wrocław Główny station",
@@ -5607,7 +5632,8 @@
     "close": "Close preview",
     "prevPhoto": "Previous photo",
     "nextPhoto": "Next photo",
-    "position": "Photo {n} of {total}"
+    "position": "Photo {n} of {total}",
+    "credit": "Photo: {name}"
   },
   "kaizen": {
     "metaTitle": "Kaizen cards",

@@ -690,6 +690,10 @@
       "successBody": "Wiadomość do nas dotarła.",
       "successAgain": "Wyślij kolejną wiadomość",
       "rodoIntro": "Administratorem danych osobowych podanych w formularzu jest Uniwersytet Ekonomiczny we Wrocławiu. Dane przetwarzamy wyłącznie w celu odpowiedzi na Państwa wiadomość (art. 6 ust. 1 lit. f RODO, prawnie uzasadniony interes). Mają Państwo prawo dostępu do danych, ich sprostowania i usunięcia. Szczegóły w"
+    },
+    "markiJuwenalia": {
+      "heading": "Marki na Juwenaliach Wrocławskich 2026",
+      "lead": "Tak wyglądały strefy partnerów podczas ostatniej edycji: od studia radiowego po stanowiska z konkursami dla uczestników."
     }
   },
   "contactForm": {
@@ -1173,7 +1177,28 @@
         "baner": "Baner Samorządu Studentów z hasłem Działamy, wspieramy, inspirujemy przy wejściu do sali"
       },
       "juwenalia": {
-        "scena": "Wykonawca na scenie pod napisem Juwenalia Wrocławskie 2025"
+        "scena": "Wykonawca z mikrofonem na scenie pod dachem z napisem Juwenalia Wrocławskie 2026",
+        "scena-zachod": "Scena główna Juwenaliów o zmierzchu: oświetlona konstrukcja, nagłośnienie i tłum przed sceną",
+        "tlum-rece": "Rozbawiony tłum pod sceną nocą, ręce w górze w ciepłym świetle reflektorów",
+        "artysta-tlum": "Wykonawca w białym stroju na krawędzi sceny, przed nim tłum aż po horyzont",
+        "scena-slonce": "Scena Juwenaliów pod zachodzące słońce, na pierwszym planie sylwetki publiczności",
+        "fukaj": "Fukaj na scenie z uniesionymi rękami w czerwonym świetle",
+        "artysta-zielen": "Wykonawca w kapturze w zielonym świetle sceny",
+        "trojka": "Trzech uczestników pozuje do zdjęcia na polu festiwalowym",
+        "wokalistka": "Uśmiechnięta wokalistka w skórzanej kurtce śpiewa do mikrofonu",
+        "tlum-noc": "Tłum pod sceną nocą, w tle światła i dym nad sceną",
+        "wokalistka-roz": "Trzy wokalistki na scenie w różowym świetle",
+        "artysta-bw": "Czarno-białe zdjęcie wykonawcy z uniesionymi rękami nad publicznością",
+        "rock": "Uczestniczka pokazuje gest „rock” do aparatu na polu festiwalowym",
+        "scena-dym": "Scena Juwenaliów za dnia, z efektami dymnymi i tłumem przed sceną",
+        "marka-kaufland": "Uczestnicy przechodzą przez nadmuchiwany łuk Kaufland „fresz spot” na terenie festiwalu",
+        "marka-kitkat": "Strefa KitKat: uczestniczka w kombinezonie zmienia koło bolidu na stanowisku pit stop",
+        "marka-eska": "Dwóch DJ-ów w autobusie studiu Radia Eska",
+        "marka-bpm": "Scena BPM z ażurową konstrukcją świateł nad konsolą",
+        "marka-fresz": "Uczestniczka napełnia kubek przy ściance z zieleni i napisem fresz",
+        "marka-fresz-kubki": "Trzy osoby w wiankach wznoszą kubki z logo fresz",
+        "marka-eska-noc": "Oświetlony autobus Radia Eska nocą, przed nim uczestnicy",
+        "marka-eska-dzien": "Uczestniczki wychodzą z autobusu Radia Eska za dnia"
       },
       "mosty": {
         "kombinezony": "Uczestnicy w żółtych kombinezonach z kartonem z napisem Poznań na peronie dworca Wrocław Główny",
@@ -5607,7 +5632,8 @@
     "close": "Zamknij podgląd",
     "prevPhoto": "Poprzednie zdjęcie",
     "nextPhoto": "Następne zdjęcie",
-    "position": "Zdjęcie {n} z {total}"
+    "position": "Zdjęcie {n} z {total}",
+    "credit": "fot. {name}"
   },
   "kaizen": {
     "metaTitle": "Karteczki Kaizen",
