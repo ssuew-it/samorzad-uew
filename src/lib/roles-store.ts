@@ -72,6 +72,14 @@ export function canWriteRoles(): boolean {
  * Rzuca, gdy odpowiedź nie jest `ok` (np. 403 - zły token albo zły zakres).
  */
 export async function writeRolesStore(store: RolesStore): Promise<void> {
+  await writeConfigItem(ROLES_KEY, store, "role");
+}
+
+/**
+ * Zapisuje jeden klucz magazynu (role, kontakt z Deklaracji dostępności).
+ * `label` trafia tylko do logu, żeby było wiadomo, który zapis padł.
+ */
+export async function writeConfigItem(key: string, value: unknown, label: string): Promise<void> {
   // trim: wartości wklejane w panelu Vercela często niosą spację albo znak
   // nowej linii, a wtedy API odpowiada 404/403 bez wskazania przyczyny.
   const id = process.env.EDGE_CONFIG_ID?.trim();
@@ -86,7 +94,7 @@ export async function writeRolesStore(store: RolesStore): Promise<void> {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ items: [{ operation: "upsert", key: ROLES_KEY, value: store }] }),
+    body: JSON.stringify({ items: [{ operation: "upsert", key, value }] }),
   });
   if (!res.ok) {
     // Do logów idzie kod i komunikat Vercela (np. „forbidden”, „not_found”) -
@@ -94,8 +102,8 @@ export async function writeRolesStore(store: RolesStore): Promise<void> {
     // tokenu, zły ID, zły zespół) zostaje nieznana. Token nie trafia do logu.
     const detail = await res.text().catch(() => "");
     console.error(
-      `[role] zapis magazynu ról: HTTP ${res.status}, magazyn ${id}, zespół ${teamId || "-"}: ${detail.slice(0, 500)}`,
+      `[${label}] zapis klucza „${key}”: HTTP ${res.status}, magazyn ${id}, zespół ${teamId || "-"}: ${detail.slice(0, 500)}`,
     );
-    throw new Error(`Zapis magazynu ról nie powiódł się (HTTP ${res.status})`);
+    throw new Error(`Zapis klucza ${key} nie powiódł się (HTTP ${res.status})`);
   }
 }

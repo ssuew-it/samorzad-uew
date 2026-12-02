@@ -116,6 +116,15 @@ describe("zbudujRejestr", () => {
     expect(p.repealedBy).toEqual(["01/ZRZ-SIDO/2026-2027"]);
   });
 
+  it("załączniki przechodzą do rejestru z obu źródeł", () => {
+    const zal = [{ n: 1, href: "https://x.pl/z1" }];
+    const { items } = zbudujRejestr(
+      [wewn({ number: "01/ZRZ-SIDO/2026-2027", line: 2, attachments: zal })],
+      [{ number: "1/2026/2027", date: "2026-09-01", title: { pl: "A", en: "A" }, attachments: zal }],
+    );
+    expect(items.every((i) => i.attachments?.[0]?.href === "https://x.pl/z1")).toBe(true);
+  });
+
   it("od najnowszego; przy tej samej dacie wyższy numer wyżej", () => {
     const { items } = zbudujRejestr(
       [

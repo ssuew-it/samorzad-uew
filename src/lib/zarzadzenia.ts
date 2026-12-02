@@ -6,6 +6,8 @@
  * albo zakładka jest pusta. Pusta lista = rejestr pokazuje stan „czeka na
  * pierwsze zarządzenie”.
  */
+import type { Zalacznik } from "./zalaczniki";
+
 export interface Zarzadzenie {
   /** Numer w formacie Samorządu, np. „1/2026/2027”. */
   number: string;
@@ -16,6 +18,8 @@ export interface Zarzadzenie {
   href?: string;
   /** PDF wersji angielskiej - na /en zamiast polskiego. */
   hrefEn?: string;
+  /** Załączniki z kolumn „załączniki” i „załączniki EN”. */
+  attachments?: Zalacznik[];
 }
 
 export const ZARZADZENIA_Z_KODU: Zarzadzenie[] = [];

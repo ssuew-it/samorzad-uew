@@ -7,6 +7,8 @@
  * arkusz nie działa albo zakładka jest pusta. Puste = strona Rady pokazuje
  * „brak ogłoszonych terminów” i „rejestr w przygotowaniu”.
  */
+import type { Zalacznik } from "./zalaczniki";
+
 export interface RussMeeting {
   /** RRRR-MM-DD */
   date: string;
@@ -27,12 +29,8 @@ export interface RussResolution {
   href?: string;
   /** Angielska wersja uchwały (kolumna „link EN”). */
   hrefEn?: string;
-  /**
-   * Załączniki (kolumna „załączniki”, link w każdej linii). Numer to pozycja
-   * w komórce, więc pominięty zły link nie przesuwa numeracji pozostałych.
-   * `hrefEn` - tłumaczenie z tej samej linii kolumny „załączniki EN”.
-   */
-  attachments?: { n: number; href: string; hrefEn?: string }[];
+  /** Załączniki z kolumn „załączniki” i „załączniki EN”. */
+  attachments?: Zalacznik[];
 }
 
 export const POSIEDZENIA_Z_KODU: RussMeeting[] = [];

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowSquareOut, LinkSimple, MagnifyingGlass, Scales } from "@phosphor-icons/react";
 import { CEL_KLUCZ, celZHash, filtrujRejestr, komunikatBrakuWynikow, NA_START, type FiltrRejestru } from "@/lib/rejestr-widok";
 import type { GrupaWydajacego, PozycjaRejestru } from "@/lib/zarzadzenia-wewnetrzne";
+import { Zalaczniki } from "../Zalaczniki";
 
 const LEX_URL = "https://lbd.ue.wroc.pl/183-logowanie/?ReturnUrl=%2f";
 const GRUPY: (GrupaWydajacego | "wszyscy")[] = ["wszyscy", "przewodniczacy", "wiceprzewodniczacy", "czlonek", "zarzad"];
@@ -22,6 +23,7 @@ const data = (iso: string) => {
 export function RejestrZarzadzen({ items }: { items: PozycjaRejestru[] }) {
   const t = useTranslations("strefaDzialacza.rejestr");
   const tc = useTranslations("common");
+  const locale = useLocale() === "en" ? "en" : "pl";
   const id = useId();
   const [filtr, setFiltr] = useState<FiltrRejestru>({ q: "", grupa: "wszyscy", uchylone: false });
   const [wszystkie, setWszystkie] = useState(false);
@@ -211,6 +213,8 @@ export function RejestrZarzadzen({ items }: { items: PozycjaRejestru[] }) {
                         <span className={`text-[0.9375rem] font-medium ${uchylone ? "line-through" : "text-ink-primary"}`}>{poz.title}</span>
                       )}
                       <span className="mt-0.5 block text-[0.8125rem] text-ink-secondary">{poz.issuer}</span>
+                      <Zalaczniki items={poz.attachments} of={t("attachmentOf", { number: poz.number })} locale={locale} />
+
                       {(poz.repeals.length > 0 || poz.amends.length > 0 || poz.amendedBy.length > 0 || uchylone) && (
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                           {poz.repealedBy.map((nr) => odnosnik(nr, "repealedBy", "bg-bg-elevated text-ink-secondary"))}

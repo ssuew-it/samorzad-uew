@@ -2,7 +2,10 @@
   "common": {
     "home": "Home",
     "newTab": "opens in a new tab",
-    "comingSoon": "Soon"
+    "comingSoon": "Soon",
+    "attachment": "Annex {n}",
+    "inEnglish": "in English",
+    "inPolishOriginal": "in Polish (original)"
   },
   "kalkulator": {
     "metaTitle": "Grade average calculator",
@@ -1316,10 +1319,7 @@
     "showLess": "Show fewer resolutions",
     "otherLangEn": "Resolution {number} in English",
     "otherLangPl": "Resolution {number} in Polish (original)",
-    "attachment": "Annex {n}",
-    "attachmentOf": "to resolution {number}",
-    "attachmentEn": "Annex {n} to resolution {number} in English",
-    "attachmentPl": "Annex {n} to resolution {number} in Polish (original)"
+    "attachmentOf": "to resolution {number}"
   },
   "wladze": {
     "metaTitle": "University Authorities",
@@ -1594,7 +1594,8 @@
     "resolutionsLead": "This is where we publish the Committee's resolutions, including election calendars and results.",
     "resolutionsEmpty": "The Committee has not adopted any resolutions in this term yet.",
     "otherLangEn": "Resolution {number} in English",
-    "otherLangPl": "Resolution {number} in Polish (original)"
+    "otherLangPl": "Resolution {number} in Polish (original)",
+    "attachmentOf": "to resolution {number}"
   },
   "kr": {
     "metaTitle": "Audit Committee",
@@ -1980,7 +1981,8 @@
     "openFile": "Open",
     "statusCount": "{count, plural, one {# order} other {# orders}}",
     "otherLangEn": "English version of order {number}",
-    "otherLangPl": "Polish version of order {number}"
+    "otherLangPl": "Polish version of order {number}",
+    "attachmentOf": "to order {number}"
   },
   "infopacki": {
     "metaTitle": "Infopacks for students",
@@ -4903,7 +4905,7 @@
         "title": "Feedback and contact details",
         "blocks": [
           {
-            "p": "The contact person for accessibility is **Mikołaj Radliński**, e-mail: kontakt@samorzad.ue.wroc.pl. If you notice an accessibility problem or need information in another format, write to this address. You can use the same address to request inaccessible information or demand digital accessibility."
+            "p": "The contact person for accessibility is **{name}**, {role}, e-mail: {email}, phone: {phone}. If you notice an accessibility problem or need information in another format, write or call. You can use the same contact to request inaccessible information or demand digital accessibility."
           },
           {
             "p": "Accessibility across the University is also handled by the Section for Students with Disabilities: on@ue.wroc.pl."
@@ -5198,7 +5200,8 @@
       "collapse": "Collapse",
       "empty": "There are no orders in the spreadsheet yet.",
       "noResults": "Nothing matches “{q}”.",
-      "noResultsFilter": "No orders match the selected filters."
+      "noResultsFilter": "No orders match the selected filters.",
+      "attachmentOf": "to order {number}"
     },
     "roleUntil": "until {date}",
     "roleNoEnd": "no end date"
@@ -5603,6 +5606,31 @@
       "exists": "This person is already on the list - change their roles with \"Edit\".",
       "noRole": "Select at least one role.",
       "network": "No connection to the server. Check your internet connection and try again."
+    }
+  },
+  "deklaracjaPanel": {
+    "metaTitle": "Accessibility statement - contact",
+    "heroTitle": "Accessibility statement contact",
+    "heroLead": "The person users write to or call when something on the site is not accessible to them. The law requires a name, an email address and a phone number. The change appears in the statement as soon as you save it.",
+    "name": "Full name",
+    "rolePl": "Role in the Student Government (Polish)",
+    "roleEn": "Role in English",
+    "roleEnHint": "Shown in the English version of the statement. Leave empty to use the Polish role.",
+    "email": "Email address",
+    "phone": "Phone",
+    "phoneHint": "As it should be displayed, e.g. +48 514 174 791.",
+    "preview": "This is how the sentence will look in the statement",
+    "save": "Save contact",
+    "saving": "Saving…",
+    "saved": "Saved. The statement now shows the new contact.",
+    "errors": {
+      "name": "Enter a full name (3 to 120 characters).",
+      "role": "Enter a role (3 to 120 characters).",
+      "email": "Enter a valid email address.",
+      "phone": "Enter a phone number: digits, spaces and an optional leading “+”, 9 to 15 digits.",
+      "forbidden": "Only a superadmin can save this change.",
+      "notConfigured": "Saving is not possible: the Global Config store is not connected on Vercel (the same variables as in the Roles and access panel). The statement shows the default contact.",
+      "write": "Saving failed. The statement still shows the previous contact, please try again in a moment."
     }
   },
   "opinia": {

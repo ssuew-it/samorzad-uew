@@ -4,6 +4,14 @@ import { parseZarzadzeniaWewnetrzne } from "./parse-zarzadzenia-wewnetrzne";
 const HEAD = "Wydający,Numer,Data,Tytuł,Link,Uchyla,Zmienia\n";
 
 describe("parseZarzadzeniaWewnetrzne", () => {
+  it("czyta załączniki, zły link pomija bez przesuwania numeracji", () => {
+    const { items, errors } = parseZarzadzeniaWewnetrzne(
+      "Wydający,Numer,Data,Tytuł,Załączniki\n" + 'Zarząd,01/ZRZ/2026-2027,05.11.2026,W sprawie zasad,"zly\nhttps://x.pl/z2"\n',
+    );
+    expect(items[0].attachments).toEqual([{ n: 2, href: "https://x.pl/z2" }]);
+    expect(errors.map((e) => e.line)).toEqual([2]);
+  });
+
   it("czyta poprawny wiersz z grupą wydającego i odnośnikami", () => {
     const { items, errors } = parseZarzadzeniaWewnetrzne(
       HEAD +

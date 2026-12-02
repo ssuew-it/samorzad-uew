@@ -675,32 +675,10 @@ a.docLink:hover {
   margin-top: 0.1rem;
 }
 
-/* Załączniki uchwały: ciszej niż sama uchwała, w jednym rzędzie pod tytułem. */
-.attachList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.25rem;
-  margin: -0.35rem 0 0;
-  padding: 0 0 0.45rem;
-  list-style: none;
-}
-
-.docList .attachList li {
-  border-bottom: 0;
-}
-
-.attachLink {
-  display: inline-flex;
-  min-height: 32px;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.875rem;
-  color: var(--ink-secondary);
-  transition: color 160ms ease;
-}
-
-.attachLink:hover {
-  color: var(--accent);
+/* Załączniki uchwały (komponent Zalaczniki) - przyciągnięte do tytułu. */
+.docList .attachList {
+  margin-top: -0.35rem;
+  padding-bottom: 0.45rem;
 }
 
 .moreToggle {

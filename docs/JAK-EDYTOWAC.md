@@ -79,8 +79,9 @@ Zarządzenia Przewodniczącego. Każdy wiersz to jedno zarządzenie. Pojawia si�
 | tytuł EN | tytuł po angielsku; puste = angielska wersja pokaże polski | |
 | link | pełny adres do PDF po polsku (plik na Dysku udostępniony „każdy z linkiem”) | `https://drive.google.com/…` |
 | link EN | pełny adres do PDF po angielsku; na polskiej wersji strony pojawi się przy nim plakietka „EN”, a na angielskiej przycisk „Open” prowadzi tutaj | `https://drive.google.com/…` |
+| załączniki, załączniki EN | nieobowiązkowe, działają jak w „Uchwałach RUSS”: link w każdej linii komórki (Alt+Enter), tłumaczenia linia w linię, `-` = brak tłumaczenia | `https://drive.google.com/…` |
 
-Nagłówki w pierwszym wierszu muszą brzmieć dokładnie: `numer`, `data`, `tytuł`, `tytuł EN`, `link`, `link EN`. Wiersz bez numeru, tytułu albo z błędną datą strona pominie, a Strefa Działacza → Treści strony powie, co poprawić.
+Nagłówki w pierwszym wierszu muszą brzmieć dokładnie: `numer`, `data`, `tytuł`, `tytuł EN`, `link`, `link EN` (i nieobowiązkowo `załączniki`, `załączniki EN`). Wiersz bez numeru, tytułu albo z błędną datą strona pominie, a Strefa Działacza → Treści strony powie, co poprawić.
 
 ---
 
@@ -99,8 +100,9 @@ Nazwa zakładki musi brzmieć dokładnie **Zarządzenia wewnętrzne**. Kolejnoś
 | link | pełny adres do PDF | `https://drive.google.com/…` |
 | uchyla | pełne numery zarządzeń, które to uchyla, po przecinku | `01/ZRZ/2025-2026` |
 | zmienia | pełne numery zarządzeń, które to zmienia, po przecinku | `01/ZRZ-PR/2026-2027` |
+| załączniki, załączniki EN | nieobowiązkowe, działają jak w „Uchwałach RUSS”: link w każdej linii komórki (Alt+Enter), tłumaczenia linia w linię, `-` = brak tłumaczenia | `https://drive.google.com/…` |
 
-Nagłówki w pierwszym wierszu: `wydający`, `numer`, `data`, `tytuł`, `link`, `uchyla`, `zmienia`.
+Nagłówki w pierwszym wierszu: `wydający`, `numer`, `data`, `tytuł`, `link`, `uchyla`, `zmienia` (i nieobowiązkowo `załączniki`, `załączniki EN`).
 
 - **Stan liczy się sam.** Nie oznaczasz starego zarządzenia jako uchylonego - wystarczy, że nowe ma jego numer w kolumnie „uchyla”. Strefa pokaże stare jako przekreślone „uchylone zarządzeniem …”, a przy „zmienia” - etykietę „zmienione zarządzeniem …”. Można wskazywać też zarządzenia Przewodniczącego.
 - **Literówka w numerze** w „uchyla” albo „zmienia” niczego nie oznaczy - Treści strony pokażą błąd w tym wierszu. To samo przy wpisaniu tego samego numeru dwa razy.
@@ -160,7 +162,7 @@ Kandydaci aplikują mailem: przycisk „Wyślij aplikację” otwiera wiadomoś�
 
 ## Zakładka „Uchwały SKW”
 
-Uchwały Studenckiej Komisji Wyborczej: kalendarze wyborcze, wyniki, komunikaty. Pokazują się na `/studencka-komisja-wyborcza` od najnowszej. Kolumny takie same jak w „Uchwałach RUSS”: **numer**, **data**, **tytuł**, tytuł EN, link, link EN (angielska wersja, nieobowiązkowa).
+Uchwały Studenckiej Komisji Wyborczej: kalendarze wyborcze, wyniki, komunikaty. Pokazują się na `/studencka-komisja-wyborcza` od najnowszej. Kolumny takie same jak w „Uchwałach RUSS”: **numer**, **data**, **tytuł**, tytuł EN, link, link EN (angielska wersja, nieobowiązkowa), załączniki i załączniki EN (nieobowiązkowe).
 
 Regulamin Samorządu (§ 40 ust. 1 pkt 1) wymaga podania kalendarza wyborów do publicznej wiadomości najpóźniej 14 dni przed ich rozpoczęciem: dopisz uchwałę z kalendarzem, gdy tylko Komisja ją podejmie.
 
@@ -286,10 +288,10 @@ Robi się to raz. Potem wszystko działa samo.
    | --- | --- |
    | `Terminy` | z szablonu CSV |
    | `Zamiany dni` | z szablonu CSV |
-   | `Zarządzenia` | `numer`, `data`, `tytuł`, `tytuł EN`, `link`, `link EN` |
+   | `Zarządzenia` | `numer`, `data`, `tytuł`, `tytuł EN`, `link`, `link EN`, `załączniki`, `załączniki EN` |
    | `Posiedzenia RUSS` | `data`, `godzina`, `miejsce`, `miejsce EN`, `rodzaj`, `protokół` |
    | `Uchwały RUSS` | `numer`, `data`, `tytuł`, `tytuł EN`, `link`, `link EN`, `załączniki`, `załączniki EN` |
-   | `Uchwały SKW` | `numer`, `data`, `tytuł`, `tytuł EN`, `link`, `link EN` |
+   | `Uchwały SKW` | `numer`, `data`, `tytuł`, `tytuł EN`, `link`, `link EN`, `załączniki`, `załączniki EN` |
    | `Rekrutacje` | `rodzaj`, `nazwa`, `nazwa EN`, `projekt`, `opis`, `opis EN`, `termin`, `przewodnik` |
    | `Dyżury` | z szablonu CSV (`tresci-dyzury.csv`) |
    | `Wydarzenia` | z szablonu CSV (`tresci-wydarzenia.csv`) |

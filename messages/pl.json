@@ -2,7 +2,10 @@
   "common": {
     "home": "Strona główna",
     "newTab": "otwiera się w nowej karcie",
-    "comingSoon": "Wkrótce"
+    "comingSoon": "Wkrótce",
+    "attachment": "Załącznik nr {n}",
+    "inEnglish": "po angielsku",
+    "inPolishOriginal": "po polsku (oryginał)"
   },
   "kalkulator": {
     "metaTitle": "Kalkulator średniej",
@@ -1316,10 +1319,7 @@
     "showLess": "Zwiń listę uchwał",
     "otherLangEn": "Uchwała {number} po angielsku",
     "otherLangPl": "Uchwała {number} po polsku (oryginał)",
-    "attachment": "Załącznik nr {n}",
-    "attachmentOf": "do uchwały {number}",
-    "attachmentEn": "Załącznik nr {n} do uchwały {number} po angielsku",
-    "attachmentPl": "Załącznik nr {n} do uchwały {number} po polsku (oryginał)"
+    "attachmentOf": "do uchwały {number}"
   },
   "wladze": {
     "metaTitle": "Władze Uczelni",
@@ -1594,7 +1594,8 @@
     "resolutionsLead": "Tu publikujemy uchwały Komisji, w tym kalendarze wyborcze i wyniki wyborów.",
     "resolutionsEmpty": "Komisja nie podjęła jeszcze uchwał w tej kadencji.",
     "otherLangEn": "Uchwała {number} po angielsku",
-    "otherLangPl": "Uchwała {number} po polsku (oryginał)"
+    "otherLangPl": "Uchwała {number} po polsku (oryginał)",
+    "attachmentOf": "do uchwały {number}"
   },
   "kr": {
     "metaTitle": "Komisja Rewizyjna",
@@ -1980,7 +1981,8 @@
     "openFile": "Otwórz",
     "statusCount": "{count, plural, one {# zarządzenie} few {# zarządzenia} many {# zarządzeń} other {# zarządzenia}}",
     "otherLangEn": "wersja angielska zarządzenia {number}",
-    "otherLangPl": "wersja polska zarządzenia {number}"
+    "otherLangPl": "wersja polska zarządzenia {number}",
+    "attachmentOf": "do zarządzenia {number}"
   },
   "infopacki": {
     "metaTitle": "Infopacki dla studentów",
@@ -4903,7 +4905,7 @@
         "title": "Informacje zwrotne i dane kontaktowe",
         "blocks": [
           {
-            "p": "Osobą kontaktową w sprawach dostępności jest **Mikołaj Radliński**, e-mail: kontakt@samorzad.ue.wroc.pl. Jeśli zauważysz problem z dostępnością strony albo potrzebujesz informacji w innej formie, napisz na ten adres. Tą samą drogą złożysz wniosek o udostępnienie informacji niedostępnej oraz żądanie zapewnienia dostępności cyfrowej."
+            "p": "Osobą kontaktową w sprawach dostępności jest **{name}**, {role}, e-mail: {email}, telefon: {phone}. Jeśli zauważysz problem z dostępnością strony albo potrzebujesz informacji w innej formie, napisz albo zadzwoń. Tą samą drogą złożysz wniosek o udostępnienie informacji niedostępnej oraz żądanie zapewnienia dostępności cyfrowej."
           },
           {
             "p": "Sprawy dostępności w całej Uczelni prowadzi także Sekcja ds. Obsługi Osób z Niepełnosprawnościami: on@ue.wroc.pl."
@@ -5198,7 +5200,8 @@
       "collapse": "Zwiń",
       "empty": "W arkuszu nie ma jeszcze żadnego zarządzenia.",
       "noResults": "Nic nie pasuje do „{q}”.",
-      "noResultsFilter": "Brak zarządzeń dla wybranych filtrów."
+      "noResultsFilter": "Brak zarządzeń dla wybranych filtrów.",
+      "attachmentOf": "do zarządzenia {number}"
     },
     "roleUntil": "do {date}",
     "roleNoEnd": "bez daty końca"
@@ -5603,6 +5606,31 @@
       "exists": "Ta osoba jest już na liście - zmień jej role przyciskiem „Edytuj”.",
       "noRole": "Zaznacz co najmniej jedną rolę.",
       "network": "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie."
+    }
+  },
+  "deklaracjaPanel": {
+    "metaTitle": "Deklaracja dostępności - kontakt",
+    "heroTitle": "Kontakt w Deklaracji dostępności",
+    "heroLead": "Osoba, do której piszą lub dzwonią użytkownicy, gdy coś na stronie jest dla nich niedostępne. Ustawa wymaga imienia i nazwiska, adresu e-mail i telefonu. Zmiana jest widoczna w Deklaracji od razu po zapisaniu.",
+    "name": "Imię i nazwisko",
+    "rolePl": "Funkcja w Samorządzie",
+    "roleEn": "Funkcja po angielsku",
+    "roleEnHint": "Pokazuje się w angielskiej wersji Deklaracji. Puste pole = funkcja po polsku.",
+    "email": "Adres e-mail",
+    "phone": "Telefon",
+    "phoneHint": "Tak, jak ma się wyświetlać, np. +48 514 174 791.",
+    "preview": "Tak to zdanie będzie wyglądać w Deklaracji",
+    "save": "Zapisz kontakt",
+    "saving": "Zapisuję…",
+    "saved": "Zapisane. Deklaracja pokazuje już nowy kontakt.",
+    "errors": {
+      "name": "Wpisz imię i nazwisko (od 3 do 120 znaków).",
+      "role": "Wpisz funkcję (od 3 do 120 znaków).",
+      "email": "Wpisz poprawny adres e-mail.",
+      "phone": "Wpisz numer telefonu: same cyfry, spacje i ewentualnie „+” na początku, od 9 do 15 cyfr.",
+      "forbidden": "Tę zmianę może zapisać tylko superadmin.",
+      "notConfigured": "Zapis nie jest możliwy: na Vercelu brakuje połączenia z magazynem Global Config (te same zmienne, co w panelu „Role i dostęp”). Deklaracja pokazuje kontakt domyślny.",
+      "write": "Nie udało się zapisać. Deklaracja pokazuje poprzedni kontakt, spróbuj ponownie za chwilę."
     }
   },
   "opinia": {

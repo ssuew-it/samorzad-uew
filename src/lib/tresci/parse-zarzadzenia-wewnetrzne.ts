@@ -3,13 +3,15 @@
  * zarządzeń w Strefie Działacza (tylko dla zalogowanych).
  *
  * Kolumny: Wydający, Numer, Data, Tytuł, Link (opcjonalnie), Uchyla i Zmienia
- * (opcjonalnie, pełne numery po przecinku). Błędny wiersz jest pomijany albo
+ * (opcjonalnie, pełne numery po przecinku), Załączniki i Załączniki EN
+ * (opcjonalnie - parse-zalaczniki.ts). Błędny wiersz jest pomijany albo
  * pokazany bez tego, co w nim złe - i opisany po ludzku w podglądzie „Treści
  * strony” (instrukcja: docs/JAK-EDYTOWAC.md).
  */
 import { csvRecords } from "../csv";
 import { grupaWydajacego, type ZarzadzenieWewn } from "../zarzadzenia-wewnetrzne";
 import { parseSheetDate, type RowError } from "./parse-terminy";
+import { parseZalaczniki } from "./parse-zalaczniki";
 
 const numery = (komorka = ""): string[] =>
   komorka
@@ -52,7 +54,19 @@ export function parseZarzadzeniaWewnetrzne(csv: string): { items: ZarzadzenieWew
       fail(`„link” musi być pełnym adresem (https://…), a jest „${href}” - zarządzenie pokazujemy bez pliku`);
       href = undefined;
     }
-    items.push({ line, number, date, title, issuer, group, ...(href ? { href } : {}), repeals: numery(v.uchyla), amends: numery(v.zmienia) });
+    const attachments = parseZalaczniki(v, fail);
+    items.push({
+      line,
+      number,
+      date,
+      title,
+      issuer,
+      group,
+      ...(href ? { href } : {}),
+      ...(attachments.length ? { attachments } : {}),
+      repeals: numery(v.uchyla),
+      amends: numery(v.zmienia),
+    });
   }
 
   return { items, errors };

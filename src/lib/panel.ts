@@ -72,6 +72,15 @@ export const panelTiles: PanelTile[] = [
     tint: "linear-gradient(135deg, #16204A, #070B1C)",
   },
   {
+    name: "Kontakt w Deklaracji dostępności",
+    desc: "Zmieniasz osobę, do której użytkownicy piszą lub dzwonią w sprawie dostępności strony: imię i nazwisko, funkcję, e-mail i telefon. Deklaracja pokazuje nowy kontakt od razu po zapisaniu.",
+    url: "",
+    internal: "/strefa-dzialacza/deklaracja",
+    roles: ["superadmin"],
+    icon: "/strefa/deklaracja.svg",
+    tint: "linear-gradient(135deg, #2C4BFF, #16204A)",
+  },
+  {
     name: "Karteczki Kaizen",
     desc: "Masz pomysł, co da się zrobić lepiej? Napisz anonimową karteczkę: co zauważasz i co proponujesz. Zarząd omówi ją na posiedzeniu, a odpowiedź zobaczysz na tablicy.",
     url: "",

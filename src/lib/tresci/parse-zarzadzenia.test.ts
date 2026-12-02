@@ -17,6 +17,18 @@ describe("parseZarzadzenia", () => {
     expect(items[1].hrefEn).toBe("https://drive.google.com/a-en");
   });
 
+  it("czyta załączniki i ich tłumaczenia", () => {
+    const { items, errors } = parseZarzadzenia(
+      "Numer,Data,Tytuł,Link,Załączniki,Załączniki EN\n" +
+        '1/2026/2027,01.10.2026,W sprawie regulaminu,https://x.pl/1,"https://x.pl/z1\nhttps://x.pl/z2","-\nhttps://x.pl/z2-en"\n',
+    );
+    expect(errors).toEqual([]);
+    expect(items[0].attachments).toEqual([
+      { n: 1, href: "https://x.pl/z1" },
+      { n: 2, href: "https://x.pl/z2", hrefEn: "https://x.pl/z2-en" },
+    ]);
+  });
+
   it("pomija wiersz bez numeru albo z złą datą, zły link tylko usuwa plik, i mówi, co poprawić", () => {
     const { items, errors } = parseZarzadzenia(
       HEAD +

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { LangBadgeLink } from "../LangBadgeLink";
-import { ArrowUpRight, CaretDown, DownloadSimple, Paperclip } from "@phosphor-icons/react";
+import { ArrowUpRight, CaretDown, DownloadSimple } from "@phosphor-icons/react";
+import { Zalaczniki } from "../Zalaczniki";
 import { SectionRail } from "../SectionRail";
 import Image from "next/image";
 import { russMembers as members, russPhotos } from "@/lib/people";
@@ -491,38 +492,7 @@ function ResolutionItem({
           <span aria-hidden="true" className="min-w-11 shrink-0" />
         ) : null}
       </div>
-      {r.attachments ? (
-        <ul className={styles.attachList}>
-          {r.attachments.map((a) => {
-            // Jak przy uchwale: na /en główny link to tłumaczenie, plakietka - oryginał.
-            const aMain = (loc === "en" && a.hrefEn) || a.href;
-            const aOther = a.hrefEn ? (loc === "en" ? a.href : a.hrefEn) : undefined;
-            const name = t("attachment", { n: a.n });
-            const of = t("attachmentOf", { number: r.number });
-            return (
-              <li key={a.n} className="flex items-center gap-2">
-                <a href={aMain} target="_blank" rel="noopener noreferrer" className={styles.attachLink}>
-                  <Paperclip size={15} weight="regular" aria-hidden="true" className="shrink-0" />
-                  {name}
-                  <span className="sr-only">
-                    {" "}
-                    {of} ({newTab})
-                  </span>
-                  <ArrowUpRight size={14} weight="bold" aria-hidden="true" className="shrink-0" />
-                </a>
-                {aOther ? (
-                  <LangBadgeLink
-                    small
-                    href={aOther}
-                    locale={loc}
-                    label={`${t(loc === "en" ? "attachmentPl" : "attachmentEn", { n: a.n, number: r.number })} (${newTab})`}
-                  />
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
+      <Zalaczniki items={r.attachments} of={t("attachmentOf", { number: r.number })} locale={loc} className={styles.attachList} />
     </li>
   );
 }

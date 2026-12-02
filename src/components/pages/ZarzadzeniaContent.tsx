@@ -5,6 +5,7 @@ import { TERM } from "@/lib/term";
 import { documents as docManifest } from "@/lib/documents";
 import type { Zarzadzenie } from "@/lib/zarzadzenia";
 import { TypedTitle } from "./TypedTitle";
+import { Zalaczniki } from "../Zalaczniki";
 import styles from "./Zarzadzenia.module.css";
 
 /**
@@ -78,6 +79,7 @@ export function ZarzadzeniaContent({ orders }: { orders: Zarzadzenie[] }) {
                     <td>
                       {/* Najnowsze zarządzenie „wpisuje się” raz, przy pierwszym wyświetleniu. */}
                       {i === 0 ? <TypedTitle text={order.title[locale]} id={order.number} /> : order.title[locale]}
+                      <Zalaczniki items={order.attachments} of={t("attachmentOf", { number: order.number })} locale={locale} className="mt-1" />
                     </td>
                     <td>
                       {order.href ? (

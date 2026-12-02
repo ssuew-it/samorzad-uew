@@ -4,12 +4,14 @@
  * Przewodniczącego na /zarzad).
  *
  * Kolumny: Numer, Data, Tytuł, Tytuł EN (opcjonalnie), Link i Link EN (opcjonalnie,
- * pełne adresy do PDF po polsku i po angielsku). Błędny wiersz jest pomijany i opisany po
+ * pełne adresy do PDF po polsku i po angielsku), Załączniki i Załączniki EN
+ * (opcjonalnie - parse-zalaczniki.ts). Błędny wiersz jest pomijany i opisany po
  * ludzku - patrz docs/JAK-EDYTOWAC.md.
  */
 import { csvRecords } from "../csv";
 import type { Zarzadzenie } from "../zarzadzenia";
 import { parseSheetDate, type RowError } from "./parse-terminy";
+import { parseZalaczniki } from "./parse-zalaczniki";
 
 export function parseZarzadzenia(csv: string): { items: Zarzadzenie[]; errors: RowError[] } {
   const items: Zarzadzenie[] = [];
@@ -45,7 +47,15 @@ export function parseZarzadzenia(csv: string): { items: Zarzadzenie[]; errors: R
       fail(`„link EN” musi być pełnym adresem (https://…), a jest „${hrefEn}” - pomijamy wersję angielską`);
       hrefEn = undefined;
     }
-    items.push({ number, date, title: { pl: title, en: v.tytulen || title }, ...(href ? { href } : {}), ...(hrefEn ? { hrefEn } : {}) });
+    const attachments = parseZalaczniki(v, fail);
+    items.push({
+      number,
+      date,
+      title: { pl: title, en: v.tytulen || title },
+      ...(href ? { href } : {}),
+      ...(hrefEn ? { hrefEn } : {}),
+      ...(attachments.length ? { attachments } : {}),
+    });
   }
 
   // Od najnowszego; przy tej samej dacie wyższy numer wyżej.

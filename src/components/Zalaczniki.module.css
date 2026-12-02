@@ -1,0 +1,31 @@
+/* Ciszej niż sam dokument, w jednym rzędzie, który zawija się na telefonie.
+   Bez marginesów: reset Tailwinda zeruje je dla <ul>, a odstęp od tytułu
+   dokłada miejsce użycia (klasa w `className`) - tu by ją przebił. */
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  list-style: none;
+}
+
+/* Rodzice dokładają kreski pod każdym <li> listy dokumentów - tu ich nie chcemy. */
+.list > .item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+}
+
+.link {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--ink-secondary);
+  transition: color 160ms ease;
+}
+
+.link:hover {
+  color: var(--accent);
+}

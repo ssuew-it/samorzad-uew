@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHero } from "@/components/PageHero";
 import { DeklaracjaContent } from "@/components/pages/DeklaracjaContent";
+import { getKontaktDostepnosci } from "@/lib/deklaracja-kontakt-store";
 import { ogMeta } from "@/lib/og";
 import { withPageMessages } from "@/i18n/page-messages";
 
@@ -22,6 +23,7 @@ async function DeklaracjaPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "deklaracja" });
   const tc = await getTranslations({ locale, namespace: "common" });
+  const kontakt = await getKontaktDostepnosci();
 
   return (
     <>
@@ -33,7 +35,7 @@ async function DeklaracjaPage({ params }: Props) {
           { label: t("metaTitle") },
         ]}
       />
-      <DeklaracjaContent />
+      <DeklaracjaContent kontakt={kontakt} />
     </>
   );
 }

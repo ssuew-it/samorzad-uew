@@ -12,6 +12,7 @@
  */
 import type { Zarzadzenie } from "./zarzadzenia";
 import type { RowError } from "./tresci/parse-terminy";
+import type { Zalacznik } from "./zalaczniki";
 
 export type GrupaWydajacego = "przewodniczacy" | "wiceprzewodniczacy" | "czlonek" | "zarzad";
 
@@ -26,6 +27,7 @@ export interface ZarzadzenieWewn {
   issuer: string;
   group: GrupaWydajacego | null;
   href?: string;
+  attachments?: Zalacznik[];
   /** Numery z kolumn „Uchyla” i „Zmienia” - tak, jak je wpisano. */
   repeals: string[];
   amends: string[];
@@ -41,6 +43,7 @@ export interface PozycjaRejestru {
   issuer: string;
   group: GrupaWydajacego | null;
   href?: string;
+  attachments?: Zalacznik[];
   /** Numery w brzmieniu z wiersza docelowego - tak je pokazujemy i po nich linkujemy. */
   repeals: string[];
   amends: string[];
@@ -99,6 +102,7 @@ export function zbudujRejestr(
         issuer: "Przewodniczący",
         group: "przewodniczacy",
         ...(p.href ? { href: p.href } : {}),
+        ...(p.attachments ? { attachments: p.attachments } : {}),
       }),
     });
   }
@@ -121,6 +125,7 @@ export function zbudujRejestr(
         issuer: w.issuer,
         group: w.group,
         ...(w.href ? { href: w.href } : {}),
+        ...(w.attachments ? { attachments: w.attachments } : {}),
       }),
       line: w.line,
     });

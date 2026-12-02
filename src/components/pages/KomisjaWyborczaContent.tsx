@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { TERM } from "@/lib/term";
 import { useLocale, useTranslations } from "next-intl";
 import { LangBadgeLink } from "../LangBadgeLink";
+import { Zalaczniki } from "../Zalaczniki";
 import { ArrowUpRight, EnvelopeSimple, CheckCircle } from "@phosphor-icons/react/ssr";
 import { PersonCard } from "../PersonCard";
 import { ScrollReveal } from "../ScrollReveal";
@@ -113,7 +114,8 @@ export function KomisjaWyborczaContent({ resolutions }: { resolutions: SkwResolu
                 const main = (locale === "en" && r.hrefEn) || r.href;
                 const other = r.hrefEn && r.href ? (locale === "en" ? r.href : r.hrefEn) : undefined;
                 return (
-                  <li key={r.number} className="flex items-stretch gap-3 border-b border-border-soft">
+                  <li key={r.number} className="border-b border-border-soft">
+                    <div className="flex items-stretch gap-3">
                     {main ? (
                       <a href={main} target="_blank" rel="noopener noreferrer" className={`${cls} min-w-0 flex-1 transition-colors hover:text-accent`}>
                         {body}
@@ -132,6 +134,8 @@ export function KomisjaWyborczaContent({ resolutions }: { resolutions: SkwResolu
                       // Puste miejsce na plakietkę - strzałki w liście stoją w jednej linii.
                       <span aria-hidden="true" className="min-w-11 shrink-0" />
                     ) : null}
+                    </div>
+                    <Zalaczniki items={r.attachments} of={t("attachmentOf", { number: r.number })} locale={locale} className="-mt-1 pb-2" />
                   </li>
                 );
               })}

@@ -38,6 +38,7 @@ export const PAGE_CLIENT_NAMESPACES: Record<string, readonly string[]> = {
   "/rekrutacja": ["gallery","rekrutacja"],
   "/rzecznik-praw-studenta": ["contactForm","kontakt","prawaStudenta","rzecznik"],
   "/strefa-dzialacza": ["common","strefaDzialacza"],
+  "/strefa-dzialacza/deklaracja": [],
   "/strefa-dzialacza/generator-stopki": [],
   "/strefa-dzialacza/kaizen": ["kaizen"],
   "/strefa-dzialacza/oceny": [],

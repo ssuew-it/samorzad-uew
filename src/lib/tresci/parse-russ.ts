@@ -4,14 +4,14 @@
  * Posiedzenia: data, godzina, miejsce, miejsce EN, rodzaj (zwyczajne /
  * nadzwyczajne), protokół (link, dopisywany po posiedzeniu).
  * Uchwały: numer, data, tytuł, tytuł EN, link, link EN (opcjonalny - angielska wersja),
- * załączniki (opcjonalna - link w każdej linii komórki, w kolejności numeracji),
- * załączniki EN (opcjonalna - tłumaczenia linia w linię, „-” = brak tłumaczenia).
+ * załączniki i załączniki EN (opcjonalne - patrz parse-zalaczniki.ts).
  *
  * Błędny wiersz jest pomijany i opisany po ludzku - patrz docs/JAK-EDYTOWAC.md.
  */
 import { csvRecords } from "../csv";
 import type { RussMeeting, RussResolution } from "../russ";
 import { parseSheetDate, type RowError } from "./parse-terminy";
+import { parseZalaczniki } from "./parse-zalaczniki";
 
 const DATE_HINT = "wpisz datę jako 2026-11-18 albo 18.11.2026";
 const isUrl = (v: string) => /^https?:\/\//.test(v);
@@ -112,30 +112,7 @@ export function parseUchwaly(csv: string): { items: RussResolution[]; errors: Ro
       fail(`„link EN” musi być pełnym adresem (https://…), a jest „${hrefEn}” - pomijamy wersję angielską`);
       hrefEn = undefined;
     }
-    // Adres nie ma spacji, więc linki można rozdzielić nową linią (Alt+Enter) albo spacją.
-    const links = (v.zalaczniki ?? "").split(/\s+/).filter(Boolean);
-    // Tłumaczenia idą linia w linię z „załącznikami”, więc liczą się też puste
-    // linie i „-” (brak tłumaczenia tego załącznika).
-    const linksEn = (v.zalacznikien ?? "").split(/\r?\n/).map((s) => s.trim());
-    if (linksEn.length > links.length && linksEn.slice(links.length).some((s) => s && s !== "-")) {
-      fail(`„załączniki EN” mają więcej linii niż „załączniki” - tłumaczenie bez polskiego załącznika pomijamy`);
-    }
-    const attachments: { n: number; href: string; hrefEn?: string }[] = [];
-    for (const [i, a] of links.entries()) {
-      const n = i + 1;
-      if (!isUrl(a) || isPlaceholder(a)) {
-        // Uchwała zostaje, znika tylko zły załącznik.
-        fail(`załącznik nr ${n} musi być pełnym adresem (https://…), a jest „${a}” - pomijamy go`);
-        continue;
-      }
-      const en = linksEn[i] ?? "";
-      const hasEn = en !== "" && en !== "-";
-      const goodEn = hasEn && isUrl(en) && !isPlaceholder(en) && !/\s/.test(en);
-      if (hasEn && !goodEn) {
-        fail(`tłumaczenie załącznika nr ${n} musi być pełnym adresem (https://…), a jest „${en}” - pomijamy wersję angielską`);
-      }
-      attachments.push({ n, href: a, ...(goodEn ? { hrefEn: en } : {}) });
-    }
+    const attachments = parseZalaczniki(v, fail);
     items.push({
       number,
       date,
