@@ -61,7 +61,7 @@ const sized = (src: string): SizedPhoto => ({ src, ...imageSize(src) });
  */
 const juwenaliaPhotographers: Record<string, string[]> = {
   gr_bartek: [
-    "cover", "scena", "tlum-rece", "scena-slonce", "trojka", "tlum-noc", "wokalistka-roz", "rock", "scena-dym",
+    "cover", "organizatorzy", "scena", "tlum-rece", "trojka", "tlum-noc", "wokalistka-roz", "rock", "scena-dym",
     "marka-kaufland", "marka-kitkat", "marka-eska", "marka-bpm", "marka-fresz", "marka-fresz-kubki", "marka-eska-dzien",
   ],
   creaky: ["fukaj", "artysta-zielen", "wokalistka", "marka-eska-noc"],
@@ -88,7 +88,7 @@ const projectGallery: Record<string, string[]> = {
   bal: ["parkiet", "grupa-scianka", "taniec", "korony", "ogien", "sala", "selfie", "koncert", "para", "ramka", "statuetka", "wreczenie", "grupa", "logo"],
   dni: ["zachod", "radosc", "prelegent", "wolontariusze", "sala", "mikrofon", "kampus", "stoisko", "mownica", "widownia", "koszulka", "ekran"],
   graduetion: ["birety", "ekran", "przemowa", "absolwentki", "sala", "mownica", "baner"],
-  juwenalia: ["scena-zachod", "tlum-rece", "scena", "artysta-tlum", "scena-slonce", "fukaj", "artysta-zielen", "trojka", "wokalistka", "tlum-noc", "wokalistka-roz", "artysta-bw", "rock", "scena-dym"],
+  juwenalia: ["scena-zachod", "tlum-rece", "scena", "artysta-tlum", "organizatorzy", "fukaj", "artysta-zielen", "trojka", "wokalistka", "tlum-noc", "wokalistka-roz", "artysta-bw", "rock", "scena-dym"],
   mosty: ["kombinezony", "ramka", "dworzec", "schody", "peron", "neon", "scianka", "ramka-pusta"],
   test: ["zespol", "skok", "stanowisko", "regulamin"],
   tedx: ["selfie", "scena-ciemna", "ekran", "kwiaty", "sylwetki", "powitanie", "prelegentka", "trojka", "scena", "sciana", "kanapa", "flaga", "plakat", "sala-czerwona"],
