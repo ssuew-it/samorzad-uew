@@ -175,6 +175,7 @@ export const russMembers: string[] = [
 export const russPhotos: Record<string, string> = {
   "Aleksandra Sobańtka": "/photos/russ/aleksandra-sobantka-twarz.webp",
   "Bartosz Bakalarz": "/photos/russ/bartosz-bakalarz-twarz.webp",
+  "Bartosz Buczkowski": "/photos/russ/bartosz-buczkowski-twarz.webp",
   "Bartosz Giełzak": "/photos/russ/bartosz-gielzak-twarz.webp",
   "Jakub Buchta": "/photos/russ/jakub-buchta-twarz.webp",
   "Karolina Bąk": "/photos/russ/karolina-bak-twarz.webp",
