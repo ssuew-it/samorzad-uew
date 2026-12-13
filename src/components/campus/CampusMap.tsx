@@ -699,7 +699,9 @@ export function CampusMap({
                         ))}
                       </div>
                     ))}
-                    <p className="mt-3 text-[0.75rem]">{t("accessSource", { date: accessDate })}</p>
+                    <p className="mt-3 text-[0.75rem]">
+                      {access.updated ? t("accessSourceUpdated", { date: accessDate, updated: access.updated }) : t("accessSource", { date: accessDate })}
+                    </p>
                     {locale === "en" && <p className="text-[0.75rem]">{t("accessPolishOnly")}</p>}
                   </div>
                 </details>

@@ -3936,6 +3936,7 @@
         "parking": "Parking"
       },
       "accessSource": "Source: the University accessibility statement (retrieved {date}).",
+      "accessSourceUpdated": "Based on the University accessibility statement (retrieved {date}), updated by the Student Government ({updated}).",
       "accessPolishOnly": "The University publishes this description in Polish only.",
       "transitLead": "Stops near the campus and the lines that serve them. Click a stop to see it on the plan.",
       "tram": "Trams",

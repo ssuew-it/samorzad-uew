@@ -3936,6 +3936,7 @@
         "parking": "Parking"
       },
       "accessSource": "Źródło: deklaracja dostępności Uczelni (pobrano {date}).",
+      "accessSourceUpdated": "Opis na podstawie deklaracji dostępności Uczelni (pobrano {date}), zaktualizowany przez Samorząd Studentów ({updated}).",
       "accessPolishOnly": "",
       "transitLead": "Przystanki przy kampusie i linie, które się na nich zatrzymują. Kliknij przystanek, żeby zobaczyć go na planie.",
       "tram": "Tramwaje",

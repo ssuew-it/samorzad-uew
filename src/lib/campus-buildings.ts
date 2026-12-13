@@ -75,7 +75,8 @@ export const CAMPUS_BUILDINGS_LIST: CampusBuilding[] = [
     // Plan kampusu (budynek I z basenem) i OpenStreetMap (leisure=swimming_pool).
     facts: [{ text: { pl: "Basen", en: "Swimming pool" } }],
   },
-  { code: "J", short: "J", group: "kamienna", name: { pl: "Budynek J", en: "Building J" }, facts: [] },
+  // Całkowicie wyłączony z użytku (informacja od Mikołaja Radlińskiego, 13.12.2026).
+  { code: "J", short: "J", group: "kamienna", name: { pl: "Budynek J", en: "Building J" }, facts: [{ text: { pl: "Wyłączony z użytku", en: "Closed, not in use" } }] },
   {
     code: "K", short: "K", group: "kampus",
     name: { pl: "Budynek K", en: "Building K" },
