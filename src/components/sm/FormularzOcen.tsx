@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { CheckCircle, LockSimple, PaperPlaneTilt } from "@phosphor-icons/react";
 import { wyslijOceny, type WyslijOcenyResult } from "@/app/actions/sm";
+import { MIN_UZASADNIENIA } from "@/lib/sm/zasady";
 import styles from "./sm.module.css";
 
 /** Osoba do oceny - tylko to, co oceniający ma prawo zobaczyć (imię, nazwisko, funkcja). */
@@ -30,6 +31,10 @@ export interface ZapisaneWidok {
 export interface EtykietyFormularza {
   uzasadnienie: string;
   brakOceny: string;
+  /** „Napisz uzasadnienie oceny, co najmniej 20 znaków.” */
+  brakUzasadnienia: string;
+  /** Surowy wzór licznika z miejscami {n} i {min}. */
+  licznikUzasadnienia: string;
   brakOcenSuma: string;
   wyroznienie: string;
   wyroznienieHint: string;
@@ -79,18 +84,20 @@ export function FormularzOcen({ projektId, oceniani, pytaniaOsob, pytaniaKoncowe
   const [wyroznienie, setWyroznienie] = useState(zapisane?.wyroznienieId ?? "");
   const [komentarz, setKomentarz] = useState(zapisane?.komentarz ?? "");
   const [braki, setBraki] = useState<string[]>([]);
+  const [krotkie, setKrotkie] = useState<string[]>([]);
   const doSkupienia = useRef<string | null>(null);
   const [wynik, setWynik] = useState<WyslijOcenyResult | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // Fokus na pierwszą osobę bez oceny - dopiero po renderze, żeby komunikat
-  // przy polu (aria-describedby) już istniał, gdy czytnik ogłosi pole.
-  // Każda próba wysyłki ustawia nową tablicę `braki`, więc efekt rusza za każdym razem.
+  // Fokus na pierwsze pole do poprawy (skala albo uzasadnienie) - dopiero po
+  // renderze, żeby komunikat przy polu (aria-describedby) już istniał, gdy
+  // czytnik ogłosi pole. Każda próba wysyłki ustawia nowe tablice `braki`
+  // i `krotkie`, więc efekt rusza za każdym razem. `doSkupienia` to id elementu.
   useEffect(() => {
     if (!doSkupienia.current) return;
-    document.getElementById(`${uid}-${doSkupienia.current}-0`)?.focus();
+    document.getElementById(doSkupienia.current)?.focus();
     doSkupienia.current = null;
-  }, [braki, uid]);
+  }, [braki, krotkie]);
 
   const oddane = wynik?.status === "ok" || (wynik === null && zapisane !== null);
   const blad = wynik && wynik.status !== "ok" ? etykiety.bledy[wynik.status] : "";
@@ -98,10 +105,13 @@ export function FormularzOcen({ projektId, oceniani, pytaniaOsob, pytaniaKoncowe
 
   function wyslij() {
     const brakujace = oceniani.filter((o) => oceny[o.id] === null).map((o) => o.id);
+    const zaKrotkie = oceniani.filter((o) => (uzasadnienia[o.id] ?? "").trim().length < MIN_UZASADNIENIA).map((o) => o.id);
     setBraki(brakujace);
-    if (brakujace.length > 0) {
+    setKrotkie(zaKrotkie);
+    // Najpierw brakująca ocena (bez niej nie ma czego uzasadniać), potem krótkie uzasadnienie.
+    if (brakujace.length > 0 || zaKrotkie.length > 0) {
       setWynik(null);
-      doSkupienia.current = brakujace[0];
+      doSkupienia.current = brakujace.length > 0 ? `${uid}-${brakujace[0]}-0` : `${uid}-${zaKrotkie[0]}-uzas`;
       return;
     }
 
@@ -138,11 +148,15 @@ export function FormularzOcen({ projektId, oceniani, pytaniaOsob, pytaniaKoncowe
       <ol className={styles.people}>
         {oceniani.map((o) => {
           const brak = braki.includes(o.id);
+          const brakUzas = krotkie.includes(o.id);
           const idBledu = `${uid}-${o.id}-blad`;
           const idUzas = `${uid}-${o.id}-uzas`;
+          const idUzasBlad = `${uid}-${o.id}-uzas-blad`;
+          const idLicznik = `${uid}-${o.id}-uzas-licznik`;
+          const dlugosc = (uzasadnienia[o.id] ?? "").trim().length;
           return (
             <li key={o.id}>
-              <fieldset className={styles.person} data-brak={brak || undefined} aria-describedby={brak ? idBledu : undefined}>
+              <fieldset className={styles.person} data-brak={brak || brakUzas || undefined} aria-describedby={brak ? idBledu : undefined}>
                 <legend className={styles.personLegend}>
                   <span className={styles.personName}>{o.imieNazwisko}</span>
                   <span className="sr-only">, </span>
@@ -172,12 +186,29 @@ export function FormularzOcen({ projektId, oceniani, pytaniaOsob, pytaniaKoncowe
                 <textarea
                   id={idUzas}
                   value={uzasadnienia[o.id] ?? ""}
-                  onChange={(e) => setUzasadnienia((s) => ({ ...s, [o.id]: e.target.value }))}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setUzasadnienia((s) => ({ ...s, [o.id]: v }));
+                    if (brakUzas && v.trim().length >= MIN_UZASADNIENIA) setKrotkie((k) => k.filter((x) => x !== o.id));
+                  }}
                   maxLength={LIMIT_TEKSTU}
                   rows={2}
                   readOnly={tylkoOdczyt}
+                  required={!tylkoOdczyt}
+                  aria-invalid={brakUzas || undefined}
+                  aria-describedby={[brakUzas ? idUzasBlad : null, tylkoOdczyt ? null : idLicznik].filter(Boolean).join(" ") || undefined}
                   className={styles.textarea}
                 />
+                {!tylkoOdczyt && (
+                  <p id={idLicznik} className={styles.hint} data-ok={dlugosc >= MIN_UZASADNIENIA || undefined}>
+                    {etykiety.licznikUzasadnienia.replace("{n}", String(Math.min(dlugosc, MIN_UZASADNIENIA))).replace("{min}", String(MIN_UZASADNIENIA))}
+                  </p>
+                )}
+                {brakUzas && (
+                  <p id={idUzasBlad} className={styles.fieldError}>
+                    {etykiety.brakUzasadnienia}
+                  </p>
+                )}
 
                 {pytaniaOsob
                   .filter((p) => p.czlonekId === o.id)
@@ -255,12 +286,12 @@ export function FormularzOcen({ projektId, oceniani, pytaniaOsob, pytaniaKoncowe
         </div>
       </div>
 
-      {braki.length > 0 && (
+      {(braki.length > 0 || krotkie.length > 0) && (
         <div role="alert" className={styles.error}>
           <p className="m-0">{etykiety.brakOcenSuma}</p>
           <ul className={styles.errorList}>
             {oceniani
-              .filter((o) => braki.includes(o.id))
+              .filter((o) => braki.includes(o.id) || krotkie.includes(o.id))
               .map((o) => (
                 <li key={o.id}>{o.imieNazwisko}</li>
               ))}

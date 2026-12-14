@@ -11,6 +11,7 @@ import { jestProjektowcem } from "@/lib/sm/dostep";
 import { dzienMiesiacTekst, nastepneOtwarcie, terminTekst } from "@/lib/sm/formaty";
 import { biezaceOkno, nazwaMiesiaca, oknoDla } from "@/lib/sm/kalendarz";
 import { projektyDoOceny } from "@/lib/sm/repo-oceny";
+import { widziWyniki } from "@/lib/sm/zasady";
 import styles from "@/components/sm/sm.module.css";
 import panelStyles from "@/components/sm/panel.module.css";
 
@@ -119,8 +120,8 @@ async function Lista({ email, jezyk }: { email: string; jezyk: "pl" | "en" }) {
                     {projekt.nazwa}
                   </Link>
                   <p className={styles.projectMeta}>{t("lista.meta", { miesiac: nazwa, termin })}</p>
-                  {/* Wyniki projektu widzi tylko jego Koordynator (strona i tak sprawdza to sama). */}
-                  {ja.funkcja === "kg" && (
+                  {/* Wyniki projektu widzą tylko jego KG i Wicekoordynator (strona i tak sprawdza to sama). */}
+                  {widziWyniki(ja.funkcja) && (
                     <Link href={`/strefa-dzialacza/oceny/${projekt.id}/wyniki`} className={`${styles.back} ${panelStyles.overLink}`}>
                       <ChartBar size={16} weight="bold" aria-hidden="true" />
                       {t("kg.link")}

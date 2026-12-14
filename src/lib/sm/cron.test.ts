@@ -308,7 +308,7 @@ describe("uruchomCron - przypomnienie (4-5. dnia)", () => {
 });
 
 describe("uruchomCron - wyniki (od 6. dnia)", () => {
-  it("6. dnia liczy wyniki i wysyła jedną paczkę do projektowca i KG", async () => {
+  it("6. dnia liczy wyniki i wysyła jedną paczkę do projektowca, KG i Wicekoordynatora", async () => {
     await wstawOcenyDniAdaptacyjne(db, ids);
     const mailer = mailerTestowy();
     const wynik = await uruchomCron(db, J6, mailer);
@@ -328,7 +328,9 @@ describe("uruchomCron - wyniki (od 6. dnia)", () => {
 
     expect(mailer.paczki).toHaveLength(1);
     const paczka = mailer.paczki[0];
-    expect(adresy(paczka)).toEqual(["da.kg@samorzad.ue.wroc.pl", "kg@samorzad.ue.wroc.pl", PROJEKTOWIEC, PROJEKTOWIEC]);
+    expect(adresy(paczka)).toEqual(
+      ["da.kg@samorzad.ue.wroc.pl", "da.wice@samorzad.ue.wroc.pl", "kg@samorzad.ue.wroc.pl", PROJEKTOWIEC, PROJEKTOWIEC, "wice@samorzad.ue.wroc.pl"].sort(),
+    );
     const daId = ids.dniAdaptacyjne.projektId;
     const mostyId = ids.mosty.projektId;
     const linkiProjektowca = paczka.filter((m) => m.do === PROJEKTOWIEC).map((m) => m.link).sort();
@@ -341,7 +343,10 @@ describe("uruchomCron - wyniki (od 6. dnia)", () => {
     expect(paczka.find((m) => m.do === "da.kg@samorzad.ue.wroc.pl")?.link).toBe(
       `https://samorzad.ue.wroc.pl/pl/strefa-dzialacza/oceny/${daId}/wyniki?m=2026-12`,
     );
-    expect(wynik.wyslane).toBe(4);
+    expect(paczka.find((m) => m.do === "da.wice@samorzad.ue.wroc.pl")?.link).toBe(
+      `https://samorzad.ue.wroc.pl/pl/strefa-dzialacza/oceny/${daId}/wyniki?m=2026-12`,
+    );
+    expect(wynik.wyslane).toBe(6);
   });
 
   it("drugie uruchomienie po wynikach nie liczy ani nie wysyła drugi raz", async () => {
@@ -357,7 +362,7 @@ describe("uruchomCron - wyniki (od 6. dnia)", () => {
     const wynik = await uruchomCron(db, J7, mailer);
     expect(wynik.policzone).toBe(2);
     expect(await liczbaWynikow(ids.mosty.projektId, "2026-12")).toBeGreaterThan(0);
-    expect(mailer.paczki.flat()).toHaveLength(4);
+    expect(mailer.paczki.flat()).toHaveLength(6);
   });
 
   it("bez poczty wyniki i tak się liczą (slot wyników zajęty, maili później nie ma)", async () => {

@@ -124,6 +124,14 @@ test("brak oceny jednej osoby: błąd przy polu i nic nie zapisane; potem zapis 
   await osoba(page, "Anna Koordynatorska").getByLabel(/Uzasadnienie/).fill("Trzyma cały harmonogram w ryzach.");
   await ocen(page, "Bartosz Wicekoordynator", 7);
   await ocen(page, "Celina Logistyczna", 10);
+  // Uzasadnienie jest obowiązkowe (min. 20 znaków): bez niego błąd i fokus na polu.
+  await page.getByRole("button", { name: "Wyślij oceny" }).click();
+  const bartosz = osoba(page, "Bartosz Wicekoordynator");
+  await expect(bartosz.getByText(/Napisz uzasadnienie oceny/)).toBeVisible();
+  await expect(bartosz.getByLabel(/Uzasadnienie/)).toBeFocused();
+  await expect(page.getByText(/Oceny oddane/)).toHaveCount(0);
+  await bartosz.getByLabel(/Uzasadnienie/).fill("Pilnuje terminów całego zespołu.");
+  await osoba(page, "Celina Logistyczna").getByLabel(/Uzasadnienie/).fill("Świetnie poprowadziła logistykę wyjazdu.");
   await page.getByLabel(/Wyróżnienie miesiąca/).selectOption({ label: "Celina Logistyczna" });
   await page.getByLabel(/Dodatkowy komentarz/).fill("Dobry miesiąc.");
   await page.getByRole("button", { name: "Wyślij oceny" }).click();
@@ -348,6 +356,15 @@ test("KG widzi wyniki bez swojego wiersza i bez nazwisk oceniających; inni dost
     await expect(szczegoly).not.toContainText(oceniajacy);
   }
 
+  // Wicekoordynator (od 14.12.2026) ma ten sam widok: KG widzi, siebie nie.
+  await zaloguj(context, "da.wice@samorzad.ue.wroc.pl", PO_ZAMKNIECIU);
+  await page.goto("/pl/strefa-dzialacza/oceny");
+  await page.getByRole("link", { name: /Wyniki projektu Dni Adaptacyjne/ }).click();
+  const wynikiWice = sekcja(page, /^Wyniki za/);
+  await expect(wynikiWice.getByRole("row", { name: /Jan Koordynator/ })).toContainText("21,76");
+  await expect(wynikiWice).not.toContainText("Karolina Wicekoordynatorka");
+  await expect(page.locator("main")).not.toContainText("@samorzad.ue.wroc.pl");
+
   const adres = `/pl/strefa-dzialacza/oceny/${ids.dniAdaptacyjne.projektId}/wyniki`;
   for (const obcy of ["da.team1@samorzad.ue.wroc.pl", "kg@samorzad.ue.wroc.pl"]) {
     await zaloguj(context, obcy, PO_ZAMKNIECIU);
@@ -359,7 +376,7 @@ test("KG widzi wyniki bez swojego wiersza i bez nazwisk oceniających; inni dost
   await page.goto(`/pl/strefa-dzialacza/oceny/${ids.mosty.projektId}/wyniki?m=2026-12`);
   await expect(page.getByText("Wyniki za ten miesiąc nie są jeszcze policzone.")).toBeVisible();
 
-  // Link do wyników widzi tylko KG.
+  // Link do wyników widzą tylko KG i Wicekoordynator.
   await zaloguj(context, "team1@samorzad.ue.wroc.pl", PO_ZAMKNIECIU);
   await page.goto("/pl/strefa-dzialacza/oceny");
   await expect(page.getByRole("link", { name: /Wyniki projektu/ })).toHaveCount(0);

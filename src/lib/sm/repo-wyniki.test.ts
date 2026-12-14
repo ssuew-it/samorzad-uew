@@ -4,7 +4,7 @@ import { nowaBazaTestowa } from "./testowa-baza";
 import { wstawFixture, wstawOcenyDniAdaptacyjne, type FixtureIds } from "./fixture-testowa";
 import { zapiszFormularz, type ZgloszenieOcen } from "./repo-oceny";
 import { dodajCzlonka, zakonczOkres, zapiszPytanie } from "./repo-projekty";
-import { miesiaceZWynikami, mnozniki, policzIZapisz, wynikiDlaKg, wynikiPelne, zapiszMnoznik } from "./repo-wyniki";
+import { miesiaceZWynikami, mnozniki, policzIZapisz, wynikiDlaKoordynatora, wynikiPelne, zapiszMnoznik } from "./repo-wyniki";
 
 vi.setConfig({ testTimeout: 20000, hookTimeout: 20000 });
 
@@ -275,9 +275,9 @@ describe("wynikiPelne", () => {
   });
 });
 
-describe("wynikiDlaKg", () => {
+describe("wynikiDlaKoordynatora", () => {
   it("zwraca null, gdy miesiąc nie został policzony", async () => {
-    const wynik = await wynikiDlaKg(db, ids.dniAdaptacyjne.projektId, "2026-12", "da.kg@samorzad.ue.wroc.pl");
+    const wynik = await wynikiDlaKoordynatora(db, ids.dniAdaptacyjne.projektId, "2026-12", "da.kg@samorzad.ue.wroc.pl");
     expect(wynik).toBeNull();
   });
 
@@ -333,7 +333,7 @@ describe("wynikiDlaKg", () => {
     ]);
 
     await policzIZapisz(db, projektId, "2026-12", PROJEKTOWIEC);
-    const wynik = await wynikiDlaKg(db, projektId, "2026-12", "DA.KG@Samorzad.UE.wroc.PL");
+    const wynik = await wynikiDlaKoordynatora(db, projektId, "2026-12", "DA.KG@Samorzad.UE.wroc.PL");
 
     expect(wynik).not.toBeNull();
     expect(wynik?.wiersze.some((w) => w.czlonek.id === kg)).toBe(false);
@@ -347,12 +347,24 @@ describe("wynikiDlaKg", () => {
     expect((wynik?.komentarze.length ?? 0) > 0).toBe(true);
   });
 
-  it("zwraca null, gdy podany e-mail nie jest aktywnym KG tego projektu w tym miesiącu", async () => {
+  it("zwraca null, gdy podany e-mail nie jest aktywnym koordynatorem (KG, Wice) tego projektu w tym miesiącu", async () => {
     await wstawOcenyDniAdaptacyjne(db, ids);
     await policzIZapisz(db, ids.dniAdaptacyjne.projektId, "2026-12", PROJEKTOWIEC);
 
-    const wynik = await wynikiDlaKg(db, ids.dniAdaptacyjne.projektId, "2026-12", "da.wice@samorzad.ue.wroc.pl");
+    const wynik = await wynikiDlaKoordynatora(db, ids.dniAdaptacyjne.projektId, "2026-12", "da.cz1@samorzad.ue.wroc.pl");
     expect(wynik).toBeNull();
+    expect(await wynikiDlaKoordynatora(db, ids.dniAdaptacyjne.projektId, "2026-12", "kg@samorzad.ue.wroc.pl")).toBeNull();
+  });
+
+  it("Wicekoordynator widzi wyniki bez własnego wiersza (od 14.12.2026)", async () => {
+    await wstawOcenyDniAdaptacyjne(db, ids);
+    await policzIZapisz(db, ids.dniAdaptacyjne.projektId, "2026-12", PROJEKTOWIEC);
+
+    const wynik = await wynikiDlaKoordynatora(db, ids.dniAdaptacyjne.projektId, "2026-12", "da.wice@samorzad.ue.wroc.pl");
+    expect(wynik).not.toBeNull();
+    const emaile = wynik!.wiersze.map((w) => w.czlonek.email);
+    expect(emaile).toContain("da.kg@samorzad.ue.wroc.pl");
+    expect(emaile).not.toContain("da.wice@samorzad.ue.wroc.pl");
   });
 
   it("kolejność ocen w widoku KG NIE wynika z kolejności (roli) oceniającego - nie zdradza, kto ocenił", async () => {
@@ -396,7 +408,7 @@ describe("wynikiDlaKg", () => {
     ]);
 
     await policzIZapisz(db, projektId, "2026-12", PROJEKTOWIEC);
-    const wynik = await wynikiDlaKg(db, projektId, "2026-12", "da.kg@samorzad.ue.wroc.pl");
+    const wynik = await wynikiDlaKoordynatora(db, projektId, "2026-12", "da.kg@samorzad.ue.wroc.pl");
 
     const wierszWice = wynik?.wiersze.find((w) => w.czlonek.id === wice);
     expect(wierszWice).toBeDefined();
@@ -446,10 +458,10 @@ describe("wynikiDlaKg", () => {
     ]);
     // da.kg nie oddaje formularza w tym scenariuszu (stąd zastępcza ocena
     // Wice od KG) - nie przeszkadza, że KG i tak jest wywołującym widok
-    // (wynikiDlaKg nie wymaga, żeby KG sam oddał formularz).
+    // (wynikiDlaKoordynatora nie wymaga, żeby KG sam oddał formularz).
 
     await policzIZapisz(db, projektId, "2026-12", PROJEKTOWIEC);
-    const wynik = await wynikiDlaKg(db, projektId, "2026-12", "da.kg@samorzad.ue.wroc.pl");
+    const wynik = await wynikiDlaKoordynatora(db, projektId, "2026-12", "da.kg@samorzad.ue.wroc.pl");
     const wierszWice = wynik?.wiersze.find((w) => w.czlonek.id === wice);
 
     expect(wierszWice?.oceny.map((o) => ({ ocena: o.ocena, zastepcza: o.zastepcza }))).toEqual([
@@ -489,7 +501,7 @@ describe("wynikiDlaKg", () => {
     // da.cz1 nie oddaje formularza w tym scenariuszu.
 
     await policzIZapisz(db, projektId, "2026-12", PROJEKTOWIEC);
-    const wynik = await wynikiDlaKg(db, projektId, "2026-12", "da.kg@samorzad.ue.wroc.pl");
+    const wynik = await wynikiDlaKoordynatora(db, projektId, "2026-12", "da.kg@samorzad.ue.wroc.pl");
     const wierszWice = wynik?.wiersze.find((w) => w.czlonek.id === wice);
 
     expect(wierszWice?.oceny.map((o) => ({ ocena: o.ocena, zastepcza: o.zastepcza }))).toEqual([

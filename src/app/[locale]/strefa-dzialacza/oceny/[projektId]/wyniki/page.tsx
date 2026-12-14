@@ -10,11 +10,11 @@ import { Link } from "@/i18n/navigation";
 import { withPageMessages } from "@/i18n/page-messages";
 import { requireAccess } from "@/lib/access";
 import { getDb, smNow } from "@/lib/sm/db";
-import { czyKgProjektu } from "@/lib/sm/dostep";
+import { czyKoordynatorProjektu } from "@/lib/sm/dostep";
 import { miesiaceProjektu, nazwaMiesiaca, ostatniZamknietyMiesiac, wynikiDostepne } from "@/lib/sm/kalendarz";
 import { statusOddania } from "@/lib/sm/repo-oceny";
 import { projekt as wczytajProjekt } from "@/lib/sm/repo-projekty";
-import { miesiaceZWynikami, wynikiDlaKg } from "@/lib/sm/repo-wyniki";
+import { miesiaceZWynikami, wynikiDlaKoordynatora } from "@/lib/sm/repo-wyniki";
 import { jestUuid } from "@/lib/sm/walidacja";
 import { domyslnyMiesiacKg, miesiacZParametru } from "@/lib/sm/wybor-miesiaca";
 import smStyles from "@/components/sm/sm.module.css";
@@ -37,11 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /**
  * Wyniki projektu dla jego Koordynatora (KG): bez własnego wiersza i bez
- * nazwisk oceniających (`wynikiDlaKg`). Kolejność sprawdzeń: sesja, poprawny
+ * nazwisk oceniających (`wynikiDlaKoordynatora`). Kolejność sprawdzeń: sesja, poprawny
  * identyfikator, miesiąc (`?m=`, tylko miesiące projektu), a potem NAJPIERW
- * `czyKgProjektu` - każdy, kto nie jest KG w tym miesiącu, dostaje 404 bez
+ * `czyKoordynatorProjektu` - każdy, kto nie jest KG w tym miesiącu, dostaje 404 bez
  * zdradzania, czy projekt i wyniki istnieją. Dopiero KG może zobaczyć
- * komunikat „nie są jeszcze policzone” (`wynikiDlaKg` === null) - także dla
+ * komunikat „nie są jeszcze policzone” (`wynikiDlaKoordynatora` === null) - także dla
  * miesiąca, którego okno jeszcze się nie zamknęło (wyniki pokazujemy dopiero
  * po zamknięciu). Status oddania (kto oddał, bez ocen) KG widzi zawsze.
  */
@@ -71,10 +71,10 @@ async function WynikiKgPage({ params, searchParams }: Props) {
   if (!miesiac) notFound();
 
   const email = access.session.email;
-  if (!(await czyKgProjektu(db, projektId, email, miesiac))) notFound();
+  if (!(await czyKoordynatorProjektu(db, projektId, email, miesiac))) notFound();
 
   const [wyniki, status] = await Promise.all([
-    wynikiDostepne(miesiac, now) ? wynikiDlaKg(db, projektId, miesiac, email) : null,
+    wynikiDostepne(miesiac, now) ? wynikiDlaKoordynatora(db, projektId, miesiac, email) : null,
     statusOddania(db, projektId, miesiac),
   ]);
   const nazwa = nazwaMiesiaca(miesiac, jezyk);

@@ -46,7 +46,7 @@ import { imieZ, LIMIT_CZASU_MS, mailOtwarcie, mailPrzypomnienie, mailWyniki, typ
 import { statusOddania } from "./repo-oceny";
 import { listaProjektow, skladProjektu, type Projekt } from "./repo-projekty";
 import { policzIZapisz } from "./repo-wyniki";
-import { aktywniWMiesiacu, kogoOcenia, type Czlonek, type Funkcja, type Miesiac } from "./zasady";
+import { aktywniWMiesiacu, kogoOcenia, widziWyniki, type Czlonek, type Funkcja, type Miesiac } from "./zasady";
 
 /** Kto podpisuje przeliczenia zrobione przez cron w historii (`sm_przeliczenia.kto`). */
 export const KTO_CRON = "cron";
@@ -163,10 +163,10 @@ export function adresyPrzypomnienia(db: Db, projektId: string, m: Miesiac): Prom
   return oceniajacy(db, projektId, m, true);
 }
 
-/** Mail z wynikami: projektowiec (autor projektu) i KG aktywni w miesiącu; ten sam adres raz (wersja projektowca). */
+/** Mail z wynikami: projektowiec (autor projektu) i koordynatorzy (KG, Wice) aktywni w miesiącu; ten sam adres raz (wersja projektowca). */
 async function maileWynikow(db: Db, p: Projekt, m: Miesiac): Promise<Mail[]> {
   const [wiersz] = await db.query<{ utworzono_przez: string }>("select utworzono_przez from sm_projekty where id = $1", [p.id]);
-  const kg = aktywniWMiesiacu(await skladProjektu(db, p.id), m).filter((c) => c.funkcja === "kg");
+  const kg = aktywniWMiesiacu(await skladProjektu(db, p.id), m).filter((c) => widziWyniki(c.funkcja));
 
   const maile: Mail[] = [];
   const widziane = new Set<string>();

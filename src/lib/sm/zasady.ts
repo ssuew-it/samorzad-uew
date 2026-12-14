@@ -2,6 +2,17 @@
 // Czysta logika, bez I/O - dane (okresy, formularze, mnożniki) dostaje z zewnątrz.
 
 export type Funkcja = "kg" | "wice" | "cz" | "team" | "zewnetrzny";
+
+/**
+ * Funkcje, które widzą wyniki swojego projektu (bez własnego wiersza i bez
+ * autorów ocen): Koordynator Generalny i Wicekoordynator (od 14.12.2026).
+ */
+export const FUNKCJE_Z_WYNIKAMI: readonly Funkcja[] = ["kg", "wice"];
+
+/** Najkrótsze uzasadnienie oceny (znaki po obcięciu spacji) - obowiązkowe od 14.12.2026. */
+export const MIN_UZASADNIENIA = 20;
+
+export const widziWyniki = (funkcja: Funkcja): boolean => FUNKCJE_Z_WYNIKAMI.includes(funkcja);
 export type Skala = "male" | "srednie" | "wieksze" | "duze";
 export type Miesiac = string; // "YYYY-MM"
 

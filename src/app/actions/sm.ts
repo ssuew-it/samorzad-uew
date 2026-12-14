@@ -38,7 +38,7 @@ import {
 } from "@/lib/sm/repo-projekty";
 import { zapiszFormularz, type ZgloszenieOcen } from "@/lib/sm/repo-oceny";
 import { policzIZapisz, zapiszMnoznik } from "@/lib/sm/repo-wyniki";
-import type { CzlonekOkres, Funkcja, Miesiac, Mnoznik, Skala } from "@/lib/sm/zasady";
+import { MIN_UZASADNIENIA, type CzlonekOkres, type Funkcja, type Miesiac, type Mnoznik, type Skala } from "@/lib/sm/zasady";
 import { jestUuid, parsujZgloszenie } from "@/lib/sm/walidacja";
 import { parsujSklad } from "@/lib/sm/import-skladu";
 
@@ -99,7 +99,7 @@ function jakoLiczbaCalkowita(v: string): number | null {
 
 export type WyslijOcenyResult =
   | { status: "ok" }
-  | { status: "zamkniete" | "nie_oceniasz" | "zla_lista" | "zla_ocena" }
+  | { status: "zamkniete" | "nie_oceniasz" | "zla_lista" | "zla_ocena" | "brak_uzasadnienia" }
   | { status: "unauthorized" | "not_configured" | "error" };
 
 export async function wyslijOceny(projektId: string, z: ZgloszenieOcen): Promise<WyslijOcenyResult> {
@@ -112,6 +112,9 @@ export async function wyslijOceny(projektId: string, z: ZgloszenieOcen): Promise
     // w runtime, więc sprawdzamy kształt tak samo, jak dane z FormData.
     const zgloszenie = parsujZgloszenie(z);
     if (!zgloszenie) return { status: "zla_lista" };
+    // Uzasadnienie obowiązkowe (od 14.12.2026) - pilnujemy go tu, przy wejściu
+    // od osoby oceniającej; repozytorium przyjmuje też oceny z importu i testów.
+    if (zgloszenie.oceny.some((o) => o.uzasadnienie.trim().length < MIN_UZASADNIENIA)) return { status: "brak_uzasadnienia" };
 
     if (!jestUuid(projektId)) return { status: "zla_lista" };
 

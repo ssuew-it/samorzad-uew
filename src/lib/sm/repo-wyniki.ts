@@ -10,6 +10,7 @@ import {
   aktywniWMiesiacu,
   kogoOcenia,
   policzWyniki,
+  widziWyniki,
   type Czlonek,
   type CzlonekOkres,
   type FormularzOcen,
@@ -379,8 +380,9 @@ export async function wynikiPelne(
 }
 
 /**
- * Widok wyników miesiąca dla KG projektu: bez własnego wiersza (swoich ocen,
- * uzasadnień i odpowiedzi o sobie KG nie widzi - usuwają się razem z jego
+ * Widok wyników miesiąca dla koordynatora projektu (KG albo Wicekoordynator,
+ * `widziWyniki`): bez własnego wiersza (swoich ocen, uzasadnień i odpowiedzi
+ * o sobie koordynator nie widzi - usuwają się razem z jego
  * wierszem), i bez możliwości rozpoznania oceniającego - każde `od` jest
  * `null`, a listy (oceny/odpowiedzi/komentarze/sondaż) są sortowane po
  * TREŚCI, nie po roli/nazwisku oceniającego (inaczej sama kolejność, przy
@@ -390,15 +392,15 @@ export async function wynikiPelne(
  * `null`, jeśli miesiąc nie został policzony albo podany e-mail nie jest KG
  * aktywnym w projekcie w tym miesiącu.
  */
-export async function wynikiDlaKg(db: Db, projektId: string, m: Miesiac, kgEmail: string): Promise<WynikiProjektu | null> {
+export async function wynikiDlaKoordynatora(db: Db, projektId: string, m: Miesiac, email: string): Promise<WynikiProjektu | null> {
   const pelne = await wynikiPelne(db, projektId, m);
   if (!pelne) return null;
 
   const okresy = await skladProjektu(db, projektId);
   const aktywni = aktywniWMiesiacu(okresy, m);
-  const szukanyEmail = kgEmail.trim().toLowerCase();
-  const kg = aktywni.find((c) => c.funkcja === "kg" && c.email.toLowerCase() === szukanyEmail);
-  if (!kg) return null;
+  const szukanyEmail = email.trim().toLowerCase();
+  const koordynator = aktywni.find((c) => widziWyniki(c.funkcja) && c.email.toLowerCase() === szukanyEmail);
+  if (!koordynator) return null;
 
   // Filtr po e-mailu (nie po id wiersza KG) - przy nakładających się
   // okresach (np. przerwa i powrót) ta sama osoba mogłaby mieć więcej niż

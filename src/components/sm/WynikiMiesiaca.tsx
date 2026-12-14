@@ -13,7 +13,7 @@ type Ton = "blad" | "uwaga" | "info";
  * punkty dodatkowe, mnożnik, wynik, uwagi), pod nią rozwijane oceny
  * z uzasadnieniami i odpowiedziami o każdej osobie, komentarze i pytania na
  * koniec. `pelny` (projektowiec, superadmin) pokazuje, kto wystawił ocenę;
- * widok KG dostaje dane już bez autorów (`wynikiDlaKg`) i tu ich nie szuka.
+ * widok KG dostaje dane już bez autorów (`wynikiDlaKoordynatora`) i tu ich nie szuka.
  * Komponent serwerowy - do przeglądarki idzie tylko gotowy HTML, bez adresów.
  * `poTabeli` - miejsce zaraz pod tabelą (w panelu: przeliczenie i historia).
  */

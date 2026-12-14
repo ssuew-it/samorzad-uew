@@ -11,6 +11,7 @@ import { getDb, smNow } from "@/lib/sm/db";
 import { terminTekst } from "@/lib/sm/formaty";
 import { nazwaMiesiaca } from "@/lib/sm/kalendarz";
 import { formularzDla } from "@/lib/sm/repo-oceny";
+import { MIN_UZASADNIENIA, widziWyniki } from "@/lib/sm/zasady";
 import { jestUuid } from "@/lib/sm/walidacja";
 import styles from "@/components/sm/sm.module.css";
 
@@ -74,6 +75,8 @@ async function FormularzPage({ params }: Props) {
   const etykiety: EtykietyFormularza = {
     uzasadnienie: t("form.uzasadnienie"),
     brakOceny: t("form.brakOceny"),
+    brakUzasadnienia: t("form.brakUzasadnienia", { min: MIN_UZASADNIENIA }),
+    licznikUzasadnienia: t.raw("form.licznikUzasadnienia") as string,
     brakOcenSuma: t("form.brakOcenSuma"),
     wyroznienie: t("form.wyroznienie"),
     wyroznienieHint: t("form.wyroznienieHint"),
@@ -91,6 +94,7 @@ async function FormularzPage({ params }: Props) {
       nie_oceniasz: t("form.bledy.nie_oceniasz"),
       zla_lista: t("form.bledy.zla_lista"),
       zla_ocena: t("form.bledy.zla_ocena"),
+      brak_uzasadnienia: t("form.bledy.brak_uzasadnienia", { min: MIN_UZASADNIENIA }),
       unauthorized: t("form.bledy.unauthorized"),
       not_configured: t("form.bledy.not_configured"),
       error: t("form.bledy.error"),
@@ -136,7 +140,7 @@ async function FormularzPage({ params }: Props) {
               <ShieldCheck size={20} weight="duotone" aria-hidden="true" className="shrink-0 text-accent" />
               {t("privacy")}
             </p>
-            {f.ja.funkcja === "kg" && (
+            {widziWyniki(f.ja.funkcja) && (
               <Link href={`/strefa-dzialacza/oceny/${f.projekt.id}/wyniki`} className={styles.back}>
                 <ChartBar size={16} weight="bold" aria-hidden="true" />
                 {t("kg.link")}
