@@ -46,6 +46,7 @@ import { imieZ, LIMIT_CZASU_MS, mailOtwarcie, mailPrzypomnienie, mailWyniki, typ
 import { statusOddania } from "./repo-oceny";
 import { listaProjektow, skladProjektu, type Projekt } from "./repo-projekty";
 import { policzIZapisz } from "./repo-wyniki";
+import { wyczyscRundyPrzedOknem } from "./runda-testowa";
 import { aktywniWMiesiacu, kogoOcenia, widziWyniki, type Czlonek, type Funkcja, type Miesiac } from "./zasady";
 
 /** Kto podpisuje przeliczenia zrobione przez cron w historii (`sm_przeliczenia.kto`). */
@@ -164,7 +165,7 @@ export function adresyPrzypomnienia(db: Db, projektId: string, m: Miesiac): Prom
 }
 
 /** Mail z wynikami: projektowiec (autor projektu) i koordynatorzy (KG, Wice) aktywni w miesiącu; ten sam adres raz (wersja projektowca). */
-async function maileWynikow(db: Db, p: Projekt, m: Miesiac): Promise<Mail[]> {
+export async function maileWynikow(db: Db, p: Projekt, m: Miesiac, testowa = false): Promise<Mail[]> {
   const [wiersz] = await db.query<{ utworzono_przez: string }>("select utworzono_przez from sm_projekty where id = $1", [p.id]);
   const kg = aktywniWMiesiacu(await skladProjektu(db, p.id), m).filter((c) => widziWyniki(c.funkcja));
 
@@ -175,7 +176,7 @@ async function maileWynikow(db: Db, p: Projekt, m: Miesiac): Promise<Mail[]> {
     const klucz = czysty.toLowerCase();
     if (!klucz || widziane.has(klucz)) return;
     widziane.add(klucz);
-    maile.push(mailWyniki({ do: czysty, projekt: p.nazwa, projektId: p.id, miesiac: m, odbiorca, imie }));
+    maile.push(mailWyniki({ do: czysty, projekt: p.nazwa, projektId: p.id, miesiac: m, odbiorca, imie, testowa }));
   };
   dodaj(wiersz?.utworzono_przez, "projektowiec");
   for (const c of kg) dodaj(c.email, "kg", imieZ(c.imieNazwisko));
@@ -305,6 +306,15 @@ export async function uruchomCron(
 
   const rozmiar = opcje.rozmiarPaczki ?? PACZKA_CRONA;
   const m = biezaceOkno(now).miesiac;
+
+  // Zapomniane rundy testowe za miesiąc prawdziwego okna znikają przed nim -
+  // inaczej testowe formularze i sloty zablokowałyby prawdziwe (runda-testowa.ts).
+  try {
+    const wyczyszczone = await wyczyscRundyPrzedOknem(db, m);
+    if (wyczyszczone.length > 0) console.warn("[sm-cron] Usunięto rundy testowe przed prawdziwym oknem", { miesiac: m, projekty: wyczyszczone });
+  } catch (error) {
+    console.error("[sm-cron] Nie udało się usunąć rund testowych", { miesiac: m, error: opisBledu(error) });
+  }
   const projekty = (await listaProjektow(db)).filter((p) => miesiaceProjektu(p.startMiesiac, p.finalMiesiac).includes(m));
 
   for (const akcja of akcje) {

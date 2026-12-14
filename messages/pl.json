@@ -5913,7 +5913,8 @@
       "bledy": {
         "zle_dane": "Nie udało się przeliczyć - niepoprawny projekt albo miesiąc.",
         "okno_niezamkniete": "Okno ocen za ten miesiąc jeszcze się nie zamknęło. Wyniki policzysz po jego zamknięciu."
-      }
+      },
+      "poZamknieciuTestowej": "Wyniki policzą się po zamknięciu rundy testowej."
     },
     "status": {
       "przed": "Okno ocen za {miesiac} otworzy się {data}.",
@@ -5923,7 +5924,9 @@
       "oddane": "Oddane {kiedy}",
       "nieOddane": "Nieoddane",
       "nikogo": "Nie ocenia nikogo w tym miesiącu",
-      "pusto": "W tym miesiącu nikt nie jest w składzie."
+      "pusto": "W tym miesiącu nikt nie jest w składzie.",
+      "testOtwarta": "Trwa runda testowa za {miesiac}. Potrwa, aż ją zamkniesz.",
+      "testZamknieta": "Runda testowa za {miesiac} jest zamknięta."
     },
     "przypomnij": {
       "przycisk": "Przypomnij teraz",
@@ -6028,7 +6031,8 @@
         "okno_otwarte": "Trwa okno ocen - pytania zmienisz po jego zamknięciu.",
         "zly_czlonek": "Tej osoby nie ma w składzie projektu. Odśwież stronę.",
         "nie_udalo_sie": "Nie udało się usunąć pytania - trwa okno ocen albo pytania już nie ma."
-      }
+      },
+      "zablokowaneTestowa": "Trwa runda testowa, więc pytań teraz nie zmienisz. Będzie to możliwe po jej zamknięciu."
     },
     "mnozniki": {
       "metaTitle": "Mnożniki",
@@ -6079,6 +6083,48 @@
       "potwierdz": "Usunięcie skasuje skład, oceny i wyniki projektu. Wpisz nazwę projektu, żeby potwierdzić: {nazwa}",
       "zlaNazwa": "Nazwa się nie zgadza - projekt nie został usunięty.",
       "nieZnaleziono": "Tego projektu już nie ma. Odśwież stronę."
+    },
+    "test": {
+      "plakietka": "Runda testowa",
+      "termin": "zamknięcia rundy testowej",
+      "lead": "Runda testowa: ocena za {miesiac}. Potrwa, aż projektowiec ją zamknie.",
+      "lista": "Trwa runda testowa: ocena za {miesiac}. Potrwa, aż projektowiec ją zamknie.",
+      "meta": "Runda testowa · ocena za {miesiac}",
+      "zamknietaOddane": "Runda testowa jest zamknięta. Tak wyglądają Twoje oddane oceny.",
+      "zamknietaNieoddane": "Runda testowa jest zamknięta. W tej rundzie ocen nie oddano.",
+      "notka": "To runda testowa: oceny i wyniki zostaną usunięte przed prawdziwym oknem ocen."
+    },
+    "runda": {
+      "heading": "Runda testowa",
+      "opis": "Otwiera okno ocen za {miesiac} od razu, bez czekania na 1. dzień miesiąca. Oceniający dostaną maile z dopiskiem [TEST], a wyniki policzysz, zamykając rundę. Przed prawdziwym oknem rundę usuń. Jeśli zostanie, cron usunie ją sam 1. dnia następnego miesiąca.",
+      "uruchom": "Uruchom rundę testową za {miesiac}",
+      "pracuje": "Chwila…",
+      "trwa": "Runda testowa za {miesiac} trwa.",
+      "zamknieta": "Runda testowa za {miesiac} jest zamknięta, a jej wyniki są policzone.",
+      "kto": "Uruchomiono {kiedy}, {kto}.",
+      "zamknij": "Zamknij rundę i policz wyniki",
+      "usun": "Usuń rundę testową",
+      "usunPytanie": "Usunąć rundę testową razem z jej ocenami i wynikami? Tego nie da się cofnąć.",
+      "usunTak": "Tak, usuń",
+      "anuluj": "Anuluj",
+      "uruchomiono": "Runda ruszyła. Wysłano maili: {n}.",
+      "zamknieto": "Runda zamknięta, wyniki policzone. Wysłano maili: {n}.",
+      "usunieto": "Runda testowa usunięta.",
+      "bezPoczty": "Poczta nie jest włączona, więc maile nie wyszły. Sama runda działa.",
+      "nieWyslane": "Nie wysłano maili: {n}.",
+      "niedostepna": "Projekt nie trwa w miesiącu {miesiac}, więc rundy testowej nie da się teraz uruchomić.",
+      "bledy": {
+        "brak_uprawnien": "Od 2027 roku rundy testowe uruchamia tylko superadmin.",
+        "juz_trwa": "Runda testowa już istnieje. Odśwież stronę.",
+        "sa_dane": "Za ten miesiąc są już oceny albo wyniki, więc rundy testowej nie da się uruchomić.",
+        "brak_rundy": "Rundy testowej już nie ma. Odśwież stronę.",
+        "zamknieta": "Runda testowa jest już zamknięta.",
+        "poza_projektem": "Projekt nie trwa w tym miesiącu.",
+        "nie_znaleziono": "Nie znaleziono projektu.",
+        "zle_dane": "Nie znaleziono projektu.",
+        "blad_poczty": "Runda działa, ale maile nie wyszły (błąd poczty).",
+        "error": "Nie udało się. Spróbuj ponownie za chwilę."
+      }
     }
   }
 }

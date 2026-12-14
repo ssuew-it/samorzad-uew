@@ -8,6 +8,7 @@ import { PodgladMacierzy } from "@/components/sm/PodgladMacierzy";
 import { ProjektForm } from "@/components/sm/ProjektForm";
 import { PrzypomnijTeraz } from "@/components/sm/PrzypomnijTeraz";
 import { PytaniaProjektu } from "@/components/sm/PytaniaProjektu";
+import { RundaTestowa } from "@/components/sm/RundaTestowa";
 import { SkladProjektu } from "@/components/sm/SkladProjektu";
 import { UsunProjekt } from "@/components/sm/UsunProjekt";
 import { StatusOkna } from "@/components/sm/StatusOkna";
@@ -17,8 +18,10 @@ import { withPageMessages } from "@/i18n/page-messages";
 import { requireAccess } from "@/lib/access";
 import { getDb, smNow } from "@/lib/sm/db";
 import { SM_PROJEKTOWCY } from "@/lib/sm/dostep";
-import { dzienMiesiacTekst } from "@/lib/sm/formaty";
-import { biezaceOkno, miesiaceProjektu, nazwaMiesiaca, oknoDla, stanOknaDla } from "@/lib/sm/kalendarz";
+import { dzienMiesiacTekst, terminTekst } from "@/lib/sm/formaty";
+import { biezaceOkno, miesiacKalendarzowy, miesiaceProjektu, nazwaMiesiaca, oknoDla, stanOknaDla } from "@/lib/sm/kalendarz";
+import { rundaTestowa } from "@/lib/sm/okno-projektu";
+import { mozeRundeTestowa } from "@/lib/sm/runda-testowa";
 import { statusOddania } from "@/lib/sm/repo-oceny";
 import { projekt as wczytajProjekt, pytania as wczytajPytania, skladProjektu } from "@/lib/sm/repo-projekty";
 import { wynikiPelne } from "@/lib/sm/repo-wyniki";
@@ -52,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function ProjektPage({ params, searchParams }: Props) {
   const { locale, projektId } = await params;
   setRequestLocale(locale);
-  await requireAccess(locale, SM_PROJEKTOWCY);
+  const access = await requireAccess(locale, SM_PROJEKTOWCY);
   if (!jestUuid(projektId)) notFound();
   const jezyk = locale === "en" ? "en" : "pl";
 
@@ -83,7 +86,10 @@ async function ProjektPage({ params, searchParams }: Props) {
   const now = await smNow();
   const miesiace = miesiaceProjektu(p.startMiesiac, p.finalMiesiac);
   const biezace = biezaceOkno(now);
-  const miesiac = miesiacZParametru((await searchParams).m, miesiace) ?? domyslnyMiesiacPanelu(miesiace, biezace.miesiac);
+  // Runda testowa (runda-testowa.ts): jej miesiąc jest domyślny, a jej stan zastępuje kalendarz.
+  const runda = await rundaTestowa(db, projektId);
+  const miesiac =
+    miesiacZParametru((await searchParams).m, miesiace) ?? domyslnyMiesiacPanelu(miesiace, runda?.miesiac ?? biezace.miesiac);
   if (!miesiac) notFound();
 
   const [okresy, pytania, status, wyniki] = await Promise.all([
@@ -93,12 +99,17 @@ async function ProjektPage({ params, searchParams }: Props) {
     wynikiPelne(db, projektId, miesiac),
   ]);
   const aktywni = aktywniWMiesiacu(okresy, miesiac);
+  const rundaMiesiaca = runda && runda.miesiac === miesiac ? runda : null;
+  const mozeRunde = mozeRundeTestowa(access, now);
+  const miesiacNowej = miesiacKalendarzowy(now);
   const nazwa = nazwaMiesiaca(miesiac, jezyk);
 
   // Blokada pytań - ta sama reguła co w zapiszPytanie: trwa okno ocen za
   // miesiąc, w którym projekt trwa.
   const blokada =
-    biezace.otwarte && miesiace.includes(biezace.miesiac)
+    runda && !runda.zamknieta
+      ? t("pytania.zablokowaneTestowa")
+      : biezace.otwarte && miesiace.includes(biezace.miesiac)
       ? t("pytania.zablokowane", {
           miesiac: nazwaMiesiaca(biezace.miesiac, jezyk),
           data: dzienMiesiacTekst(new Date(oknoDla(biezace.miesiac).zamkniecie.getTime() + 1), jezyk),
@@ -114,6 +125,7 @@ async function ProjektPage({ params, searchParams }: Props) {
   const sekcje = [
     { id: "wyniki", tytul: t("panel.wynikiHeading", { miesiac: nazwa }) },
     { id: "status", tytul: t("panel.statusHeading") },
+    ...(mozeRunde ? [{ id: "runda", tytul: t("runda.heading") }] : []),
     { id: "macierz", tytul: t("panel.macierzHeading") },
     { id: "sklad", tytul: t("panel.skladHeading") },
     { id: "pytania", tytul: t("panel.pytaniaHeading") },
@@ -155,7 +167,14 @@ async function ProjektPage({ params, searchParams }: Props) {
             <h2 id="wyniki-h" className={styles.heading}>
               {tytul("wyniki")}
             </h2>
-            <PanelWyniki projektId={p.id} miesiac={miesiac} wyniki={wyniki} stan={stanOknaDla(miesiac, now)} jezyk={jezyk} />
+            <PanelWyniki
+              projektId={p.id}
+              miesiac={miesiac}
+              wyniki={wyniki}
+              stan={rundaMiesiaca ? (rundaMiesiaca.zamknieta ? "zamkniete" : "otwarte") : stanOknaDla(miesiac, now)}
+              jezyk={jezyk}
+              testowa={Boolean(rundaMiesiaca)}
+            />
           </section>
 
           <section id="status" className={styles.section} aria-labelledby="status-h">
@@ -168,8 +187,32 @@ async function ProjektPage({ params, searchParams }: Props) {
               now={now}
               jezyk={jezyk}
               akcjaPrzypomnienia={<PrzypomnijTeraz projektId={p.id} />}
+              testowa={rundaMiesiaca ? { zamknieta: rundaMiesiaca.zamknieta !== null } : undefined}
             />
           </section>
+
+          {mozeRunde && (
+            <section id="runda" className={styles.section} aria-labelledby="runda-h">
+              <h2 id="runda-h" className={styles.heading}>
+                {tytul("runda")}
+              </h2>
+              <RundaTestowa
+                projektId={p.id}
+                runda={
+                  runda
+                    ? {
+                        miesiac: nazwaMiesiaca(runda.miesiac, jezyk),
+                        otwarta: terminTekst(runda.otwarta, jezyk),
+                        zamknieta: runda.zamknieta !== null,
+                        uruchomil: runda.uruchomil,
+                      }
+                    : null
+                }
+                miesiacNowej={nazwaMiesiaca(miesiacNowej, jezyk)}
+                dostepna={miesiace.includes(miesiacNowej)}
+              />
+            </section>
+          )}
 
           <section id="macierz" className={styles.section} aria-labelledby="macierz-h">
             <h2 id="macierz-h" className={styles.heading}>

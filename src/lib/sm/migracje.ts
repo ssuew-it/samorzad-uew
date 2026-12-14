@@ -179,6 +179,23 @@ export const MIGRACJE: Migracja[] = [
     alter table sm_odpowiedzi add constraint sm_odpowiedzi_formularz_pytanie_unique unique (formularz_id, pytanie_id);
     `,
   },
+  {
+    // Rundy testowe (14.12.2026): ręcznie otwierane okno ocen projektu, żeby
+    // przetestować cały obieg (maile, formularze, wyniki) przed prawdziwym
+    // oknem 1-5. Jedna runda na projekt. Dane rundy leżą w zwykłych tabelach
+    // pod jej miesiącem - usunięcie rundy (runda-testowa.ts) kasuje je razem
+    // z nią, a cron czyści rundę przed prawdziwym oknem tego miesiąca.
+    id: "004_rundy_testowe",
+    sql: `
+    create table sm_rundy_testowe (
+      projekt_id uuid primary key references sm_projekty(id) on delete cascade,
+      miesiac text not null check (miesiac ${MIESIAC_CHECK}),
+      otwarta timestamptz not null default now(),
+      zamknieta timestamptz,
+      uruchomil text not null
+    );
+    `,
+  },
 ];
 
 /**

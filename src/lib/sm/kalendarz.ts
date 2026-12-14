@@ -131,6 +131,16 @@ export function biezaceOkno(now: Date): { miesiac: Miesiac; otwarte: boolean } {
 }
 
 /**
+ * Bieżący miesiąc kalendarzowy w Warszawie - za niego idzie runda testowa
+ * (skład jest już znany, a prawdziwe okno za ten miesiąc otworzy się dopiero
+ * 1. dnia następnego - runda-testowa.ts).
+ */
+export function miesiacKalendarzowy(now: Date): Miesiac {
+  const { rok, miesiac } = warszawaDataLokalna(now);
+  return formatujMiesiac({ rok, miesiac });
+}
+
+/**
  * Akcje crona na dany dzień (czas Warszawy): 1-3 -> otwarcie, 4-5 ->
  * przypomnienie, >=6 -> wyniki. Kilka dni na każdą akcję, żeby pominięte albo
  * przerwane uruchomienie dało się nadrobić następnego dnia; to, że każda

@@ -70,7 +70,8 @@ async function FormularzPage({ params }: Props) {
   if (!f) notFound();
 
   const miesiac = nazwaMiesiaca(f.miesiac, jezyk);
-  const termin = terminTekst(f.zamkniecie, jezyk);
+  // Runda testowa nie ma daty zamknięcia - trwa, aż projektowiec ją zamknie.
+  const termin = f.zamkniecie ? terminTekst(f.zamkniecie, jezyk) : t("test.termin");
 
   const etykiety: EtykietyFormularza = {
     uzasadnienie: t("form.uzasadnienie"),
@@ -88,7 +89,11 @@ async function FormularzPage({ params }: Props) {
     zapiszZmiany: t("form.zapiszZmiany"),
     wysylam: t("form.wysylam"),
     oddane: t("form.oddane", { termin }),
-    zamkniete: f.zapisane ? t("form.zamknieteOddane", { termin }) : t("form.zamknieteNieoddane", { termin }),
+    zamkniete: f.testowa
+      ? t(f.zapisane ? "test.zamknietaOddane" : "test.zamknietaNieoddane")
+      : f.zapisane
+        ? t("form.zamknieteOddane", { termin })
+        : t("form.zamknieteNieoddane", { termin }),
     bledy: {
       zamkniete: t("form.bledy.zamkniete"),
       nie_oceniasz: t("form.bledy.nie_oceniasz"),
@@ -105,7 +110,7 @@ async function FormularzPage({ params }: Props) {
     <>
       <PageHero
         title={f.projekt.nazwa}
-        lead={t("form.lead", { miesiac, termin })}
+        lead={f.testowa ? t("test.lead", { miesiac }) : t("form.lead", { miesiac, termin })}
         breadcrumbs={[...okruszki, { label: f.projekt.nazwa }]}
       />
       <section className="section-padding">
@@ -122,6 +127,12 @@ async function FormularzPage({ params }: Props) {
             etykiety={etykiety}
           />
           <aside className={styles.aside}>
+            {f.testowa && (
+              <p className={styles.note}>
+                <span className={styles.badge}>{t("test.plakietka")}</span>
+                {t("test.notka")}
+              </p>
+            )}
             <dl className={styles.facts}>
               <div>
                 <dt>{t("form.faktyMiesiac")}</dt>

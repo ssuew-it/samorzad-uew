@@ -528,3 +528,49 @@ for (const width of [1440, 375]) {
     await sprawdz();
   });
 }
+
+/* ── Runda testowa (14.12.2026) ────────────────────────────────────────── */
+
+/** 14 grudnia 2026 - do prawdziwego okna za grudzień daleko, runda testowa ma sens. */
+const GRUDZIEN_14 = "2026-12-14T11:00:00.000Z";
+
+test("runda testowa: uruchomienie, formularz, zamknięcie z wynikami i usunięcie", async ({ page, context }) => {
+  await zaloguj(context, SUPERADMIN, GRUDZIEN_14);
+  await page.goto(`${PANEL}/${ids.mosty.projektId}`);
+  let runda = sekcja(page, "Runda testowa");
+  await runda.getByRole("button", { name: "Uruchom rundę testową za grudzień 2026" }).click();
+  await expect(runda.getByText("Runda testowa za grudzień 2026 trwa.")).toBeVisible();
+
+  // Oceniający widzi rundę w Strefie i oddaje formularz (uzasadnienia obowiązkowe).
+  await zaloguj(context, "team1@samorzad.ue.wroc.pl", GRUDZIEN_14);
+  await page.goto("/pl/strefa-dzialacza/oceny");
+  const pozycja = page.getByRole("listitem").filter({ hasText: "Mosty Ekonomiczne" });
+  await expect(pozycja).toContainText("Runda testowa");
+  await pozycja.getByRole("link", { name: "Mosty Ekonomiczne", exact: true }).click();
+  for (const [imie, n] of [["Anna Koordynatorska", 8], ["Bartosz Wicekoordynator", 7], ["Celina Logistyczna", 9]] as const) {
+    await ocen(page, imie, n);
+    await osoba(page, imie).getByLabel(/Uzasadnienie/).fill("Uzasadnienie oceny z rundy testowej.");
+  }
+  await page.getByRole("button", { name: "Wyślij oceny" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /Oceny oddane - możesz je poprawić do zamknięcia rundy testowej/ })).toBeVisible();
+
+  // Zamknięcie liczy wyniki rundy, usunięcie kasuje wszystko.
+  await zaloguj(context, SUPERADMIN, GRUDZIEN_14);
+  await page.goto(`${PANEL}/${ids.mosty.projektId}`);
+  runda = sekcja(page, "Runda testowa");
+  await runda.getByRole("button", { name: "Zamknij rundę i policz wyniki" }).click();
+  await expect(sekcja(page, /^Wyniki/).getByRole("table")).toBeVisible();
+  await expect(runda.getByText("Runda testowa za grudzień 2026 jest zamknięta, a jej wyniki są policzone.")).toBeVisible();
+
+  await runda.getByRole("button", { name: "Usuń rundę testową" }).click();
+  await runda.getByRole("button", { name: "Tak, usuń" }).click();
+  await expect(runda.getByRole("button", { name: "Uruchom rundę testową za grudzień 2026" })).toBeVisible();
+  await expect(sekcja(page, /^Wyniki/).getByRole("table")).toHaveCount(0);
+});
+
+test("runda testowa: superadmin ma ją także po okresie przejściowym", async ({ page, context }) => {
+  // Projektowiec (rola projekty) - tylko do końca 2026: sprawdza to mozeRundeTestowa w runda-testowa.test.ts.
+  await zaloguj(context, SUPERADMIN, PO_ZAMKNIECIU);
+  await page.goto(`${PANEL}/${ids.mosty.projektId}`);
+  await expect(sekcja(page, "Runda testowa")).toBeVisible();
+});

@@ -260,9 +260,19 @@ Strefa Działacza → **System motywacyjny** (rola „projekty” albo superadmi
   (otwarcie, przypomnienie 4. dnia); w trakcie okna możesz kliknąć „Przypomnij
   teraz”. Wyniki liczą się same po zamknięciu okna; po poprawce składu użyj
   „Przelicz miesiąc ponownie” (każde przeliczenie zostaje w historii).
-- **Kto widzi wyniki:** projektowiec i superadmin - wszystko; Koordynator -
-  wyniki projektu bez swojego wiersza i bez nazwisk oceniających; oceniani nie
-  widzą nic.
+- **Uzasadnienie oceny** jest obowiązkowe: co najmniej 20 znaków przy każdej
+  ocenie (formularz pokazuje licznik).
+- **Kto widzi wyniki:** projektowiec i superadmin - wszystko; Koordynator
+  Generalny i Wicekoordynator - wyniki projektu bez swojego wiersza i bez
+  nazwisk oceniających; oceniani nie widzą nic.
+- **Runda testowa** (sekcja w panelu projektu): otwiera okno ocen za bieżący
+  miesiąc od razu, z mailami „[TEST]” do prawdziwego składu. „Zamknij rundę i
+  policz wyniki” liczy wyniki i wysyła maile z wynikami „[TEST]”, a „Usuń
+  rundę testową” kasuje jej oceny, wyniki i ślady wysyłek. Do końca 2026
+  rundę uruchamia projektowiec albo superadmin, od 2027 tylko superadmin.
+  Rundy nie da się uruchomić, gdy za ten miesiąc są już oceny. Zapomnianą
+  rundę cron usuwa sam przed prawdziwym oknem jej miesiąca (1. dnia
+  następnego).
 
 ## Raz w roku: nowy harmonogram
 

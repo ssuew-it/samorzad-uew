@@ -21,19 +21,24 @@ export async function PanelWyniki({
   wyniki,
   stan,
   jezyk,
+  testowa = false,
 }: {
   projektId: string;
   miesiac: Miesiac;
   wyniki: Awaited<ReturnType<typeof wynikiPelne>>;
   stan: StanOkna;
   jezyk: "pl" | "en";
+  /** Miesiąc rundy testowej - wyniki liczy zamknięcie rundy, nie data. */
+  testowa?: boolean;
 }) {
   const t = await getTranslations({ locale: jezyk, namespace: "sm" });
   const zamkniete = stan === "zamkniete";
   const przelicz = zamkniete ? (
     <PrzeliczMiesiac projektId={projektId} miesiac={miesiac} />
   ) : (
-    <p className={smStyles.note}>{t("wyniki.poZamknieciu", { termin: terminTekst(oknoDla(miesiac).zamkniecie, jezyk) })}</p>
+    <p className={smStyles.note}>
+      {testowa ? t("wyniki.poZamknieciuTestowej") : t("wyniki.poZamknieciu", { termin: terminTekst(oknoDla(miesiac).zamkniecie, jezyk) })}
+    </p>
   );
 
   if (!wyniki) {

@@ -20,8 +20,10 @@ import { revalidatePath } from "next/cache";
 import { getAccess } from "@/lib/access";
 import { getDb, smNow } from "@/lib/sm/db";
 import { jestProjektowcem } from "@/lib/sm/dostep";
-import { adresyPrzypomnienia, doMaila } from "@/lib/sm/cron";
-import { biezaceOkno, miesiaceProjektu, wynikiDostepne } from "@/lib/sm/kalendarz";
+import { adresyOtwarcia, adresyPrzypomnienia, doMaila, maileWynikow } from "@/lib/sm/cron";
+import { biezaceOkno, miesiaceProjektu } from "@/lib/sm/kalendarz";
+import { oknoProjektu, wynikiDostepneProjektu } from "@/lib/sm/okno-projektu";
+import { mozeRundeTestowa, uruchomRunde, usunRunde, zamknijRunde, type BladRundy } from "@/lib/sm/runda-testowa";
 import { pageUrl } from "@/lib/og";
 import { imieZ, mailerSm, mailOtwarcie, mailPrzypomnienie, mailWyniki, type Mail } from "@/lib/sm/powiadomienia";
 import {
@@ -141,7 +143,8 @@ export async function wyslijOceny(projektId: string, z: ZgloszenieOcen): Promise
 type BladDostepu = { status: "unauthorized" | "forbidden" | "not_configured" };
 
 async function bramkaProjektowca(): Promise<
-  { ok: true; email: string; imie: string; db: NonNullable<Awaited<ReturnType<typeof getDb>>> } | { ok: false; wynik: BladDostepu }
+  | { ok: true; email: string; imie: string; isSuperadmin: boolean; db: NonNullable<Awaited<ReturnType<typeof getDb>>> }
+  | { ok: false; wynik: BladDostepu }
 > {
   const access = await getAccess();
   if (!access) return { ok: false, wynik: { status: "unauthorized" } };
@@ -150,7 +153,7 @@ async function bramkaProjektowca(): Promise<
   const db = await getDb();
   if (!db) return { ok: false, wynik: { status: "not_configured" } };
 
-  return { ok: true, email: access.session.email, imie: imieZ(access.session.name), db };
+  return { ok: true, email: access.session.email, imie: imieZ(access.session.name), isSuperadmin: access.isSuperadmin, db };
 }
 
 // ---------------------------------------------------------------------------
@@ -485,7 +488,7 @@ export async function przeliczMiesiacAkcja(projektId: string, m: Miesiac): Promi
     if (typeof m !== "string" || !jestMiesiacem(m)) return { status: "zle_dane" };
     // Wyniki liczy się i zamraża dopiero po zamknięciu okna (spec, „Kalendarz”);
     // przeliczenie to korekta po zamknięciu, nie podgląd w trakcie.
-    if (!wynikiDostepne(m, await smNow())) return { status: "okno_niezamkniete" };
+    if (!(await wynikiDostepneProjektu(bramka.db, projektId, m, await smNow()))) return { status: "okno_niezamkniete" };
 
     await policzIZapisz(bramka.db, projektId, m, bramka.email);
     odswiezStronySm();
@@ -520,7 +523,7 @@ export async function przypomnijTerazAkcja(projektId: string): Promise<Przypomni
     const p = await wczytajProjekt(bramka.db, projektId);
     if (!p) return { status: "zle_dane" };
 
-    const { miesiac, otwarte } = biezaceOkno(await smNow());
+    const { miesiac, otwarte, testowa } = await oknoProjektu(bramka.db, projektId, await smNow());
     if (!otwarte || !miesiaceProjektu(p.startMiesiac, p.finalMiesiac).includes(miesiac)) {
       return { status: "okno_zamkniete" };
     }
@@ -531,7 +534,7 @@ export async function przypomnijTerazAkcja(projektId: string): Promise<Przypomni
     const adresaci = await adresyPrzypomnienia(bramka.db, projektId, miesiac);
     if (adresaci.length === 0) return { status: "ok", wyslane: 0, nieWyslane: 0 };
 
-    const maile = adresaci.map((a) => mailPrzypomnienie({ ...doMaila(a), projekt: p.nazwa, miesiac }));
+    const maile = adresaci.map((a) => mailPrzypomnienie({ ...doMaila(a), projekt: p.nazwa, miesiac, testowa }));
     try {
       const { wyslane, bledy } = await mailer.wyslij(maile);
       if (bledy.length > 0) console.error("[sm] Część przypomnień nie wyszła", { projektId, bledy });
@@ -542,6 +545,93 @@ export async function przypomnijTerazAkcja(projektId: string): Promise<Przypomni
     }
   } catch (error) {
     console.error("[sm] Błąd przypomnienia", { error });
+    return { status: "error" };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Runda testowa - ręczne okno ocen projektu (runda-testowa.ts)
+// ---------------------------------------------------------------------------
+
+export type RundaTestowaResult =
+  | { status: "ok"; wyslane: number; nieWyslane: number; bezPoczty: boolean }
+  | { status: "zle_dane" | "brak_uprawnien" | BladRundy | "blad_poczty" }
+  | { status: "unauthorized" | "forbidden" | "not_configured" | "error" };
+
+/**
+ * Wspólny przebieg: projektowiec + uprawnienie do rund testowych (do końca
+ * 2026 projektowiec, potem tylko superadmin) + istniejący projekt.
+ */
+async function bramkaRundy(projektId: string) {
+  const bramka = await bramkaProjektowca();
+  if (!bramka.ok) return { ok: false as const, wynik: bramka.wynik };
+  const now = await smNow();
+  if (!mozeRundeTestowa({ isSuperadmin: bramka.isSuperadmin }, now)) {
+    return { ok: false as const, wynik: { status: "brak_uprawnien" as const } };
+  }
+  if (!jestUuid(projektId)) return { ok: false as const, wynik: { status: "zle_dane" as const } };
+  const p = await wczytajProjekt(bramka.db, projektId);
+  if (!p) return { ok: false as const, wynik: { status: "zle_dane" as const } };
+  return { ok: true as const, bramka, p, now };
+}
+
+/** Wysyła maile rundy; brak poczty nie jest błędem rundy (formularze i tak działają). */
+async function wyslijMaileRundy(maile: Mail[], projektId: string): Promise<RundaTestowaResult> {
+  const mailer = mailerSm();
+  if (!mailer || maile.length === 0) return { status: "ok", wyslane: 0, nieWyslane: maile.length, bezPoczty: !mailer };
+  try {
+    const { wyslane, bledy } = await mailer.wyslij(maile);
+    if (bledy.length > 0) console.error("[sm] Część maili rundy testowej nie wyszła", { projektId, bledy });
+    return { status: "ok", wyslane, nieWyslane: maile.length - wyslane, bezPoczty: false };
+  } catch (error) {
+    console.error("[sm] Błąd wysyłki maili rundy testowej", { projektId, error: error instanceof Error ? error.message : String(error) });
+    return { status: "blad_poczty" };
+  }
+}
+
+/** Otwiera rundę testową i wysyła maile otwarcia „[TEST]” do oceniających. */
+export async function uruchomRundeTestowaAkcja(projektId: string): Promise<RundaTestowaResult> {
+  try {
+    const r = await bramkaRundy(projektId);
+    if (!r.ok) return r.wynik;
+    const start = await uruchomRunde(r.bramka.db, projektId, r.bramka.email, r.now);
+    if (!start.ok) return { status: start.blad };
+    odswiezStronySm();
+    const adresaci = await adresyOtwarcia(r.bramka.db, projektId, start.miesiac);
+    const maile = adresaci.map((a) => mailOtwarcie({ ...doMaila(a), projekt: r.p.nazwa, miesiac: start.miesiac, testowa: true }));
+    return await wyslijMaileRundy(maile, projektId);
+  } catch (error) {
+    console.error("[sm] Błąd uruchomienia rundy testowej", { error });
+    return { status: "error" };
+  }
+}
+
+/** Zamyka rundę, liczy wyniki i wysyła maile z wynikami „[TEST]” (projektowiec, KG, Wice). */
+export async function zamknijRundeTestowaAkcja(projektId: string): Promise<RundaTestowaResult> {
+  try {
+    const r = await bramkaRundy(projektId);
+    if (!r.ok) return r.wynik;
+    const koniec = await zamknijRunde(r.bramka.db, projektId, r.bramka.email);
+    if (!koniec.ok) return { status: koniec.blad };
+    odswiezStronySm();
+    return await wyslijMaileRundy(await maileWynikow(r.bramka.db, r.p, koniec.miesiac, true), projektId);
+  } catch (error) {
+    console.error("[sm] Błąd zamknięcia rundy testowej", { error });
+    return { status: "error" };
+  }
+}
+
+/** Usuwa rundę razem z jej ocenami, wynikami i śladami wysyłek. */
+export async function usunRundeTestowaAkcja(projektId: string): Promise<RundaTestowaResult> {
+  try {
+    const r = await bramkaRundy(projektId);
+    if (!r.ok) return r.wynik;
+    const usun = await usunRunde(r.bramka.db, projektId);
+    if (!usun.ok) return { status: usun.blad };
+    odswiezStronySm();
+    return { status: "ok", wyslane: 0, nieWyslane: 0, bezPoczty: false };
+  } catch (error) {
+    console.error("[sm] Błąd usuwania rundy testowej", { error });
     return { status: "error" };
   }
 }

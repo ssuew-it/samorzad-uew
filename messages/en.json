@@ -5913,7 +5913,8 @@
       "bledy": {
         "zle_dane": "Could not recalculate - invalid project or month.",
         "okno_niezamkniete": "The rating window for this month has not closed yet. You can calculate the results after it closes."
-      }
+      },
+      "poZamknieciuTestowej": "Results will be calculated when the test round is closed."
     },
     "status": {
       "przed": "The rating window for {miesiac} opens on {data}.",
@@ -5923,7 +5924,9 @@
       "oddane": "Submitted {kiedy}",
       "nieOddane": "Not submitted",
       "nikogo": "Rates nobody this month",
-      "pusto": "Nobody is on the team this month."
+      "pusto": "Nobody is on the team this month.",
+      "testOtwarta": "A test round for {miesiac} is running until you close it.",
+      "testZamknieta": "The test round for {miesiac} is closed."
     },
     "przypomnij": {
       "przycisk": "Remind now",
@@ -6028,7 +6031,8 @@
         "okno_otwarte": "The rating window is open - you can change questions after it closes.",
         "zly_czlonek": "This person is not on the project team. Refresh the page.",
         "nie_udalo_sie": "Could not delete the question - the rating window is open or the question no longer exists."
-      }
+      },
+      "zablokowaneTestowa": "A test round is running, so questions cannot be changed now. You can change them once it is closed."
     },
     "mnozniki": {
       "metaTitle": "Multipliers",
@@ -6079,6 +6083,48 @@
       "potwierdz": "This deletes the project's team, ratings and results. Type the project name to confirm: {nazwa}",
       "zlaNazwa": "The name doesn't match - the project was not deleted.",
       "nieZnaleziono": "This project no longer exists. Refresh the page."
+    },
+    "test": {
+      "plakietka": "Test round",
+      "termin": "the test round closes",
+      "lead": "Test round: rating for {miesiac}. It stays open until the project lead closes it.",
+      "lista": "A test round is running: rating for {miesiac}. It stays open until the project lead closes it.",
+      "meta": "Test round · rating for {miesiac}",
+      "zamknietaOddane": "The test round is closed. These are the ratings you submitted.",
+      "zamknietaNieoddane": "The test round is closed. No ratings were submitted in this round.",
+      "notka": "This is a test round: ratings and results will be deleted before the real rating window."
+    },
+    "runda": {
+      "heading": "Test round",
+      "opis": "Opens the rating window for {miesiac} right away, without waiting for the 1st of the month. Raters get emails marked [TEST], and closing the round calculates the results. Delete the round before the real window. If it is still there, the cron job deletes it on the 1st of the next month.",
+      "uruchom": "Start a test round for {miesiac}",
+      "pracuje": "One moment…",
+      "trwa": "The test round for {miesiac} is running.",
+      "zamknieta": "The test round for {miesiac} is closed and its results are calculated.",
+      "kto": "Started {kiedy}, {kto}.",
+      "zamknij": "Close the round and calculate results",
+      "usun": "Delete the test round",
+      "usunPytanie": "Delete the test round with all its ratings and results? This cannot be undone.",
+      "usunTak": "Yes, delete",
+      "anuluj": "Cancel",
+      "uruchomiono": "The round has started. Emails sent: {n}.",
+      "zamknieto": "Round closed, results calculated. Emails sent: {n}.",
+      "usunieto": "Test round deleted.",
+      "bezPoczty": "Email is not set up, so no emails went out. The round itself works.",
+      "nieWyslane": "Emails not sent: {n}.",
+      "niedostepna": "The project does not run in {miesiac}, so a test round cannot be started now.",
+      "bledy": {
+        "brak_uprawnien": "From 2027 only the superadmin can start test rounds.",
+        "juz_trwa": "A test round already exists. Refresh the page.",
+        "sa_dane": "This month already has ratings or results, so a test round cannot be started.",
+        "brak_rundy": "The test round no longer exists. Refresh the page.",
+        "zamknieta": "The test round is already closed.",
+        "poza_projektem": "The project does not run in this month.",
+        "nie_znaleziono": "Project not found.",
+        "zle_dane": "Project not found.",
+        "blad_poczty": "The round works, but the emails did not go out (email error).",
+        "error": "Something went wrong. Please try again in a moment."
+      }
     }
   }
 }

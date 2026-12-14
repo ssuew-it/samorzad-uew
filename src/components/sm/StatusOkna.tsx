@@ -18,15 +18,18 @@ export async function StatusOkna({
   now,
   jezyk,
   akcjaPrzypomnienia,
+  testowa,
 }: {
   status: { czlonek: Czlonek; oddano: boolean; wyslano: Date | null }[];
   miesiac: Miesiac;
   now: Date;
   jezyk: "pl" | "en";
   akcjaPrzypomnienia?: ReactNode;
+  /** Runda testowa za ten miesiąc (runda-testowa.ts) - jej stan zastępuje kalendarz. */
+  testowa?: { zamknieta: boolean };
 }) {
   const t = await getTranslations({ locale: jezyk, namespace: "sm" });
-  const stan = stanOknaDla(miesiac, now);
+  const stan = testowa ? (testowa.zamknieta ? "zamkniete" : "otwarte") : stanOknaDla(miesiac, now);
   const { otwarcie, zamkniecie } = oknoDla(miesiac);
   const nazwa = nazwaMiesiaca(miesiac, jezyk);
 
@@ -36,8 +39,9 @@ export async function StatusOkna({
     .sort((a, b) => porownajCzlonkow(a.czlonek, b.czlonek));
   const oceniajacy = wiersze.filter((w) => w.ocenia);
 
-  const zdanie =
-    stan === "przed"
+  const zdanie = testowa
+    ? t(testowa.zamknieta ? "status.testZamknieta" : "status.testOtwarta", { miesiac: nazwa })
+    : stan === "przed"
       ? t("status.przed", { miesiac: nazwa, data: dzienMiesiacTekst(otwarcie, jezyk) })
       : stan === "otwarte"
         ? t("status.otwarte", { miesiac: nazwa, termin: terminTekst(zamkniecie, jezyk) })

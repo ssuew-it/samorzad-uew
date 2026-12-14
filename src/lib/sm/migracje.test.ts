@@ -19,6 +19,7 @@ const TABELE = [
   "sm_przeliczenia",
   "sm_mnozniki",
   "sm_wysylki",
+  "sm_rundy_testowe",
 ];
 
 describe("migracje systemu motywacyjnego", () => {

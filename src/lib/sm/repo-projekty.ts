@@ -2,7 +2,8 @@
 // i pytania projektowca. Serwerowe wyłącznie - patrz uwaga w db.ts.
 import "server-only";
 import type { Db } from "./db";
-import { biezaceOkno, miesiaceProjektu } from "./kalendarz";
+import { miesiaceProjektu } from "./kalendarz";
+import { oknoProjektu } from "./okno-projektu";
 import type { CzlonekOkres, Funkcja, Miesiac, Skala } from "./zasady";
 
 export interface Projekt {
@@ -261,7 +262,8 @@ async function oknoProjektuOtwarte(db: Db, projektId: string, now: Date): Promis
   const p = await projekt(db, projektId);
   if (!p) return false;
 
-  const { miesiac, otwarte } = biezaceOkno(now);
+  // Także runda testowa - pytania zmienione w jej trakcie rozjechałyby się z formularzami.
+  const { miesiac, otwarte } = await oknoProjektu(db, projektId, now);
   return otwarte && miesiaceProjektu(p.startMiesiac, p.finalMiesiac).includes(miesiac);
 }
 

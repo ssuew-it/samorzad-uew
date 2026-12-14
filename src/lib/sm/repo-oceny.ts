@@ -2,7 +2,8 @@
 // oceniający. To jest jądro bezpieczeństwa - serwer musi odrzucić wszystko,
 // czego dana osoba nie powinna móc zgłosić (patrz „Anty-cele” w specyfikacji).
 import "server-only";
-import { biezaceOkno, miesiaceProjektu, oknoDla } from "./kalendarz";
+import { miesiaceProjektu } from "./kalendarz";
+import { oknoProjektu, type OknoProjektu } from "./okno-projektu";
 import type { Pytanie } from "./repo-projekty";
 import { listaProjektow, pytania, projekt, skladProjektu, type Projekt } from "./repo-projekty";
 import type { Db } from "./db";
@@ -27,15 +28,21 @@ function znajdzAktywnegoPoEmailu(aktywni: Czlonek[], email: string): Czlonek | n
   return aktywni.find((c) => c.email.toLowerCase() === szukany) ?? null;
 }
 
+/**
+ * Projekty, w których `email` ocenia w bieżącym oknie projektu - prawdziwym
+ * (kalendarz) albo rundy testowej, więc każdy projekt ma własne `okno`.
+ */
 export async function projektyDoOceny(
   db: Db,
   email: string,
-  m: Miesiac,
-): Promise<{ projekt: Projekt; ja: Czlonek; oddano: boolean }[]> {
+  now: Date,
+): Promise<{ projekt: Projekt; ja: Czlonek; oddano: boolean; okno: OknoProjektu }[]> {
   const projekty = await listaProjektow(db);
-  const wynik: { projekt: Projekt; ja: Czlonek; oddano: boolean }[] = [];
+  const wynik: { projekt: Projekt; ja: Czlonek; oddano: boolean; okno: OknoProjektu }[] = [];
 
   for (const p of projekty) {
+    const okno = await oknoProjektu(db, p.id, now);
+    const m = okno.miesiac;
     if (!miesiaceProjektu(p.startMiesiac, p.finalMiesiac).includes(m)) continue;
 
     const okresy = await skladProjektu(db, p.id);
@@ -49,7 +56,7 @@ export async function projektyDoOceny(
     );
     const oddano = naData(wiersze[0]?.wyslano_o) !== null;
 
-    wynik.push({ projekt: p, ja, oddano });
+    wynik.push({ projekt: p, ja, oddano, okno });
   }
 
   return wynik;
@@ -69,14 +76,16 @@ export interface FormularzWidok {
     odpowiedzi: Record<string, string>;
   } | null;
   otwarte: boolean;
-  zamkniecie: Date;
+  testowa: boolean;
+  /** `null` w rundzie testowej - trwa, aż projektowiec ją zamknie. */
+  zamkniecie: Date | null;
 }
 
 export async function formularzDla(db: Db, projektId: string, email: string, now: Date): Promise<FormularzWidok | null> {
   const p = await projekt(db, projektId);
   if (!p) return null;
 
-  const { miesiac, otwarte } = biezaceOkno(now);
+  const { miesiac, otwarte, testowa, zamkniecie } = await oknoProjektu(db, projektId, now);
   if (!miesiaceProjektu(p.startMiesiac, p.finalMiesiac).includes(miesiac)) return null;
 
   const okresy = await skladProjektu(db, projektId);
@@ -133,7 +142,8 @@ export async function formularzDla(db: Db, projektId: string, email: string, now
     pytaniaKoncowe,
     zapisane,
     otwarte,
-    zamkniecie: oknoDla(miesiac).zamkniecie,
+    testowa,
+    zamkniecie,
   };
 }
 
@@ -153,7 +163,7 @@ export async function zapiszFormularz(
   z: ZgloszenieOcen,
   now: Date,
 ): Promise<{ ok: true } | { ok: false; blad: BladZapisu }> {
-  const { miesiac, otwarte } = biezaceOkno(now);
+  const { miesiac, otwarte } = await oknoProjektu(db, projektId, now);
   if (!otwarte) return { ok: false, blad: "zamkniete" };
 
   const p = await projekt(db, projektId);

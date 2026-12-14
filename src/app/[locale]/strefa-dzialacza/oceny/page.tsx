@@ -96,7 +96,8 @@ async function Lista({ email, jezyk }: { email: string; jezyk: "pl" | "en" }) {
 
   const now = await smNow();
   const { miesiac, otwarte } = biezaceOkno(now);
-  const projekty = await projektyDoOceny(db, email, miesiac);
+  // Każdy projekt ma własne okno: prawdziwe albo rundy testowej (okno-projektu.ts).
+  const projekty = await projektyDoOceny(db, email, now);
   const nazwa = nazwaMiesiaca(miesiac, jezyk);
   const termin = terminTekst(oknoDla(miesiac).zamkniecie, jezyk);
 
@@ -111,15 +112,19 @@ async function Lista({ email, jezyk }: { email: string; jezyk: "pl" | "en" }) {
         <p className={styles.empty}>{t("lista.pusto")}</p>
       ) : (
         <ul className={styles.projects}>
-          {projekty.map(({ projekt, ja, oddano }) => {
-            const stan = oddano ? "oddane" : otwarte ? "doOddania" : "nieOddane";
+          {projekty.map(({ projekt, ja, oddano, okno }) => {
+            const stan = oddano ? "oddane" : okno.otwarte ? "doOddania" : "nieOddane";
+            const nazwaOkna = nazwaMiesiaca(okno.miesiac, jezyk);
+            const meta = okno.testowa
+              ? t("test.meta", { miesiac: nazwaOkna })
+              : t("lista.meta", { miesiac: nazwaOkna, termin: okno.zamkniecie ? terminTekst(okno.zamkniecie, jezyk) : termin });
             return (
               <li key={projekt.id} className={styles.project} data-stan={stan}>
                 <div>
                   <Link href={`/strefa-dzialacza/oceny/${projekt.id}`} className={styles.projectName}>
                     {projekt.nazwa}
                   </Link>
-                  <p className={styles.projectMeta}>{t("lista.meta", { miesiac: nazwa, termin })}</p>
+                  <p className={styles.projectMeta}>{meta}</p>
                   {/* Wyniki projektu widzą tylko jego KG i Wicekoordynator (strona i tak sprawdza to sama). */}
                   {widziWyniki(ja.funkcja) && (
                     <Link href={`/strefa-dzialacza/oceny/${projekt.id}/wyniki`} className={`${styles.back} ${panelStyles.overLink}`}>
@@ -129,7 +134,10 @@ async function Lista({ email, jezyk }: { email: string; jezyk: "pl" | "en" }) {
                     </Link>
                   )}
                 </div>
-                <span className={styles.badge}>{t(`lista.stan.${stan}`)}</span>
+                <span className={styles.badge}>
+                  {okno.testowa ? `${t("test.plakietka")} · ` : ""}
+                  {t(`lista.stan.${stan}`)}
+                </span>
               </li>
             );
           })}

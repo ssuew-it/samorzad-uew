@@ -11,7 +11,8 @@ import { withPageMessages } from "@/i18n/page-messages";
 import { requireAccess } from "@/lib/access";
 import { getDb, smNow } from "@/lib/sm/db";
 import { czyKoordynatorProjektu } from "@/lib/sm/dostep";
-import { miesiaceProjektu, nazwaMiesiaca, ostatniZamknietyMiesiac, wynikiDostepne } from "@/lib/sm/kalendarz";
+import { miesiaceProjektu, nazwaMiesiaca, ostatniZamknietyMiesiac } from "@/lib/sm/kalendarz";
+import { rundaTestowa, wynikiDostepneProjektu } from "@/lib/sm/okno-projektu";
 import { statusOddania } from "@/lib/sm/repo-oceny";
 import { projekt as wczytajProjekt } from "@/lib/sm/repo-projekty";
 import { miesiaceZWynikami, wynikiDlaKoordynatora } from "@/lib/sm/repo-wyniki";
@@ -63,7 +64,11 @@ async function WynikiKgPage({ params, searchParams }: Props) {
   if (!p) notFound();
 
   const now = await smNow();
-  const ostatniZamkniety = ostatniZamknietyMiesiac(now);
+  // Zamknięta runda testowa (runda-testowa.ts) liczy się jak zamknięte okno jej miesiąca.
+  const runda = await rundaTestowa(db, projektId);
+  const rundaZamknieta = runda?.zamknieta ? runda.miesiac : null;
+  const ostatniZamkniety =
+    rundaZamknieta && rundaZamknieta > ostatniZamknietyMiesiac(now) ? rundaZamknieta : ostatniZamknietyMiesiac(now);
   const miesiace = miesiaceProjektu(p.startMiesiac, p.finalMiesiac);
   const miesiac =
     miesiacZParametru((await searchParams).m, miesiace) ??
@@ -74,7 +79,7 @@ async function WynikiKgPage({ params, searchParams }: Props) {
   if (!(await czyKoordynatorProjektu(db, projektId, email, miesiac))) notFound();
 
   const [wyniki, status] = await Promise.all([
-    wynikiDostepne(miesiac, now) ? wynikiDlaKoordynatora(db, projektId, miesiac, email) : null,
+    (await wynikiDostepneProjektu(db, projektId, miesiac, now)) ? wynikiDlaKoordynatora(db, projektId, miesiac, email) : null,
     statusOddania(db, projektId, miesiac),
   ]);
   const nazwa = nazwaMiesiaca(miesiac, jezyk);
@@ -85,7 +90,7 @@ async function WynikiKgPage({ params, searchParams }: Props) {
     <>
       <PageHero
         title={p.nazwa}
-        lead={t("kg.lead", { miesiac: nazwa })}
+        lead={runda && runda.miesiac === miesiac ? `${t("test.plakietka")} · ${t("kg.lead", { miesiac: nazwa })}` : t("kg.lead", { miesiac: nazwa })}
         breadcrumbs={[
           { label: tc("home"), href: "/" },
           { label: ts("metaTitle"), href: "/strefa-dzialacza" },

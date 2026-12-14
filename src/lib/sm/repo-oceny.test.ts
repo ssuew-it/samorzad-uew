@@ -406,12 +406,12 @@ describe("statusOddania", () => {
 describe("projektyDoOceny", () => {
   it("nie zwraca projektu, którego miesiąc finałowy już minął", async () => {
     // Dni Adaptacyjne: finał 2026-12. Luty 2027 jest poza miesiącami projektu.
-    const wynik = await projektyDoOceny(db, "da.kg@samorzad.ue.wroc.pl", "2027-02");
+    const wynik = await projektyDoOceny(db, "da.kg@samorzad.ue.wroc.pl", new Date("2027-03-03T10:00:00+01:00")) // okno za luty 2027;
     expect(wynik.find((w) => w.projekt.id === ids.dniAdaptacyjne.projektId)).toBeUndefined();
   });
 
   it("zwraca projekt, w którym dany miesiąc mieści się w trwaniu projektu i osoba jest aktywna", async () => {
-    const wynik = await projektyDoOceny(db, "kg@samorzad.ue.wroc.pl", "2026-12");
+    const wynik = await projektyDoOceny(db, "kg@samorzad.ue.wroc.pl", OTWARTE);
     const wpis = wynik.find((w) => w.projekt.id === ids.mosty.projektId);
     expect(wpis).toBeDefined();
     expect(wpis?.oddano).toBe(false);
@@ -424,7 +424,7 @@ describe("projektyDoOceny", () => {
       { ocenianyId: ids.mosty.czLogistyka, ocena: 8, uzasadnienie: "" },
     ]), OTWARTE);
 
-    const wynik = await projektyDoOceny(db, "team1@samorzad.ue.wroc.pl", "2026-12");
+    const wynik = await projektyDoOceny(db, "team1@samorzad.ue.wroc.pl", OTWARTE);
     expect(wynik.find((w) => w.projekt.id === ids.mosty.projektId)?.oddano).toBe(true);
   });
 });

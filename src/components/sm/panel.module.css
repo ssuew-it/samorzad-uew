@@ -710,6 +710,14 @@
   background: var(--accent-dim);
 }
 
+/* Dłuższe napisy (runda testowa) łamią się na telefonie zamiast rozpychać stronę. */
+.wrapLabel {
+  max-width: 100%;
+  padding-block: 0.5rem;
+  white-space: normal;
+  text-align: left;
+}
+
 .secondary {
   border: 1px solid var(--border-strong);
   background: transparent;

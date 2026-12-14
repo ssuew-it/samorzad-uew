@@ -9,7 +9,7 @@ import "server-only";
 import { pageUrl } from "@/lib/og";
 import { terminTekst } from "./formaty";
 import { nazwaMiesiaca, oknoDla } from "./kalendarz";
-import type { Miesiac } from "./zasady";
+import { MIN_UZASADNIENIA, type Miesiac } from "./zasady";
 
 export interface Mail {
   do: string;
@@ -140,7 +140,15 @@ interface DoOceniajacego {
   imie?: string;
   /** Kogo ta osoba ocenia w tym miesiącu (gotowe opisy, np. „Jan Nowak, Członek Zarządu, Finanse”). */
   doOceny?: string[];
+  /** Runda testowa: temat z „[TEST]” i bez daty końca (trwa do zamknięcia przez projektowca). */
+  testowa?: boolean;
 }
+
+const TEST_RAMKA = "Runda testowa - trwa, aż projektowiec ją zamknie";
+const TEST_NOTKA = "To runda testowa systemu motywacyjnego - oceny i wyniki zostaną usunięte przed prawdziwym oknem ocen.";
+
+/** „[TEST] ” przed tematem maila z rundy testowej. */
+const temat = (testowa: boolean | undefined, t: string) => (testowa ? `[TEST] ${t}` : t);
 
 /** Powitanie i lista osób do oceny - wspólne dla otwarcia i przypomnienia. */
 function personalizacja(p: DoOceniajacego): Pick<Mail, "powitanie" | "lista"> {
@@ -158,17 +166,19 @@ export function mailOtwarcie(p: DoOceniajacego): Mail {
     ile > 0
       ? `Tym razem oceniasz ${osoby(ile)} - każdej dajesz ocenę od 1 do 10`
       : "Każdej osobie, którą oceniasz, dajesz ocenę od 1 do 10";
+  const termin = p.testowa ? "zamknięcia rundy testowej przez projektowca" : koniecOkna(p.miesiac);
   return {
     do: p.do,
-    temat: p.imie ? `${p.imie}, ocena za ${nazwa} jest otwarta - ${p.projekt}` : `Ocena za ${nazwa} jest otwarta - ${p.projekt}`,
+    temat: temat(p.testowa, p.imie ? `${p.imie}, ocena za ${nazwa} jest otwarta - ${p.projekt}` : `Ocena za ${nazwa} jest otwarta - ${p.projekt}`),
     tresc: [
-      `Rusza ocena za ${nazwa} w projekcie „${p.projekt}”. ${zakres}, a uzasadnienie dopisujesz, jeśli chcesz. Formularz czeka w Strefie Działacza do ${koniecOkna(p.miesiac)}.`,
+      ...(p.testowa ? [TEST_NOTKA] : []),
+      `Rusza ocena za ${nazwa} w projekcie „${p.projekt}”. ${zakres} i krótko ją uzasadniasz (co najmniej ${MIN_UZASADNIENIA} znaków). Formularz czeka w Strefie Działacza do ${termin}.`,
       `Oceny możesz poprawiać do końca okna. ${kara(p.zewnetrzny === true)}`,
       STOPKA,
     ].join("\n\n"),
     link: LINK_OCENY,
     ...personalizacja(p),
-    ramka: `Termin: ${koniecOkna(p.miesiac)}`,
+    ramka: p.testowa ? TEST_RAMKA : `Termin: ${termin}`,
     przycisk: "Wypełnij formularz",
   };
 }
@@ -178,17 +188,21 @@ export function mailPrzypomnienie(p: DoOceniajacego): Mail {
   const nazwa = nazwaMiesiaca(p.miesiac, "pl");
   return {
     do: p.do,
-    temat: p.imie
-      ? `Przypomnienie: ${p.imie}, czekamy na Twoją ocenę za ${nazwa} - ${p.projekt}`
-      : `Przypomnienie: ocena za ${nazwa} - ${p.projekt}`,
+    temat: temat(
+      p.testowa,
+      p.imie ? `Przypomnienie: ${p.imie}, czekamy na Twoją ocenę za ${nazwa} - ${p.projekt}` : `Przypomnienie: ocena za ${nazwa} - ${p.projekt}`,
+    ),
     tresc: [
-      `Nie ma jeszcze Twojego formularza ocen za ${nazwa} w projekcie „${p.projekt}”. Okno zamyka się ${koniecOkna(p.miesiac)} - wypełnij go, póki jest czas.`,
+      ...(p.testowa ? [TEST_NOTKA] : []),
+      p.testowa
+        ? `Nie ma jeszcze Twojego formularza ocen za ${nazwa} w projekcie „${p.projekt}”. Runda testowa trwa, aż projektowiec ją zamknie - wypełnij go, póki jest czas.`
+        : `Nie ma jeszcze Twojego formularza ocen za ${nazwa} w projekcie „${p.projekt}”. Okno zamyka się ${koniecOkna(p.miesiac)} - wypełnij go, póki jest czas.`,
       kara(p.zewnetrzny === true),
       STOPKA,
     ].join("\n\n"),
     link: LINK_OCENY,
     ...personalizacja(p),
-    ramka: `Okno zamyka się ${koniecOkna(p.miesiac)}`,
+    ramka: p.testowa ? TEST_RAMKA : `Okno zamyka się ${koniecOkna(p.miesiac)}`,
     przycisk: "Wypełnij formularz",
   };
 }
@@ -201,14 +215,16 @@ export function mailWyniki(p: {
   miesiac: Miesiac;
   odbiorca: "projektowiec" | "kg";
   imie?: string;
+  testowa?: boolean;
 }): Mail {
   const nazwa = nazwaMiesiaca(p.miesiac, "pl");
   const m = encodeURIComponent(p.miesiac);
   const projektowiec = p.odbiorca === "projektowiec";
   return {
     do: p.do,
-    temat: `Wyniki za ${nazwa} gotowe - ${p.projekt}`,
+    temat: temat(p.testowa, `Wyniki za ${nazwa} gotowe - ${p.projekt}`),
     tresc: [
+      ...(p.testowa ? [TEST_NOTKA] : []),
       `Wyniki systemu motywacyjnego za ${nazwa} w projekcie „${p.projekt}” są policzone. ${
         projektowiec
           ? "Tabela wyników, oceny i odpowiedzi czekają w panelu projektu."
