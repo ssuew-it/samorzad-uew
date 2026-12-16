@@ -196,6 +196,14 @@ export const MIGRACJE: Migracja[] = [
     );
     `,
   },
+  {
+    // Uwagi osoby prowadzącej system (15.12.2026): wyróżnienie wymaga
+    // uzasadnienia, a projektowiec widzi je przy wyróżnieniach osoby.
+    id: "005_wyroznienie_uzasadnienie",
+    sql: `
+    alter table sm_formularze add column wyroznienie_uzasadnienie text;
+    `,
+  },
 ];
 
 /**

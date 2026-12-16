@@ -20,8 +20,10 @@ są dostępne publicznie. Powiadomienia e-mail wysyła skrypt Google na koncie
 Samorządu, tylko na adresy @samorzad.ue.wroc.pl.
 
 **Kto widzi:** osoba prowadząca projekty w Samorządzie (projektowiec) i
-administrator Strefy - całość; Koordynator projektu - wyniki projektu bez
-własnych ocen i bez nazwisk oceniających; osoby oceniane nie widzą swoich ocen.
+administrator Strefy - całość; Koordynator Generalny i Wicekoordynator
+projektu - oceny i uzasadnienia pozostałych osób z projektu razem z imieniem i
+nazwiskiem osoby, która je wystawiła (bez własnych ocen, bez średnich i
+punktów; zmiana z 15.12.2026); osoby oceniane nie widzą swoich ocen.
 
 **Jak długo:** do zakończenia roku akademickiego i rozliczenia systemu
 motywacyjnego, potem dane projektu mogą zostać usunięte przez administratora.

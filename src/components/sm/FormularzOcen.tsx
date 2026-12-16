@@ -23,6 +23,7 @@ export interface PytanieWidok {
 export interface ZapisaneWidok {
   oceny: Record<string, { ocena: number; uzasadnienie: string }>;
   wyroznienieId: string | null;
+  wyroznienieUzasadnienie: string;
   komentarz: string;
   odpowiedzi: Record<string, string>;
 }
@@ -38,12 +39,16 @@ export interface EtykietyFormularza {
   brakOcenSuma: string;
   wyroznienie: string;
   wyroznienieHint: string;
+  /** „Dlaczego wyróżniasz tę osobę? (obowiązkowe)” */
+  wyroznienieUzasadnienie: string;
+  brakUzasadnieniaWyroznienia: string;
+  /** Ostrzeżenie przy przycisku: po wysłaniu nie da się poprawić. */
+  przedWyslaniem: string;
   bezWyroznienia: string;
   pytaniaKoncowe: string;
   pytaniaKoncoweHint: string;
   komentarz: string;
   wyslij: string;
-  zapiszZmiany: string;
   wysylam: string;
   /** „Oceny oddane - możesz je poprawić do …” z gotową datą. */
   oddane: string;
@@ -82,9 +87,11 @@ export function FormularzOcen({ projektId, oceniani, pytaniaOsob, pytaniaKoncowe
   );
   const [odpowiedzi, setOdpowiedzi] = useState<Record<string, string>>(() => ({ ...(zapisane?.odpowiedzi ?? {}) }));
   const [wyroznienie, setWyroznienie] = useState(zapisane?.wyroznienieId ?? "");
+  const [wyrUzas, setWyrUzas] = useState(zapisane?.wyroznienieUzasadnienie ?? "");
   const [komentarz, setKomentarz] = useState(zapisane?.komentarz ?? "");
   const [braki, setBraki] = useState<string[]>([]);
   const [krotkie, setKrotkie] = useState<string[]>([]);
+  const [brakWyr, setBrakWyr] = useState(false);
   const doSkupienia = useRef<string | null>(null);
   const [wynik, setWynik] = useState<WyslijOcenyResult | null>(null);
   const [pending, startTransition] = useTransition();
@@ -97,27 +104,33 @@ export function FormularzOcen({ projektId, oceniani, pytaniaOsob, pytaniaKoncowe
     if (!doSkupienia.current) return;
     document.getElementById(doSkupienia.current)?.focus();
     doSkupienia.current = null;
-  }, [braki, krotkie]);
+  }, [braki, krotkie, brakWyr]);
 
-  const oddane = wynik?.status === "ok" || (wynik === null && zapisane !== null);
+  // Formularz oddaje się raz (uwagi z 15.12.2026) - po wysłaniu tylko do odczytu.
+  const oddane = wynik?.status === "ok" || wynik?.status === "juz_oddane" || zapisane !== null;
   const blad = wynik && wynik.status !== "ok" ? etykiety.bledy[wynik.status] : "";
-  const tylkoOdczyt = !otwarte;
+  const tylkoOdczyt = !otwarte || oddane;
 
   function wyslij() {
     const brakujace = oceniani.filter((o) => oceny[o.id] === null).map((o) => o.id);
     const zaKrotkie = oceniani.filter((o) => (uzasadnienia[o.id] ?? "").trim().length < MIN_UZASADNIENIA).map((o) => o.id);
+    const wyrZaKrotkie = wyroznienie !== "" && wyrUzas.trim().length < MIN_UZASADNIENIA;
     setBraki(brakujace);
     setKrotkie(zaKrotkie);
-    // Najpierw brakująca ocena (bez niej nie ma czego uzasadniać), potem krótkie uzasadnienie.
-    if (brakujace.length > 0 || zaKrotkie.length > 0) {
+    setBrakWyr(wyrZaKrotkie);
+    // Najpierw brakująca ocena (bez niej nie ma czego uzasadniać), potem krótkie
+    // uzasadnienie, na końcu uzasadnienie wyróżnienia.
+    if (brakujace.length > 0 || zaKrotkie.length > 0 || wyrZaKrotkie) {
       setWynik(null);
-      doSkupienia.current = brakujace.length > 0 ? `${uid}-${brakujace[0]}-0` : `${uid}-${zaKrotkie[0]}-uzas`;
+      doSkupienia.current =
+        brakujace.length > 0 ? `${uid}-${brakujace[0]}-0` : zaKrotkie.length > 0 ? `${uid}-${zaKrotkie[0]}-uzas` : `${uid}-wyr-uzas`;
       return;
     }
 
     const zgloszenie = {
       oceny: oceniani.map((o) => ({ ocenianyId: o.id, ocena: oceny[o.id] as number, uzasadnienie: uzasadnienia[o.id] ?? "" })),
       wyroznienieId: wyroznienie || null,
+      wyroznienieUzasadnienie: wyroznienie ? wyrUzas : "",
       komentarz,
       // Puste odpowiedzi pomijamy - pytania są nieobowiązkowe, a pusta „skala” nie przeszłaby walidacji.
       odpowiedzi: [...pytaniaOsob, ...pytaniaKoncowe]
@@ -138,7 +151,7 @@ export function FormularzOcen({ projektId, oceniani, pytaniaOsob, pytaniaKoncowe
         if (!tylkoOdczyt && !pending) wyslij();
       }}
     >
-      {tylkoOdczyt && (
+      {!otwarte && (
         <p className={styles.note}>
           <LockSimple size={20} weight="duotone" aria-hidden="true" className="shrink-0 text-accent" />
           {etykiety.zamkniete}
@@ -251,6 +264,41 @@ export function FormularzOcen({ projektId, oceniani, pytaniaOsob, pytaniaKoncowe
               </option>
             ))}
           </select>
+          {wyroznienie !== "" && (
+            <>
+              <label htmlFor={`${uid}-wyr-uzas`} className={styles.fieldLabel}>
+                {etykiety.wyroznienieUzasadnienie}
+              </label>
+              <textarea
+                id={`${uid}-wyr-uzas`}
+                value={wyrUzas}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setWyrUzas(v);
+                  if (brakWyr && v.trim().length >= MIN_UZASADNIENIA) setBrakWyr(false);
+                }}
+                maxLength={LIMIT_TEKSTU}
+                rows={2}
+                readOnly={tylkoOdczyt}
+                required={!tylkoOdczyt}
+                aria-invalid={brakWyr || undefined}
+                aria-describedby={[brakWyr ? `${uid}-wyr-uzas-blad` : null, tylkoOdczyt ? null : `${uid}-wyr-uzas-licznik`].filter(Boolean).join(" ") || undefined}
+                className={styles.textarea}
+              />
+              {!tylkoOdczyt && (
+                <p id={`${uid}-wyr-uzas-licznik`} className={styles.hint}>
+                  {etykiety.licznikUzasadnienia
+                    .replace("{n}", String(Math.min(wyrUzas.trim().length, MIN_UZASADNIENIA)))
+                    .replace("{min}", String(MIN_UZASADNIENIA))}
+                </p>
+              )}
+              {brakWyr && (
+                <p id={`${uid}-wyr-uzas-blad`} className={styles.fieldError}>
+                  {etykiety.brakUzasadnieniaWyroznienia}
+                </p>
+              )}
+            </>
+          )}
         </div>
 
         {pytaniaKoncowe.length > 0 && (
@@ -304,20 +352,31 @@ export function FormularzOcen({ projektId, oceniani, pytaniaOsob, pytaniaKoncowe
         </p>
       )}
 
-      {!tylkoOdczyt && (
+      {brakWyr && braki.length === 0 && krotkie.length === 0 && (
+        <p role="alert" className={styles.error}>
+          {etykiety.brakUzasadnieniaWyroznienia}
+        </p>
+      )}
+
+      {otwarte && (
         <div className={styles.actions}>
+          {/* Region statusu stoi zawsze, żeby czytnik ogłosił „Oceny oddane” po wysłaniu. */}
           <div role="status" className={styles.statusSlot}>
-            {oddane && !pending && (
+            {oddane && !pending ? (
               <p className={styles.done}>
                 <CheckCircle size={20} weight="duotone" aria-hidden="true" className="shrink-0" />
                 {etykiety.oddane}
               </p>
+            ) : (
+              <p className={styles.hint}>{etykiety.przedWyslaniem}</p>
             )}
           </div>
-          <button type="submit" disabled={pending} className={styles.submit}>
-            <PaperPlaneTilt size={18} weight="bold" aria-hidden="true" />
-            {pending ? etykiety.wysylam : oddane ? etykiety.zapiszZmiany : etykiety.wyslij}
-          </button>
+          {!oddane && (
+            <button type="submit" disabled={pending} className={styles.submit}>
+              <PaperPlaneTilt size={18} weight="bold" aria-hidden="true" />
+              {pending ? etykiety.wysylam : etykiety.wyslij}
+            </button>
+          )}
         </div>
       )}
     </form>

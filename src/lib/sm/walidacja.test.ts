@@ -17,7 +17,8 @@ function zgloszenie(nadpisania: Record<string, unknown> = {}) {
 describe("parsujZgloszenie", () => {
   it("poprawne zgłoszenie przechodzi bez zmian", () => {
     const wynik = parsujZgloszenie(zgloszenie());
-    expect(wynik).toEqual(zgloszenie());
+    // Pole z 15.12.2026 - stary klient go nie wysyła, parser uzupełnia pustym.
+    expect(wynik).toEqual({ ...zgloszenie(), wyroznienieUzasadnienie: "" });
   });
 
   it("wyroznienieId jako uuid też przechodzi", () => {

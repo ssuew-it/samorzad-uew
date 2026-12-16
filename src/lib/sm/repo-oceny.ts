@@ -72,6 +72,7 @@ export interface FormularzWidok {
   zapisane: {
     oceny: Record<string, { ocena: number; uzasadnienie: string }>;
     wyroznienieId: string | null;
+    wyroznienieUzasadnienie: string;
     komentarz: string;
     odpowiedzi: Record<string, string>;
   } | null;
@@ -100,8 +101,8 @@ export async function formularzDla(db: Db, projektId: string, email: string, now
   const pytaniaOsob = wszystkiePytania.filter((pt) => pt.czlonekId !== null && ocenianiId.has(pt.czlonekId));
   const pytaniaKoncowe = wszystkiePytania.filter((pt) => pt.czlonekId === null);
 
-  const [formularz] = await db.query<{ id: string; wyroznienie_id: string | null; komentarz: string | null }>(
-    "select id, wyroznienie_id, komentarz from sm_formularze where projekt_id = $1 and miesiac = $2 and oceniajacy_id = $3",
+  const [formularz] = await db.query<{ id: string; wyroznienie_id: string | null; wyroznienie_uzasadnienie: string | null; komentarz: string | null }>(
+    "select id, wyroznienie_id, wyroznienie_uzasadnienie, komentarz from sm_formularze where projekt_id = $1 and miesiac = $2 and oceniajacy_id = $3",
     [projektId, miesiac, ja.id],
   );
 
@@ -128,6 +129,7 @@ export async function formularzDla(db: Db, projektId: string, email: string, now
     zapisane = {
       oceny,
       wyroznienieId: formularz.wyroznienie_id,
+      wyroznienieUzasadnienie: formularz.wyroznienie_uzasadnienie ?? "",
       komentarz: formularz.komentarz ?? "",
       odpowiedzi,
     };
@@ -150,11 +152,14 @@ export async function formularzDla(db: Db, projektId: string, email: string, now
 export interface ZgloszenieOcen {
   oceny: { ocenianyId: string; ocena: number; uzasadnienie: string }[];
   wyroznienieId: string | null;
+  /** Dlaczego ta osoba dostaje wyróżnienie - obowiązkowe przy wyróżnieniu (akcja wyslijOceny). */
+  wyroznienieUzasadnienie?: string;
   komentarz: string;
   odpowiedzi: { pytanieId: string; ocenianyId: string | null; odpowiedz: string }[];
 }
 
-type BladZapisu = "zamkniete" | "nie_oceniasz" | "zla_lista" | "zla_ocena";
+// "juz_oddane" - formularz oddaje się raz, bez poprawiania (uwagi z 15.12.2026).
+type BladZapisu = "zamkniete" | "nie_oceniasz" | "zla_lista" | "zla_ocena" | "juz_oddane";
 
 export async function zapiszFormularz(
   db: Db,
@@ -204,6 +209,8 @@ export async function zapiszFormularz(
   }
 
   if (z.komentarz.length > LIMIT_TEKSTU) return { ok: false, blad: "zla_ocena" };
+  const uzasadnienieWyroznienia = z.wyroznienieUzasadnienie ?? "";
+  if (uzasadnienieWyroznienia.length > LIMIT_TEKSTU) return { ok: false, blad: "zla_ocena" };
 
   const pytaniaProjektu = await pytania(db, projektId);
   const pytaniaPoId = new Map(pytaniaProjektu.map((pt) => [pt.id, pt]));
@@ -237,16 +244,17 @@ export async function zapiszFormularz(
     }
   }
 
-  await db.transaction(async (tx) => {
+  // Formularz oddaje się raz: drugi zapis (także dwa kliknięcia naraz) nie
+  // nadpisuje pierwszego - `on conflict do nothing` nie zwróci wiersza.
+  const zapisano = await db.transaction(async (tx) => {
     const [formularz] = await tx.query<{ id: string }>(
-      `insert into sm_formularze (projekt_id, miesiac, oceniajacy_id, wyroznienie_id, komentarz, wyslano_o)
-       values ($1, $2, $3, $4, $5, $6)
-       on conflict (projekt_id, miesiac, oceniajacy_id)
-       do update set wyroznienie_id = excluded.wyroznienie_id, komentarz = excluded.komentarz, wyslano_o = excluded.wyslano_o
+      `insert into sm_formularze (projekt_id, miesiac, oceniajacy_id, wyroznienie_id, wyroznienie_uzasadnienie, komentarz, wyslano_o)
+       values ($1, $2, $3, $4, $5, $6, $7)
+       on conflict (projekt_id, miesiac, oceniajacy_id) do nothing
        returning id`,
-      [projektId, miesiac, ja.id, z.wyroznienieId, z.komentarz.trim(), now],
+      [projektId, miesiac, ja.id, z.wyroznienieId, z.wyroznienieId ? uzasadnienieWyroznienia.trim() : null, z.komentarz.trim(), now],
     );
-    if (!formularz) throw new Error("zapiszFormularz: upsert nie zwrócił id");
+    if (!formularz) return false;
 
     await tx.query("delete from sm_oceny where formularz_id = $1", [formularz.id]);
     for (const o of z.oceny) {
@@ -265,9 +273,10 @@ export async function zapiszFormularz(
         [formularz.id, odp.pytanieId, pyt?.tresc ?? "", odp.odpowiedz.trim(), odp.ocenianyId],
       );
     }
+    return true;
   });
 
-  return { ok: true };
+  return zapisano ? { ok: true } : { ok: false, blad: "juz_oddane" };
 }
 
 export async function statusOddania(

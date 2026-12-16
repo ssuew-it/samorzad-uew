@@ -168,7 +168,7 @@ describe("zapiszFormularz", () => {
     expect(wynik).toEqual({ ok: true });
   });
 
-  it("dwukrotny zapis -> jeden wiersz w sm_formularze, oceny z drugiego zapisu", async () => {
+  it("drugi zapis -> juz_oddane, zostaje pierwszy formularz (od 15.12.2026 bez poprawiania)", async () => {
     await zapiszFormularz(db, ids.mosty.projektId, "team1@samorzad.ue.wroc.pl", zgloszenieZaTeam1(pelnaListaTeam1()), OTWARTE);
 
     const drugiRaz: ZgloszenieOcen["oceny"] = [
@@ -178,14 +178,13 @@ describe("zapiszFormularz", () => {
     ];
     const wynik = await zapiszFormularz(db, ids.mosty.projektId, "team1@samorzad.ue.wroc.pl", zgloszenieZaTeam1(drugiRaz), OTWARTE);
 
-    expect(wynik).toEqual({ ok: true });
+    expect(wynik).toEqual({ ok: false, blad: "juz_oddane" });
 
     const formularze = await db.query("select * from sm_formularze");
     expect(formularze).toHaveLength(1);
 
     const widok = await formularzDla(db, ids.mosty.projektId, "team1@samorzad.ue.wroc.pl", OTWARTE);
-    expect(widok?.zapisane?.oceny[ids.mosty.kg]).toEqual({ ocena: 5, uzasadnienie: "poprawka" });
-    expect(widok?.zapisane?.oceny[ids.mosty.czLogistyka]).toEqual({ ocena: 10, uzasadnienie: "" });
+    expect(widok?.zapisane?.oceny[ids.mosty.kg]?.ocena).not.toBe(5);
   });
 
   it("osoba, która nie ocenia w tym projekcie w tym miesiącu -> nie_oceniasz", async () => {

@@ -11,9 +11,10 @@ type Ton = "blad" | "uwaga" | "info";
 /**
  * Wyniki jednego miesiąca jak w arkuszu: tabela (osoba, funkcja, średnia,
  * punkty dodatkowe, mnożnik, wynik, uwagi), pod nią rozwijane oceny
- * z uzasadnieniami i odpowiedziami o każdej osobie, komentarze i pytania na
- * koniec. `pelny` (projektowiec, superadmin) pokazuje, kto wystawił ocenę;
- * widok KG dostaje dane już bez autorów (`wynikiDlaKoordynatora`) i tu ich nie szuka.
+ * z uzasadnieniami, odpowiedziami i wyróżnieniami każdej osoby, komentarze i
+ * pytania na koniec. `pelny` (projektowiec, superadmin) - wszystko.
+ * Widok koordynatora (KG, Wice; `pelny={false}`, od 15.12.2026): bez tabeli
+ * i bez liczb - tylko oceny z uzasadnieniami i tym, kto je wystawił.
  * Komponent serwerowy - do przeglądarki idzie tylko gotowy HTML, bez adresów.
  * `poTabeli` - miejsce zaraz pod tabelą (w panelu: przeliczenie i historia).
  */
@@ -45,60 +46,62 @@ export async function WynikiMiesiaca({
 
   return (
     <>
-      <div className={styles.tableWrap} role="region" aria-label={t("wyniki.tabela")} tabIndex={0}>
-        <table className={styles.table}>
-          <caption className="sr-only">{t("wyniki.tabela")}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t("wyniki.kolumny.osoba")}</th>
-              <th scope="col">{t("wyniki.kolumny.funkcja")}</th>
-              <th scope="col" className={styles.num}>
-                {t("wyniki.kolumny.srednia")}
-              </th>
-              <th scope="col" className={styles.num}>
-                {t("wyniki.kolumny.punkty")}
-              </th>
-              <th scope="col" className={styles.num}>
-                {t("wyniki.kolumny.mnoznik")}
-              </th>
-              <th scope="col" className={styles.num}>
-                {t("wyniki.kolumny.wynik")}
-              </th>
-              <th scope="col">{t("wyniki.kolumny.uwagi")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {wyniki.wiersze.map((w) => {
-              const uwagi = oznaczenia(w);
-              return (
-                <tr key={w.czlonek.id}>
-                  <th scope="row">{w.czlonek.imieNazwisko}</th>
-                  <td>{funkcja(w.czlonek)}</td>
-                  <td className={styles.num}>{w.wynik.srednia === null ? kreska : liczba2(w.wynik.srednia, jezyk)}</td>
-                  <td className={styles.num}>{liczbaKrotka(w.wynik.punktyDodatkowe, jezyk)}</td>
-                  <td className={styles.num}>{w.wynik.mnoznik === null ? kreska : liczbaMnoznika(w.wynik.mnoznik, jezyk)}</td>
-                  <td className={`${styles.num} ${styles.result}`}>{w.wynik.wynik === null ? kreska : liczba2(w.wynik.wynik, jezyk)}</td>
-                  <td>
-                    {uwagi.length > 0 && (
-                      <ul className={styles.marks}>
-                        {uwagi.map((u) => (
-                          <li key={u.tekst} className={styles.mark} data-ton={u.ton}>
-                            {u.tekst}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      {poTabeli}
+      {pelny && (
+        <div className={styles.tableWrap} role="region" aria-label={t("wyniki.tabela")} tabIndex={0}>
+          <table className={styles.table}>
+            <caption className="sr-only">{t("wyniki.tabela")}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t("wyniki.kolumny.osoba")}</th>
+                <th scope="col">{t("wyniki.kolumny.funkcja")}</th>
+                <th scope="col" className={styles.num}>
+                  {t("wyniki.kolumny.srednia")}
+                </th>
+                <th scope="col" className={styles.num}>
+                  {t("wyniki.kolumny.punkty")}
+                </th>
+                <th scope="col" className={styles.num}>
+                  {t("wyniki.kolumny.mnoznik")}
+                </th>
+                <th scope="col" className={styles.num}>
+                  {t("wyniki.kolumny.wynik")}
+                </th>
+                <th scope="col">{t("wyniki.kolumny.uwagi")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {wyniki.wiersze.map((w) => {
+                const uwagi = oznaczenia(w);
+                return (
+                  <tr key={w.czlonek.id}>
+                    <th scope="row">{w.czlonek.imieNazwisko}</th>
+                    <td>{funkcja(w.czlonek)}</td>
+                    <td className={styles.num}>{w.wynik.srednia === null ? kreska : liczba2(w.wynik.srednia, jezyk)}</td>
+                    <td className={styles.num}>{liczbaKrotka(w.wynik.punktyDodatkowe, jezyk)}</td>
+                    <td className={styles.num}>{w.wynik.mnoznik === null ? kreska : liczbaMnoznika(w.wynik.mnoznik, jezyk)}</td>
+                    <td className={`${styles.num} ${styles.result}`}>{w.wynik.wynik === null ? kreska : liczba2(w.wynik.wynik, jezyk)}</td>
+                    <td>
+                      {uwagi.length > 0 && (
+                        <ul className={styles.marks}>
+                          {uwagi.map((u) => (
+                            <li key={u.tekst} className={styles.mark} data-ton={u.ton}>
+                              {u.tekst}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {pelny && poTabeli}
 
-      <h3 className={styles.subheading}>{t("wyniki.szczegolyHeading")}</h3>
-      <p className={styles.muted}>{t("wyniki.szczegolyLead")}</p>
+      <h3 className={styles.subheading}>{t(pelny ? "wyniki.szczegolyHeading" : "wyniki.szczegolyHeadingKoordynator")}</h3>
+      <p className={styles.muted}>{t(pelny ? "wyniki.szczegolyLead" : "wyniki.szczegolyLeadKoordynator")}</p>
       <ul className={styles.detailsList}>
         {wyniki.wiersze.map((w) => (
           <li key={w.czlonek.id}>
@@ -119,7 +122,7 @@ export async function WynikiMiesiaca({
                           {o.ocena}
                         </span>
                         <div className={styles.ratingWho}>
-                          {pelny && o.od && (
+                          {o.od && (
                             <span>
                               {o.od.imieNazwisko} <span className={styles.summaryMeta}>{funkcja(o.od)}</span>
                             </span>
@@ -145,31 +148,50 @@ export async function WynikiMiesiaca({
                     <PytaniaIOdpowiedzi lista={w.odpowiedzi} pelny={pelny} />
                   </div>
                 )}
+                {w.wyroznienia.length > 0 && (
+                  <div>
+                    <h4 className={styles.barLabel}>{t("wyniki.wyroznienia")}</h4>
+                    <ul className={styles.qaAnswers}>
+                      {w.wyroznienia.map((x, i) => (
+                        <li key={i}>
+                          <p className={styles.ratingText} data-pusto={x.uzasadnienie ? undefined : ""}>
+                            {x.uzasadnienie || t("wyniki.bezUzasadnienia")}
+                          </p>
+                          {x.od && <p className={styles.summaryMeta}>{x.od.imieNazwisko}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             </details>
           </li>
         ))}
       </ul>
 
-      <h3 className={styles.subheading}>{t("wyniki.komentarze")}</h3>
-      {wyniki.komentarze.length === 0 ? (
-        <p className={styles.muted}>{t("wyniki.komentarzePusto")}</p>
-      ) : (
-        <ul className={styles.qa}>
-          {wyniki.komentarze.map((k, i) => (
-            <li key={i}>
-              <p className={styles.ratingText}>{k.tekst}</p>
-              {pelny && k.od && <p className={styles.summaryMeta}>{k.od.imieNazwisko}</p>}
-            </li>
-          ))}
-        </ul>
-      )}
+      {pelny && (
+        <>
+          <h3 className={styles.subheading}>{t("wyniki.komentarze")}</h3>
+          {wyniki.komentarze.length === 0 ? (
+            <p className={styles.muted}>{t("wyniki.komentarzePusto")}</p>
+          ) : (
+            <ul className={styles.qa}>
+              {wyniki.komentarze.map((k, i) => (
+                <li key={i}>
+                  <p className={styles.ratingText}>{k.tekst}</p>
+                  {pelny && k.od && <p className={styles.summaryMeta}>{k.od.imieNazwisko}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
 
-      <h3 className={styles.subheading}>{t("wyniki.sondaz")}</h3>
-      {wyniki.sondaz.length === 0 ? (
-        <p className={styles.muted}>{t("wyniki.sondazPusto")}</p>
-      ) : (
-        <PytaniaIOdpowiedzi lista={wyniki.sondaz} pelny={pelny} />
+          <h3 className={styles.subheading}>{t("wyniki.sondaz")}</h3>
+          {wyniki.sondaz.length === 0 ? (
+            <p className={styles.muted}>{t("wyniki.sondazPusto")}</p>
+          ) : (
+            <PytaniaIOdpowiedzi lista={wyniki.sondaz} pelny={pelny} />
+          )}
+        </>
       )}
     </>
   );

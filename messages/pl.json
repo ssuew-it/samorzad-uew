@@ -5758,7 +5758,7 @@
     "ogLabel": "Strefa Działacza",
     "heroTitle": "Oceny miesięczne",
     "heroLead": "Co miesiąc oceniasz osoby, z którymi pracujesz w projekcie. Oceny za poprzedni miesiąc oddajesz od 1. do 5. dnia miesiąca i do tego czasu możesz je poprawiać.",
-    "privacy": "Oceny przechowujemy w bazie danych w Unii Europejskiej. Widzą je tylko projektowiec, Koordynator projektu i administrator Strefy - osoba oceniana ich nie widzi.",
+    "privacy": "Oceny przechowujemy w bazie danych w Unii Europejskiej. Widzą je projektowiec i administrator Strefy, a Koordynator Generalny i Wicekoordynator widzą oceny i uzasadnienia pozostałych osób razem z imieniem i nazwiskiem tego, kto je wystawił. Osoba oceniana ich nie widzi.",
     "notConfigured": "System ocen nie jest jeszcze włączony.",
     "lista": {
       "heading": "Twoje oceny",
@@ -5794,15 +5794,14 @@
       "brakOceny": "Brakuje oceny od 0 do 10.",
       "brakOcenSuma": "Uzupełnij jeszcze ocenę albo uzasadnienie przy:",
       "wyroznienie": "Wyróżnienie miesiąca (nieobowiązkowe)",
-      "wyroznienieHint": "Jedna osoba z tego formularza. Wyróżnienie dodaje jej 2 punkty.",
+      "wyroznienieHint": "Jedna osoba z tego formularza. Jeśli kogoś wyróżniasz, napisz dlaczego.",
       "bezWyroznienia": "Bez wyróżnienia",
       "pytaniaKoncowe": "Pytania na koniec",
       "pytaniaKoncoweHint": "Odpowiedzi nie wpływają na punkty.",
       "komentarz": "Dodatkowy komentarz (nieobowiązkowy)",
       "wyslij": "Wyślij oceny",
-      "zapiszZmiany": "Zapisz zmiany",
       "wysylam": "Wysyłam…",
-      "oddane": "Oceny oddane - możesz je poprawić do {termin}.",
+      "oddane": "Oceny oddane. Po wysłaniu nie można ich już zmienić.",
       "zamknieteOddane": "Okno ocen zamknęło się {termin}. Tak wyglądają Twoje oddane oceny.",
       "zamknieteNieoddane": "Okno ocen zamknęło się {termin}. Za ten miesiąc ocen nie oddano.",
       "bledy": {
@@ -5813,10 +5812,15 @@
         "unauthorized": "Twoja sesja wygasła. Zaloguj się ponownie w Strefie Działacza i oddaj oceny jeszcze raz.",
         "not_configured": "System ocen nie jest jeszcze włączony.",
         "error": "Nie udało się zapisać ocen. Spróbuj ponownie za chwilę.",
-        "brak_uzasadnienia": "Przy każdej ocenie potrzebne jest uzasadnienie (co najmniej {min} znaków)."
+        "brak_uzasadnienia": "Przy każdej ocenie potrzebne jest uzasadnienie (co najmniej {min} znaków).",
+        "juz_oddane": "Oceny w tym formularzu są już oddane i nie można ich zmienić.",
+        "brak_uzasadnienia_wyroznienia": "Wyróżnienie wymaga uzasadnienia (co najmniej {min} znaków)."
       },
       "brakUzasadnienia": "Napisz uzasadnienie oceny, co najmniej {min} znaków.",
-      "licznikUzasadnienia": "{n} / {min} znaków"
+      "licznikUzasadnienia": "{n} / {min} znaków",
+      "wyroznienieUzasadnienie": "Dlaczego wyróżniasz tę osobę? (obowiązkowe)",
+      "brakUzasadnieniaWyroznienia": "Napisz, dlaczego wyróżniasz tę osobę, co najmniej {min} znaków.",
+      "przedWyslaniem": "Po wysłaniu ocen nie można już zmienić - sprawdź je przed kliknięciem."
     },
     "skale": {
       "male": "Małe",
@@ -5914,7 +5918,10 @@
         "zle_dane": "Nie udało się przeliczyć - niepoprawny projekt albo miesiąc.",
         "okno_niezamkniete": "Okno ocen za ten miesiąc jeszcze się nie zamknęło. Wyniki policzysz po jego zamknięciu."
       },
-      "poZamknieciuTestowej": "Wyniki policzą się po zamknięciu rundy testowej."
+      "poZamknieciuTestowej": "Wyniki policzą się po zamknięciu rundy testowej.",
+      "wyroznienia": "Wyróżnienia",
+      "szczegolyHeadingKoordynator": "Oceny",
+      "szczegolyLeadKoordynator": "Rozwiń osobę, żeby zobaczyć jej oceny, uzasadnienia i to, kto je wystawił."
     },
     "status": {
       "przed": "Okno ocen za {miesiac} otworzy się {data}.",
@@ -6058,7 +6065,7 @@
     "kg": {
       "metaTitle": "Wyniki projektu",
       "lead": "Wyniki za {miesiac}.",
-      "prywatnosc": "Twojego wiersza tu nie ma, a przy ocenach nie pokazujemy, kto je wystawił.",
+      "prywatnosc": "Twojego wiersza tu nie ma. Przy każdej ocenie widać, kto ją wystawił.",
       "niePoliczone": "Wyniki za ten miesiąc nie są jeszcze policzone.",
       "link": "Wyniki projektu",
       "powrot": "Wszystkie oceny"

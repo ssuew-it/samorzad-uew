@@ -173,7 +173,7 @@ export function mailOtwarcie(p: DoOceniajacego): Mail {
     tresc: [
       ...(p.testowa ? [TEST_NOTKA] : []),
       `Rusza ocena za ${nazwa} w projekcie „${p.projekt}”. ${zakres} i krótko ją uzasadniasz (co najmniej ${MIN_UZASADNIENIA} znaków). Formularz czeka w Strefie Działacza do ${termin}.`,
-      `Oceny możesz poprawiać do końca okna. ${kara(p.zewnetrzny === true)}`,
+      `Formularz oddajesz raz - po wysłaniu ocen nie można już zmienić. ${kara(p.zewnetrzny === true)}`,
       STOPKA,
     ].join("\n\n"),
     link: LINK_OCENY,

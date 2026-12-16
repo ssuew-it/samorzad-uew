@@ -81,14 +81,16 @@ async function FormularzPage({ params }: Props) {
     brakOcenSuma: t("form.brakOcenSuma"),
     wyroznienie: t("form.wyroznienie"),
     wyroznienieHint: t("form.wyroznienieHint"),
+    wyroznienieUzasadnienie: t("form.wyroznienieUzasadnienie"),
+    brakUzasadnieniaWyroznienia: t("form.brakUzasadnieniaWyroznienia", { min: MIN_UZASADNIENIA }),
+    przedWyslaniem: t("form.przedWyslaniem"),
     bezWyroznienia: t("form.bezWyroznienia"),
     pytaniaKoncowe: t("form.pytaniaKoncowe"),
     pytaniaKoncoweHint: t("form.pytaniaKoncoweHint"),
     komentarz: t("form.komentarz"),
     wyslij: t("form.wyslij"),
-    zapiszZmiany: t("form.zapiszZmiany"),
     wysylam: t("form.wysylam"),
-    oddane: t("form.oddane", { termin }),
+    oddane: t("form.oddane"),
     zamkniete: f.testowa
       ? t(f.zapisane ? "test.zamknietaOddane" : "test.zamknietaNieoddane")
       : f.zapisane
@@ -100,6 +102,8 @@ async function FormularzPage({ params }: Props) {
       zla_lista: t("form.bledy.zla_lista"),
       zla_ocena: t("form.bledy.zla_ocena"),
       brak_uzasadnienia: t("form.bledy.brak_uzasadnienia", { min: MIN_UZASADNIENIA }),
+      brak_uzasadnienia_wyroznienia: t("form.bledy.brak_uzasadnienia_wyroznienia", { min: MIN_UZASADNIENIA }),
+      juz_oddane: t("form.bledy.juz_oddane"),
       unauthorized: t("form.bledy.unauthorized"),
       not_configured: t("form.bledy.not_configured"),
       error: t("form.bledy.error"),

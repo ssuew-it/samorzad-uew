@@ -258,13 +258,17 @@ Strefa Działacza → **System motywacyjny** (rola „projekty” albo superadmi
   liczą się do punktów. Zmienisz je poza oknem ocen.
 - **Okno:** 1-5 dnia miesiąca za poprzedni miesiąc. Maile wychodzą same
   (otwarcie, przypomnienie 4. dnia); w trakcie okna możesz kliknąć „Przypomnij
-  teraz”. Wyniki liczą się same po zamknięciu okna; po poprawce składu użyj
+  teraz”. Formularz oddaje się raz - po wysłaniu nie da się go poprawić.
+  Wyniki liczą się same po zamknięciu okna; po poprawce składu użyj
   „Przelicz miesiąc ponownie” (każde przeliczenie zostaje w historii).
 - **Uzasadnienie oceny** jest obowiązkowe: co najmniej 20 znaków przy każdej
-  ocenie (formularz pokazuje licznik).
-- **Kto widzi wyniki:** projektowiec i superadmin - wszystko; Koordynator
-  Generalny i Wicekoordynator - wyniki projektu bez swojego wiersza i bez
-  nazwisk oceniających; oceniani nie widzą nic.
+  ocenie (formularz pokazuje licznik). Wyróżnienie też wymaga uzasadnienia
+  („Dlaczego wyróżniasz”) - widzisz je w wynikach przy wyróżnionej osobie.
+- **Kto widzi wyniki:** projektowiec i superadmin - wszystko i mail z
+  wynikami po zamknięciu okna; Koordynator Generalny i Wicekoordynator - w
+  Strefie tylko oceny i uzasadnienia pozostałych osób RAZEM z tym, kto je
+  wystawił (bez swojego wiersza, bez średnich, mnożnika i punktów; bez maila);
+  oceniani nie widzą nic.
 - **Runda testowa** (sekcja w panelu projektu): otwiera okno ocen za bieżący
   miesiąc od razu, z mailami „[TEST]” do prawdziwego składu. „Zamknij rundę i
   policz wyniki” liczy wyniki i wysyła maile z wynikami „[TEST]”, a „Usuń

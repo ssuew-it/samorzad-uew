@@ -44,10 +44,10 @@ import type { Db } from "./db";
 import { akcjeCrona, biezaceOkno, miesiaceProjektu, wynikiDostepne, type AkcjaCrona } from "./kalendarz";
 import { imieZ, LIMIT_CZASU_MS, mailOtwarcie, mailPrzypomnienie, mailWyniki, type Mail, type Mailer } from "./powiadomienia";
 import { statusOddania } from "./repo-oceny";
-import { listaProjektow, skladProjektu, type Projekt } from "./repo-projekty";
+import { listaProjektow, type Projekt } from "./repo-projekty";
 import { policzIZapisz } from "./repo-wyniki";
 import { wyczyscRundyPrzedOknem } from "./runda-testowa";
-import { aktywniWMiesiacu, kogoOcenia, widziWyniki, type Czlonek, type Funkcja, type Miesiac } from "./zasady";
+import { kogoOcenia, type Czlonek, type Funkcja, type Miesiac } from "./zasady";
 
 /** Kto podpisuje przeliczenia zrobione przez cron w historii (`sm_przeliczenia.kto`). */
 export const KTO_CRON = "cron";
@@ -164,10 +164,12 @@ export function adresyPrzypomnienia(db: Db, projektId: string, m: Miesiac): Prom
   return oceniajacy(db, projektId, m, true);
 }
 
-/** Mail z wynikami: projektowiec (autor projektu) i koordynatorzy (KG, Wice) aktywni w miesiącu; ten sam adres raz (wersja projektowca). */
+/**
+ * Mail z wynikami: tylko projektowiec (autor projektu). Od 15.12.2026 KG i Wice
+ * nie dostają maila - wyniki (okrojone) zobaczą w Strefie, jeśli zajrzą.
+ */
 export async function maileWynikow(db: Db, p: Projekt, m: Miesiac, testowa = false): Promise<Mail[]> {
   const [wiersz] = await db.query<{ utworzono_przez: string }>("select utworzono_przez from sm_projekty where id = $1", [p.id]);
-  const kg = aktywniWMiesiacu(await skladProjektu(db, p.id), m).filter((c) => widziWyniki(c.funkcja));
 
   const maile: Mail[] = [];
   const widziane = new Set<string>();
@@ -179,7 +181,6 @@ export async function maileWynikow(db: Db, p: Projekt, m: Miesiac, testowa = fal
     maile.push(mailWyniki({ do: czysty, projekt: p.nazwa, projektId: p.id, miesiac: m, odbiorca, imie, testowa }));
   };
   dodaj(wiersz?.utworzono_przez, "projektowiec");
-  for (const c of kg) dodaj(c.email, "kg", imieZ(c.imieNazwisko));
   return maile;
 }
 

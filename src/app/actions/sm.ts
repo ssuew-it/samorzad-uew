@@ -101,7 +101,7 @@ function jakoLiczbaCalkowita(v: string): number | null {
 
 export type WyslijOcenyResult =
   | { status: "ok" }
-  | { status: "zamkniete" | "nie_oceniasz" | "zla_lista" | "zla_ocena" | "brak_uzasadnienia" }
+  | { status: "zamkniete" | "nie_oceniasz" | "zla_lista" | "zla_ocena" | "brak_uzasadnienia" | "brak_uzasadnienia_wyroznienia" | "juz_oddane" }
   | { status: "unauthorized" | "not_configured" | "error" };
 
 export async function wyslijOceny(projektId: string, z: ZgloszenieOcen): Promise<WyslijOcenyResult> {
@@ -117,6 +117,10 @@ export async function wyslijOceny(projektId: string, z: ZgloszenieOcen): Promise
     // Uzasadnienie obowiązkowe (od 14.12.2026) - pilnujemy go tu, przy wejściu
     // od osoby oceniającej; repozytorium przyjmuje też oceny z importu i testów.
     if (zgloszenie.oceny.some((o) => o.uzasadnienie.trim().length < MIN_UZASADNIENIA)) return { status: "brak_uzasadnienia" };
+    // Wyróżnienie też wymaga uzasadnienia (uwagi z 15.12.2026).
+    if (zgloszenie.wyroznienieId && (zgloszenie.wyroznienieUzasadnienie ?? "").trim().length < MIN_UZASADNIENIA) {
+      return { status: "brak_uzasadnienia_wyroznienia" };
+    }
 
     if (!jestUuid(projektId)) return { status: "zla_lista" };
 

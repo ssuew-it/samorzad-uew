@@ -5758,7 +5758,7 @@
     "ogLabel": "Members area",
     "heroTitle": "Monthly ratings",
     "heroLead": "Each month you rate the people you work with on a project. Ratings for the previous month are open from the 1st to the 5th of the month, and you can change them until then.",
-    "privacy": "We store ratings in a database in the European Union. Only the projects officer, the project Coordinator and the Members area administrator can see them - the person being rated cannot.",
+    "privacy": "Ratings are stored in a database in the European Union. The project lead and the Zone administrator can see them, and the Project Coordinator and Vice-coordinator see the ratings and justifications of other people together with the name of whoever gave them. The person being rated cannot see them.",
     "notConfigured": "The rating system is not switched on yet.",
     "lista": {
       "heading": "Your ratings",
@@ -5794,15 +5794,14 @@
       "brakOceny": "A rating from 0 to 10 is missing.",
       "brakOcenSuma": "A rating or justification is still missing for:",
       "wyroznienie": "Distinction of the month (optional)",
-      "wyroznienieHint": "One person from this form. A distinction adds 2 points.",
+      "wyroznienieHint": "One person from this form. If you choose someone, say why.",
       "bezWyroznienia": "No distinction",
       "pytaniaKoncowe": "Final questions",
       "pytaniaKoncoweHint": "Answers do not affect points.",
       "komentarz": "Additional comment (optional)",
       "wyslij": "Submit ratings",
-      "zapiszZmiany": "Save changes",
       "wysylam": "Sending…",
-      "oddane": "Ratings submitted - you can change them until {termin}.",
+      "oddane": "Ratings submitted. They can no longer be changed.",
       "zamknieteOddane": "The rating window closed on {termin}. These are the ratings you submitted.",
       "zamknieteNieoddane": "The rating window closed on {termin}. No ratings were submitted for this month.",
       "bledy": {
@@ -5813,10 +5812,15 @@
         "unauthorized": "Your session has expired. Sign in again in the Members area and submit your ratings again.",
         "not_configured": "The rating system is not switched on yet.",
         "error": "Your ratings could not be saved. Please try again in a moment.",
-        "brak_uzasadnienia": "Every rating needs a justification (at least {min} characters)."
+        "brak_uzasadnienia": "Every rating needs a justification (at least {min} characters).",
+        "juz_oddane": "The ratings in this form have already been submitted and cannot be changed.",
+        "brak_uzasadnienia_wyroznienia": "A distinction needs a justification (at least {min} characters)."
       },
       "brakUzasadnienia": "Write a justification for this rating, at least {min} characters.",
-      "licznikUzasadnienia": "{n} / {min} characters"
+      "licznikUzasadnienia": "{n} / {min} characters",
+      "wyroznienieUzasadnienie": "Why are you choosing this person? (required)",
+      "brakUzasadnieniaWyroznienia": "Write why you are choosing this person, at least {min} characters.",
+      "przedWyslaniem": "Ratings cannot be changed once sent - check them before you submit."
     },
     "skale": {
       "male": "Small",
@@ -5914,7 +5918,10 @@
         "zle_dane": "Could not recalculate - invalid project or month.",
         "okno_niezamkniete": "The rating window for this month has not closed yet. You can calculate the results after it closes."
       },
-      "poZamknieciuTestowej": "Results will be calculated when the test round is closed."
+      "poZamknieciuTestowej": "Results will be calculated when the test round is closed.",
+      "wyroznienia": "Distinctions",
+      "szczegolyHeadingKoordynator": "Ratings",
+      "szczegolyLeadKoordynator": "Expand a person to see their ratings, the justifications and who gave them."
     },
     "status": {
       "przed": "The rating window for {miesiac} opens on {data}.",
@@ -6058,7 +6065,7 @@
     "kg": {
       "metaTitle": "Project results",
       "lead": "Results for {miesiac}.",
-      "prywatnosc": "Your own row is not shown here, and the ratings do not show who gave them.",
+      "prywatnosc": "Your own row is not shown here. Each rating shows who gave it.",
       "niePoliczone": "Results for this month have not been calculated yet.",
       "link": "Project results",
       "powrot": "All ratings"

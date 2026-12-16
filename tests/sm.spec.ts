@@ -134,8 +134,17 @@ test("brak oceny jednej osoby: błąd przy polu i nic nie zapisane; potem zapis 
   await osoba(page, "Celina Logistyczna").getByLabel(/Uzasadnienie/).fill("Świetnie poprowadziła logistykę wyjazdu.");
   await page.getByLabel(/Wyróżnienie miesiąca/).selectOption({ label: "Celina Logistyczna" });
   await page.getByLabel(/Dodatkowy komentarz/).fill("Dobry miesiąc.");
+  // Wyróżnienie wymaga uzasadnienia (od 15.12.2026): bez niego błąd i fokus na polu.
   await page.getByRole("button", { name: "Wyślij oceny" }).click();
-  await expect(page.getByRole("status").filter({ hasText: /Oceny oddane - możesz je poprawić do 5\sstycznia\s2027,\s23:59/ })).toBeVisible();
+  const dlaczego = page.getByLabel(/Dlaczego wyróżniasz/);
+  await expect(dlaczego).toBeFocused();
+  await expect(page.getByRole("alert").filter({ hasText: /Napisz, dlaczego wyróżniasz/ })).toBeVisible();
+  await dlaczego.fill("Sama poprowadziła cały wyjazd integracyjny.");
+  await expect(page.getByText(/Po wysłaniu ocen nie można już zmienić/)).toBeVisible();
+  await page.getByRole("button", { name: "Wyślij oceny" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /Oceny oddane\. Po wysłaniu nie można ich już zmienić\./ })).toBeVisible();
+  // Formularz oddaje się raz: bez przycisku i bez edycji.
+  await expect(page.getByRole("button", { name: "Wyślij oceny" })).toHaveCount(0);
 
   await page.reload();
   await expect(osoba(page, "Anna Koordynatorska").getByRole("radio", { name: "8", exact: true })).toBeChecked();
@@ -144,6 +153,9 @@ test("brak oceny jednej osoby: błąd przy polu i nic nie zapisane; potem zapis 
   await expect(osoba(page, "Anna Koordynatorska").getByLabel(/Uzasadnienie/)).toHaveValue("Trzyma cały harmonogram w ryzach.");
   await expect(page.getByLabel(/Wyróżnienie miesiąca/)).toHaveValue(ids.mosty.czLogistyka);
   await expect(page.getByLabel(/Dodatkowy komentarz/)).toHaveValue("Dobry miesiąc.");
+  await expect(page.getByLabel(/Dlaczego wyróżniasz/)).toHaveValue("Sama poprowadziła cały wyjazd integracyjny.");
+  await expect(osoba(page, "Anna Koordynatorska").getByRole("radio", { name: "8", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Wyślij oceny" })).toHaveCount(0);
 
   await page.goto("/pl/strefa-dzialacza/oceny");
   await expect(page.getByRole("listitem").filter({ hasText: "Mosty Ekonomiczne" })).toContainText("Oddane");
@@ -329,7 +341,7 @@ test("brak formularzy: kara i oceny zastępcze w tabeli", async ({ page, context
   await expect(szczegoly).toContainText("ocena zastępcza 5");
 });
 
-test("KG widzi wyniki bez swojego wiersza i bez nazwisk oceniających; inni dostają 404", async ({ page, context, request }) => {
+test("KG widzi oceny bez swojego wiersza, z autorami i bez liczb; inni dostają 404", async ({ page, context, request }) => {
   await seed(request, { ocenyDniAdaptacyjne: true });
   await zaloguj(context, SUPERADMIN, PO_ZAMKNIECIU);
   await przeliczGrudzien(page, ids.dniAdaptacyjne.projektId);
@@ -339,10 +351,11 @@ test("KG widzi wyniki bez swojego wiersza i bez nazwisk oceniających; inni dost
   await page.getByRole("link", { name: /Wyniki projektu Dni Adaptacyjne/ }).click();
   await expect(page).toHaveURL(new RegExp(`/oceny/${ids.dniAdaptacyjne.projektId}/wyniki`));
   const main = page.locator("main");
-  const wynikiKg = sekcja(page, /^Wyniki za/);
-  await expect(wynikiKg.getByRole("row", { name: /Karolina Wicekoordynatorka/ })).toContainText("24,00");
-  await expect(wynikiKg).not.toContainText("Jan Koordynator");
-  await expect(wynikiKg).not.toContainText("Oskar Wiceprzewodniczący");
+  // Od 15.12.2026: bez tabeli i liczb (średnia, mnożnik, wynik), za to z autorami ocen.
+  await expect(main.getByRole("table")).toHaveCount(0);
+  await expect(main).not.toContainText("24,00");
+  await expect(szczegolyOsoby(page, "Jan Koordynator")).toHaveCount(0);
+  await expect(szczegolyOsoby(page, "Oskar Wiceprzewodniczący")).toHaveCount(0);
   await expect(main).not.toContainText("21,76");
   await expect(main).not.toContainText("@samorzad.ue.wroc.pl");
   // Status oddania KG widzi dla wszystkich (bez ocen - samo „kto oddał”).
@@ -353,16 +366,16 @@ test("KG widzi wyniki bez swojego wiersza i bez nazwisk oceniających; inni dost
   await szczegoly.locator("summary").click();
   await expect(szczegoly).toContainText("8");
   for (const oceniajacy of ["Łukasz Programowy", "Maria Logistyczna", "Natalia Programowa"]) {
-    await expect(szczegoly).not.toContainText(oceniajacy);
+    await expect(szczegoly).toContainText(oceniajacy);
   }
 
   // Wicekoordynator (od 14.12.2026) ma ten sam widok: KG widzi, siebie nie.
   await zaloguj(context, "da.wice@samorzad.ue.wroc.pl", PO_ZAMKNIECIU);
   await page.goto("/pl/strefa-dzialacza/oceny");
   await page.getByRole("link", { name: /Wyniki projektu Dni Adaptacyjne/ }).click();
-  const wynikiWice = sekcja(page, /^Wyniki za/);
-  await expect(wynikiWice.getByRole("row", { name: /Jan Koordynator/ })).toContainText("21,76");
-  await expect(wynikiWice).not.toContainText("Karolina Wicekoordynatorka");
+  await expect(szczegolyOsoby(page, "Jan Koordynator")).toHaveCount(1);
+  await expect(szczegolyOsoby(page, "Karolina Wicekoordynatorka")).toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText("21,76");
   await expect(page.locator("main")).not.toContainText("@samorzad.ue.wroc.pl");
 
   const adres = `/pl/strefa-dzialacza/oceny/${ids.dniAdaptacyjne.projektId}/wyniki`;
@@ -552,7 +565,7 @@ test("runda testowa: uruchomienie, formularz, zamknięcie z wynikami i usunięci
     await osoba(page, imie).getByLabel(/Uzasadnienie/).fill("Uzasadnienie oceny z rundy testowej.");
   }
   await page.getByRole("button", { name: "Wyślij oceny" }).click();
-  await expect(page.getByRole("status").filter({ hasText: /Oceny oddane - możesz je poprawić do zamknięcia rundy testowej/ })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /Oceny oddane\./ })).toBeVisible();
 
   // Zamknięcie liczy wyniki rundy, usunięcie kasuje wszystko.
   await zaloguj(context, SUPERADMIN, GRUDZIEN_14);

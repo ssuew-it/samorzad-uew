@@ -24,6 +24,8 @@ export interface WierszWyniku {
   wynik: Wynik;
   oceny: { od: Czlonek | null; ocena: number; uzasadnienie: string; zastepcza: boolean }[];
   odpowiedzi: { pytanie: string; odpowiedz: string; od: Czlonek | null }[];
+  /** Kto wyróżnił tę osobę i dlaczego (od 15.12.2026 uzasadnienie obowiązkowe). */
+  wyroznienia: { od: Czlonek | null; uzasadnienie: string }[];
 }
 
 export interface WynikiProjektu {
@@ -59,55 +61,6 @@ function sortujWiersze(wiersze: WierszWyniku[]): WierszWyniku[] {
 
 function naData(v: unknown): Date {
   return v instanceof Date ? v : new Date(v as string);
-}
-
-// Sortowanie widoku KG: `od` jest już `null`, ale KG zna skład projektu i
-// stałą zasadę kto-kogo-ocenia, więc sama KOLEJNOŚĆ wierszy (dotąd: po roli
-// rater'a, patrz sortujCzlonkow) wystarczyłaby, żeby odgadnąć, która ocena
-// jest od kogo. Dlatego widok KG sortujemy po treści, nie po roli/nazwisku
-// oceniającego.
-// Sort musi być porządkiem CAŁKOWITYM po wszystkich widocznych polach, nie
-// tylko po części z nich - inaczej remis w komparatorze (np. ta sama ocena i
-// to samo uzasadnienie, ale jedna zastępcza, druga nie) wraca do kolejności
-// sprzed sortowania (Array.sort w JS jest stabilny), czyli do kolejności
-// rater'ów - a to właśnie ta kolejność miała zniknąć. Dopiero wpisy
-// IDENTYCZNE na każdym widocznym polu mogą zostać w dowolnej względnej
-// kolejności (zamiana dwóch takich samych niczego nie zdradza).
-function sortujOcenyAnonimowo(
-  oceny: WierszWyniku["oceny"],
-): WierszWyniku["oceny"] {
-  return [...oceny].sort((a, b) => {
-    if (a.ocena !== b.ocena) return b.ocena - a.ocena;
-    const uzasadnienie = a.uzasadnienie.localeCompare(b.uzasadnienie, "pl");
-    if (uzasadnienie !== 0) return uzasadnienie;
-    return Number(a.zastepcza) - Number(b.zastepcza);
-  });
-}
-
-function sortujOdpowiedziAnonimowo(
-  lista: WierszWyniku["odpowiedzi"],
-): WierszWyniku["odpowiedzi"] {
-  return [...lista].sort((a, b) => {
-    const roznica = a.pytanie.localeCompare(b.pytanie, "pl");
-    if (roznica !== 0) return roznica;
-    return a.odpowiedz.localeCompare(b.odpowiedz, "pl");
-  });
-}
-
-function sortujKomentarzeAnonimowo(
-  lista: WynikiProjektu["komentarze"],
-): WynikiProjektu["komentarze"] {
-  return [...lista].sort((a, b) => a.tekst.localeCompare(b.tekst, "pl"));
-}
-
-function sortujSondazAnonimowo(
-  lista: WynikiProjektu["sondaz"],
-): WynikiProjektu["sondaz"] {
-  return [...lista].sort((a, b) => {
-    const roznica = a.pytanie.localeCompare(b.pytanie, "pl");
-    if (roznica !== 0) return roznica;
-    return a.odpowiedz.localeCompare(b.odpowiedz, "pl");
-  });
 }
 
 // ---------------------------------------------------------------------------
@@ -185,7 +138,7 @@ export async function policzIZapisz(db: Db, projektId: string, m: Miesiac, kto: 
 // ---------------------------------------------------------------------------
 
 interface DaneMiesiaca {
-  formularze: { id: string; oceniajacyId: string; wyroznienieId: string | null; komentarz: string }[];
+  formularze: { id: string; oceniajacyId: string; wyroznienieId: string | null; wyroznienieUzasadnienie: string; komentarz: string }[];
   oceny: { oceniajacyId: string; ocenianyId: string; ocena: number; uzasadnienie: string }[];
   odpowiedzi: { oceniajacyId: string; ocenianyId: string | null; pytanie: string; odpowiedz: string }[];
 }
@@ -195,8 +148,9 @@ async function wczytajMiesiac(db: Db, projektId: string, m: Miesiac): Promise<Da
     id: string;
     oceniajacy_id: string;
     wyroznienie_id: string | null;
+    wyroznienie_uzasadnienie: string | null;
     komentarz: string | null;
-  }>("select id, oceniajacy_id, wyroznienie_id, komentarz from sm_formularze where projekt_id = $1 and miesiac = $2", [
+  }>("select id, oceniajacy_id, wyroznienie_id, wyroznienie_uzasadnienie, komentarz from sm_formularze where projekt_id = $1 and miesiac = $2", [
     projektId,
     m,
   ]);
@@ -232,6 +186,7 @@ async function wczytajMiesiac(db: Db, projektId: string, m: Miesiac): Promise<Da
       id: f.id,
       oceniajacyId: f.oceniajacy_id,
       wyroznienieId: f.wyroznienie_id,
+      wyroznienieUzasadnienie: f.wyroznienie_uzasadnienie ?? "",
       komentarz: f.komentarz ?? "",
     })),
     oceny: oceny.map((o) => ({
@@ -329,7 +284,8 @@ function budujWierszWyniku(
     .filter((o) => o.ocenianyId === czlonek.id)
     .map((o) => ({ pytanie: o.pytanie, odpowiedz: o.odpowiedz, od: czlonekMap.get(o.oceniajacyId) ?? null }));
 
-  return { czlonek, wynik: wynikZWiersza(w), oceny, odpowiedzi };
+  // Wyróżnienia dokłada wynikiPelne (potrzebuje całego miesiąca).
+  return { czlonek, wynik: wynikZWiersza(w), oceny, odpowiedzi, wyroznienia: [] };
 }
 
 /**
@@ -360,7 +316,12 @@ export async function wynikiPelne(
 
   const wiersze = sortujWiersze(
     wierszeWynikow.map((w) => budujWierszWyniku(w, aktywni, czlonekMap, dane, przeslaliId)),
-  );
+  ).map((w) => ({
+    ...w,
+    wyroznienia: dane.formularze
+      .filter((f) => f.wyroznienieId === w.czlonek.id)
+      .map((f) => ({ od: czlonekMap.get(f.oceniajacyId) ?? null, uzasadnienie: f.wyroznienieUzasadnienie })),
+  }));
 
   const komentarze = dane.formularze
     .filter((f) => f.komentarz.trim().length > 0)
@@ -381,16 +342,14 @@ export async function wynikiPelne(
 
 /**
  * Widok wyników miesiąca dla koordynatora projektu (KG albo Wicekoordynator,
- * `widziWyniki`): bez własnego wiersza (swoich ocen, uzasadnień i odpowiedzi
- * o sobie koordynator nie widzi - usuwają się razem z jego
- * wierszem), i bez możliwości rozpoznania oceniającego - każde `od` jest
- * `null`, a listy (oceny/odpowiedzi/komentarze/sondaż) są sortowane po
- * TREŚCI, nie po roli/nazwisku oceniającego (inaczej sama kolejność, przy
- * znanej z góry zasadzie kto-kogo-ocenia, zdradzałaby autora oceny).
- * Autoryzacja (czy wywołujący naprawdę jest tym KG) nie jest tu sprawdzana -
- * to robi wywołujący (Task 6); tu tylko kształtujemy dane dla podanego e-maila.
- * `null`, jeśli miesiąc nie został policzony albo podany e-mail nie jest KG
- * aktywnym w projekcie w tym miesiącu.
+ * `widziWyniki`). Od 15.12.2026 (uwagi osoby prowadzącej system): tylko oceny
+ * i uzasadnienia, RAZEM z tym, kto je wystawił - bez odpowiedzi na pytania,
+ * komentarzy, sondażu i wyróżnień. Liczby (średnia, punkty, mnożnik, wynik)
+ * zostają w danych, ale widok koordynatora ich nie pokazuje (WynikiMiesiaca).
+ * Własnego wiersza koordynator nie widzi - nie wie, kto i jak ocenił jego.
+ * Autoryzację (czy wywołujący naprawdę jest koordynatorem) sprawdza
+ * wywołujący; tu tylko kształtujemy dane dla podanego e-maila. `null`, jeśli
+ * miesiąc nie został policzony albo e-mail nie jest aktywnym koordynatorem.
  */
 export async function wynikiDlaKoordynatora(db: Db, projektId: string, m: Miesiac, email: string): Promise<WynikiProjektu | null> {
   const pelne = await wynikiPelne(db, projektId, m);
@@ -402,22 +361,14 @@ export async function wynikiDlaKoordynatora(db: Db, projektId: string, m: Miesia
   const koordynator = aktywni.find((c) => widziWyniki(c.funkcja) && c.email.toLowerCase() === szukanyEmail);
   if (!koordynator) return null;
 
-  // Filtr po e-mailu (nie po id wiersza KG) - przy nakładających się
-  // okresach (np. przerwa i powrót) ta sama osoba mogłaby mieć więcej niż
-  // jeden wiersz sm_czlonkowie; samo id bieżącego okresu nie wystarczy, żeby
-  // schować WSZYSTKIE jej wiersze.
+  // Filtr po e-mailu (nie po id wiersza) - przy nakładających się okresach
+  // (np. przerwa i powrót) ta sama osoba mogłaby mieć więcej niż jeden wiersz
+  // sm_czlonkowie; samo id bieżącego okresu nie schowałoby wszystkich.
   const wiersze = pelne.wiersze
     .filter((w) => w.czlonek.email.toLowerCase() !== szukanyEmail)
-    .map((w) => ({
-      ...w,
-      oceny: sortujOcenyAnonimowo(w.oceny.map((o) => ({ ...o, od: null }))),
-      odpowiedzi: sortujOdpowiedziAnonimowo(w.odpowiedzi.map((o) => ({ ...o, od: null }))),
-    }));
+    .map((w) => ({ ...w, odpowiedzi: [], wyroznienia: [] }));
 
-  const komentarze = sortujKomentarzeAnonimowo(pelne.komentarze.map((k) => ({ ...k, od: null })));
-  const sondaz = sortujSondazAnonimowo(pelne.sondaz.map((s) => ({ ...s, od: null })));
-
-  return { wiersze, komentarze, sondaz };
+  return { wiersze, komentarze: [], sondaz: [] };
 }
 
 /** Miesiące projektu, za które są zapisane wyniki - od najstarszego. */

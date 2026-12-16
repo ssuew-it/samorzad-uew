@@ -78,5 +78,9 @@ export function parsujZgloszenie(input: unknown): ZgloszenieOcen | null {
     odpowiedzi.push(odp);
   }
 
-  return { oceny, wyroznienieId: z.wyroznienieId, komentarz: z.komentarz, odpowiedzi };
+  // Pole doszło 15.12.2026 - stary klient (otwarta karta sprzed wdrożenia) go nie wyśle.
+  if (z.wyroznienieUzasadnienie !== undefined && typeof z.wyroznienieUzasadnienie !== "string") return null;
+  const wyroznienieUzasadnienie = typeof z.wyroznienieUzasadnienie === "string" ? z.wyroznienieUzasadnienie : "";
+
+  return { oceny, wyroznienieId: z.wyroznienieId, wyroznienieUzasadnienie, komentarz: z.komentarz, odpowiedzi };
 }
