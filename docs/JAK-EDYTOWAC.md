@@ -37,7 +37,7 @@ Jeden wiersz to jeden termin. Pierwszy wiersz (nagłówki) zostaw bez zmian.
 | źródło | skąd jest data (dokument) | `Harmonogram roku akademickiego 2027/2028 (BIP UEW)` |
 | źródło EN | to samo po angielsku | `Academic year schedule 2027/2028 (UEW BIP)` |
 | link źródła | pełny adres dokumentu | `https://www.bip.ue.wroc.pl/...` |
-| link na stronie | podstrona, na której termin ma się pokazać jako przypomnienie (patrz niżej) | `/stypendia#fundusz` |
+| link na stronie | podstrona, do której prowadzi tytuł terminu | `/infopacki/zaliczenie-semestru` |
 | id | zostaw puste przy nowym wierszu; strona nada je sama | |
 
 Rzeczy, które warto wiedzieć:
@@ -47,11 +47,27 @@ Rzeczy, które warto wiedzieć:
 - **„dla kogo”** chowa termin za przełącznikiem „Pokaż też terminy wybranych kierunków i lat”. Dzięki temu większość studentów nie widzi podwójnych sesji.
 - **Na pasku roku** widać zajęcia, sesje, poprawki, przerwy i dni wolne dla wszystkich. Wnioski i uroczystości są tylko na liście.
 
-### Przypomnienia na podstronach („link na stronie”)
+### „link na stronie”
 
-Gdy termin ma w kolumnie **link na stronie** adres podstrony, na tej podstronie pokazuje się ramka „najbliższy termin” z przyciskiem „Dodaj do kalendarza”. Strona sama wybiera najbliższy przyszły termin z tym adresem, więc na kolejny rok wystarczy dopisać nowy wiersz z tym samym linkiem.
+Tytuł terminu na liście w `/kalendarz` staje się odnośnikiem do podanej
+podstrony, np. `/infopacki/zaliczenie-semestru`.
 
-Dziś żadna podstrona nie ma takiej ramki (ramka funduszu stypendialnego zniknęła razem z terminem na rok 2026/2027). Linki takie jak `/infopacki/zaliczenie-semestru` też możesz wpisywać: tytuł na liście w `/kalendarz` stanie się wtedy odnośnikiem do tej strony. Ramkę przypomnienia na nowej podstronie dokłada ktoś, kto zajmuje się kodem (jedna linijka, opis na końcu).
+### Terminy prac dyplomowych
+
+Podstrona `/infopacki/dyplomowanie` bierze daty z tej samej zakładki. Rozpoznaje
+wiersze po kolumnie **id**, więc tych identyfikatorów nie zmieniaj:
+
+| id | Co to za termin |
+| --- | --- |
+| `dyplom-1-zima`, `dyplom-2-zima` | termin podstawowy, I i II stopień, semestr zimowy |
+| `dyplom-1-lato`, `dyplom-2-lato` | termin podstawowy, I i II stopień, semestr letni |
+| `dyplom-rip-lato` | termin podstawowy, Rachunkowość i podatki, II stopień |
+| `dyplom-koniec-zima`, `dyplom-koniec-lato` | termin ostateczny |
+| `dyplom-bez-obron-1`, `-2`, `-3` | okresy bez egzaminów dyplomowych |
+
+**Na nowy rok** zmień daty i źródło w tych samych wierszach, gdy Dziekan ds.
+Studenckich ogłosi pismo okólne (zwykle we wrześniu). Liczbę dni do terminu strona
+liczy sama. Gdy wiersza brakuje, pokazuje datę zapisaną w kodzie.
 
 ---
 
@@ -338,5 +354,4 @@ Zacznij od **Strefa Działacza → Treści strony**. Przy każdej zakładce jest
 - Odczyt i walidacja: `src/lib/tresci/` (`arkusz.ts` pobiera zakładkę, `parse-terminy.ts` sprawdza wiersze, `index.ts` składa z wersją awaryjną).
 - Wersja awaryjna (kopia danych w kodzie): `src/lib/terminy.ts`, a dla dyżurów `src/lib/dyzury.ts`. Po większej zmianie w arkuszu warto ją zaktualizować i przegenerować szablony: `node --experimental-strip-types scripts/szablon-tresci.mts`. Test w `parse-terminy.test.ts` pilnuje, żeby szablon i kod się zgadzały.
 - Odświeżanie: `POST /api/tresci/odswiez` z `{ "secret": TRESCI_SECRET }` unieważnia tag `tresci`. Przycisk w Strefie Działacza robi to samo akcją serwera.
-- Nowa ramka przypomnienia na podstronie: na stronie serwera pobierz `getTerminyData()` i wstaw `<TerminWidget terminy={terminyForHref(data.terminy, "/twoja-strona#sekcja")} />`, a potem dopisz ten link do tabeli wyżej.
 - Oferta współpracy dla partnerów (PDF, PL i EN) powstaje skryptem `npm run build:oferta` (`scripts/build-oferta.mjs`) w `docs/oferta/`. Na razie jest UKRYTA na stronie. Publikacja: przenieś oba PDF-y do `public/dokumenty/`, wpisz ich rozmiar w `src/lib/partnership-contact.ts` → `partnershipOffer` i ustaw `published: true`. W ofercie nigdy nie podajemy cen.

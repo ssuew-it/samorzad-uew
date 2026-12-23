@@ -2205,13 +2205,9 @@
     "heroLead": "Złożenie pracy w APD to jeden z kilku etapów. Pokazujemy, co dzieje się po nim, gdzie proces może się zatrzymać i jaki jest Twój następny krok aż do obrony.",
     "heroCta": "Sprawdź gotowość",
     "status": {
-      "ariaLabel": "Aktualny stan terminów dyplomowania",
-      "label": "Rok akademicki 2025/2026",
-      "title": "Letnia ścieżka dyplomowania",
-      "primary": "Terminy podstawowe",
-      "primaryValue": "minęły",
-      "final": "Termin ostateczny",
-      "checked": "Zweryfikowano"
+      "title": "Najbliższy termin złożenia pracy",
+      "primary": "Termin podstawowy",
+      "final": "Termin ostateczny"
     },
     "readiness": {
       "label": "Lista gotowości",
@@ -2328,43 +2324,35 @@
     "deadlines": {
       "label": "Nawigator terminów",
       "heading": "Wybierz swój wariant",
-      "lead": "Poniższe daty dotyczą roku 2025/2026 i mają charakter archiwalny. Terminy na rok 2026/2027 potwierdź w Dziekanacie przed planowaniem złożenia pracy.",
+      "lead": "Termin podstawowy zależy od stopnia i semestru, w którym kończysz studia. Termin ostateczny jest wspólny dla całego semestru.",
       "legend": "Który wariant Cię dotyczy?",
       "primary": "Termin podstawowy",
       "final": "Termin ostateczny",
-      "passed": "Termin podstawowy już minął",
+      "passed": "Ten termin już minął",
       "warning": "Przekroczenie terminu ostatecznego może oznaczać skreślenie z listy studentów. Jeżeli jesteś blisko granicy, nie polegaj wyłącznie na tej stronie - skontaktuj się z promotorem i Dziekanatem.",
       "profiles": {
         "firstWinter": {
-          "label": "I stopień · semestr zimowy",
-          "primary": "12.01.2026",
-          "final": "28.02.2026",
-          "state": "Termin ostateczny minął"
+          "label": "I stopień · semestr zimowy"
         },
         "secondWinter": {
-          "label": "II stopień · semestr zimowy",
-          "primary": "09.02.2026",
-          "final": "28.02.2026",
-          "state": "Termin ostateczny minął"
+          "label": "II stopień · semestr zimowy"
         },
         "firstSummer": {
-          "label": "I stopień · semestr letni",
-          "primary": "08.06.2026",
-          "final": "30.09.2026",
-          "state": "Termin archiwalny: rok 2025/2026"
+          "label": "I stopień · semestr letni"
         },
         "secondSummer": {
-          "label": "II stopień · semestr letni",
-          "primary": "03.07.2026",
-          "final": "30.09.2026",
-          "state": "Termin archiwalny: rok 2025/2026"
+          "label": "II stopień · semestr letni"
         },
         "taxSummer": {
-          "label": "Rachunkowość i podatki · II stopień",
-          "primary": "17.07.2026",
-          "final": "30.09.2026",
-          "state": "Termin archiwalny: rok 2025/2026"
+          "label": "Rachunkowość i podatki · II stopień"
         }
+      },
+      "source": "Źródło: {source}.",
+      "today": "mija dziś",
+      "noExams": {
+        "heading": "Kiedy nie ma obron",
+        "lead": "W tych okresach Uczelnia nie organizuje egzaminów dyplomowych. Weź je pod uwagę, gdy planujesz złożenie pracy.",
+        "range": "od {from} do {to}"
       }
     },
     "jsa": {
@@ -4653,7 +4641,7 @@
         "przerwa": "przerwa",
         "wolne": "dzień wolny",
         "zamiana": "plan z innego dnia",
-        "wniosek": "termin wniosku"
+        "wniosek": "termin"
       },
       "swapAsNoWeek": "jak {day}",
       "empty": "Na razie nie ma kolejnych terminów. Nowe pojawią się, gdy Uczelnia ogłosi harmonogram.",
@@ -5748,7 +5736,7 @@
       "loadError": "Nie udało się wczytać karteczek z arkusza. Odśwież stronę za chwilę.",
       "empty": "Nie ma jeszcze żadnych karteczek.",
       "emptyNew": "Wszystkie karteczki mają już status.",
-      "oldScript": "Odpowiadanie na stronie zadziała po wdrożeniu nowej wersji skryptu arkusza (instrukcja: docs/WRZUC-TUTAJ.md, Karteczki Kaizen). Do tego czasu odpowiadaj w zakładce „Kaizen” w arkuszu."
+      "oldScript": "Odpowiadanie na stronie zadziała po wdrożeniu nowej wersji skryptu arkusza (instrukcja: docs/URUCHAMIANIE.md, Karteczki Kaizen). Do tego czasu odpowiadaj w zakładce „Kaizen” w arkuszu."
     },
     "boardLoading": "Wczytuję tablicę…"
   },

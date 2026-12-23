@@ -1,22 +1,17 @@
-import type { Partner } from "@/components/partners/partnerEffects";
-
 /**
  * Prawdziwi partnerzy Samorządu.
  *
  * PUSTA lista = na stronie zostaje teaser „Twoja marka / Your brand".
- * Dodaj wpis + wrzuć logo do `public/partnerzy/...` → ściana pokazuje realne
- * logotypy, a w modalu gra animacja dobrana po `category`.
+ * Dodaj wpis + wrzuć logo do `public/partnerzy/...` → ściana pokazuje logotyp.
  *
  * Pola:
  *  - name      - nazwa partnera (alt logo, nagłówek modala)
  *  - logo      - ścieżka do pliku, np. "/partnerzy/lot.svg" (najlepiej SVG)
  *  - href      - link do strony partnera (przycisk „Odwiedź stronę")
- *  - category  - szablon animacji w modalu; obecnie: "aviation" (samolot).
- *                Dokładamy kolejne w `CATEGORY_EFFECTS` (partnerEffects.ts).
- *  - color     - kolor marki (tinta animacji); brak → akcent UEW.
- *  - frames    - przyszłe pliki klatkowe (mają priorytet nad category).
  */
-export interface PartnerEntry extends Partner {
+export interface PartnerEntry {
+  name: string;
+  logo?: string;
   href?: string;
   /** Partner strategiczny - wyróżniony na ścianie i w modalu. */
   strategic?: boolean;

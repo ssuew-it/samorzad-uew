@@ -14,7 +14,7 @@ export const PAGE_CLIENT_NAMESPACES: Record<string, readonly string[]> = {
   "/fue-i-psrp": ["gallery"],
   "/infopacki": ["infopacki"],
   "/infopacki/biblioteka": ["common","libraryLive"],
-  "/infopacki/dyplomowanie": ["common","diplomaLive"],
+  "/infopacki/dyplomowanie": ["common","diplomaLive","kalendarz"],
   "/infopacki/podania": ["applicationsLive","common"],
   "/infopacki/regulamin-studiow": ["common","studyRegLive"],
   "/infopacki/sprawy-studenckie": ["common","dziekani","studentMattersLive"],

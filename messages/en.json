@@ -2205,13 +2205,9 @@
     "heroLead": "Submitting your thesis in APD is one of several stages. We show what happens next, where the process can stall and your next step all the way to the defence.",
     "heroCta": "Check readiness",
     "status": {
-      "ariaLabel": "Current graduation deadline status",
-      "label": "Academic year 2025/2026",
-      "title": "Summer graduation path",
-      "primary": "Primary deadlines",
-      "primaryValue": "passed",
-      "final": "Final deadline",
-      "checked": "Checked"
+      "title": "Next thesis submission deadline",
+      "primary": "Primary deadline",
+      "final": "Final deadline"
     },
     "readiness": {
       "label": "Readiness list",
@@ -2328,43 +2324,35 @@
     "deadlines": {
       "label": "Deadline navigator",
       "heading": "Choose your route",
-      "lead": "The dates below refer to 2025/2026 and are archived. Confirm the 2026/2027 deadlines with your Dean's Office before planning your thesis submission.",
+      "lead": "The primary deadline depends on your cycle and the semester in which you finish your studies. The final deadline is shared by the whole semester.",
       "legend": "Which route applies to you?",
       "primary": "Primary deadline",
       "final": "Final deadline",
-      "passed": "The primary deadline has passed",
+      "passed": "This deadline has passed",
       "warning": "Missing the final deadline may result in removal from the student list. If you are near the boundary, do not rely on this page alone - contact your supervisor and the Dean's Office.",
       "profiles": {
         "firstWinter": {
-          "label": "First cycle · winter semester",
-          "primary": "12 Jan 2026",
-          "final": "28 Feb 2026",
-          "state": "The final deadline has passed"
+          "label": "First cycle · winter semester"
         },
         "secondWinter": {
-          "label": "Second cycle · winter semester",
-          "primary": "9 Feb 2026",
-          "final": "28 Feb 2026",
-          "state": "The final deadline has passed"
+          "label": "Second cycle · winter semester"
         },
         "firstSummer": {
-          "label": "First cycle · summer semester",
-          "primary": "8 Jun 2026",
-          "final": "30 Sep 2026",
-          "state": "Archived deadline: 2025/2026"
+          "label": "First cycle · summer semester"
         },
         "secondSummer": {
-          "label": "Second cycle · summer semester",
-          "primary": "3 Jul 2026",
-          "final": "30 Sep 2026",
-          "state": "Archived deadline: 2025/2026"
+          "label": "Second cycle · summer semester"
         },
         "taxSummer": {
-          "label": "Accounting and Tax · second cycle",
-          "primary": "17 Jul 2026",
-          "final": "30 Sep 2026",
-          "state": "Archived deadline: 2025/2026"
+          "label": "Accounting and Tax · second cycle"
         }
+      },
+      "source": "Source: {source}.",
+      "today": "today is the last day",
+      "noExams": {
+        "heading": "When there are no defences",
+        "lead": "The University does not hold diploma exams in these periods. Keep them in mind when planning your thesis submission.",
+        "range": "{from} to {to}"
       }
     },
     "jsa": {
@@ -4653,7 +4641,7 @@
         "przerwa": "break",
         "wolne": "day off",
         "zamiana": "another day’s timetable",
-        "wniosek": "application deadline"
+        "wniosek": "deadline"
       },
       "swapAsNoWeek": "as {day}",
       "empty": "No upcoming dates yet. New ones appear once the University publishes its schedule.",
@@ -5748,7 +5736,7 @@
       "loadError": "Could not load the cards from the sheet. Refresh the page in a moment.",
       "empty": "There are no cards yet.",
       "emptyNew": "Every card already has a status.",
-      "oldScript": "Replying here will work once the new version of the sheet script is deployed (see docs/WRZUC-TUTAJ.md, Kaizen cards). Until then, reply in the „Kaizen” tab of the sheet."
+      "oldScript": "Replying here will work once the new version of the sheet script is deployed (see docs/URUCHAMIANIE.md, Kaizen cards). Until then, reply in the „Kaizen” tab of the sheet."
     },
     "boardLoading": "Loading the board…"
   },

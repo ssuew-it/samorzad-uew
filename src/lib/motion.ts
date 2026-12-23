@@ -23,18 +23,3 @@ export const DURATION = {
   /** Rysowanie śladu przez całą sekcję (proces, oś). */
   trace: 0.9,
 } as const;
-
-/**
- * Dystans przesunięcia przy wejściu w kadr.
- *
- * Celowo mały. §9 wizji zakazuje „identycznych fade + slide na każdej sekcji";
- * skoro sekcji jest dużo, gest musi być na tyle cichy, żeby jego powtórzenie
- * nie było męczące.
- */
-export const REVEAL_OFFSET = 8;
-
-/**
- * Opóźnienie kaskady dla list. Ograniczaj indeks (np. `Math.min(i, 4)`), żeby
- * długie listy nie kończyły się kilkusekundowym czekaniem na ostatni element.
- */
-export const STAGGER = 0.06;

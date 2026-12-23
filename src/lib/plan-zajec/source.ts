@@ -75,11 +75,6 @@ type Snapshot = {
 const SNAP = snapshot as unknown as Snapshot;
 const snapKey = (se: number, mode: string, program: string, year: string) => `${se}|${mode}|${program}|${year}`;
 
-/** Data pobrania planu do pliku - pokazujemy ją przy planie zajęć. */
-export function planSnapshotDate(): string | null {
-  return SNAP.generatedAt || null;
-}
-
 /** Podgrupy rocznika w bieżącym roku: z pliku, a gdy go brak - na żywo. */
 export async function getSubgroupsFor(mode: string, program: string, year: string): Promise<string[]> {
   const groups = new Set<string>();

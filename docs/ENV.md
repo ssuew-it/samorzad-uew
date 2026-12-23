@@ -17,7 +17,7 @@ Formularze Kontakt, Rzecznik i Partnerzy korzystają z akcji serwerowej
 z końcówką `/exec`) i `APPS_SCRIPT_SECRET` (taki sam jak w skrypcie Google).
 Sekret pozostaje na serwerze. Nie używamy Formspree ani `src/lib/forms.ts`.
 
-Instrukcja wdrożenia i adresaci: [WRZUC-TUTAJ.md](WRZUC-TUTAJ.md), sekcja
+Instrukcja wdrożenia i adresaci: [URUCHAMIANIE.md](URUCHAMIANIE.md), sekcja
 „Formularze”. Kod backendu: [apps-script/Code.gs](apps-script/Code.gs).
 Po ustawieniu zmiennych wykonaj redeploy. Bez konfiguracji formularz pokazuje
 adres e-mail i blokuje wysyłkę.
@@ -29,22 +29,15 @@ formularzy: komunikat sukcesu, zapis w arkuszu i właściwą skrzynkę odbiorcz�
 
 ---
 
-## 2. Kalendarz wydarzeń (Google Sheets jako CMS)
+## 2. Arkusz „Treści strony” i wydarzenia
 
-**Bez zmiennej lub przy błędzie:** API zwraca pustą listę. Nie publikujemy
-fikcyjnych wydarzeń zastępczych.
+Terminy, zarządzenia, uchwały, nabory, dyżury i wydarzenia strona czyta z
+arkusza Google (`TRESCI_SHEET_ID`, `TRESCI_SECRET`). Podpięcie krok po kroku:
+[JAK-EDYTOWAC.md](JAK-EDYTOWAC.md), „Jednorazowe podpięcie arkusza”.
 
-**Konfiguracja (działacze edytują arkusz, strona sama się odświeża co 10 min):**
-1. Utwórz arkusz Google z nagłówkami w pierwszym wierszu:
-   `nazwa | data | tag`  (data w formacie `RRRR-MM-DD`, np. `2026-10-15`).
-2. **Plik → Udostępnij → Opublikuj w internecie** → wybierz **cały dokument**
-   i format **CSV** → **Opublikuj** → skopiuj wygenerowany link.
-3. W Vercel dodaj zmienną:
-   - `EVENTS_SHEET_CSV_URL` = (skopiowany link CSV)
-4. **Redeploy**. Wydarzenia z arkusza pojawią się na stronie głównej.
-
-Akceptowane nazwy kolumn (dowolna kolejność): nazwa/`name`/`wydarzenie`/`tytuł`,
-data/`date`, tag/`kategoria`/`typ`.
+Wydarzenia są w zakładce „Wydarzenia” tego arkusza. `EVENTS_SHEET_CSV_URL` to
+starszy, zapasowy sposób i nie trzeba go ustawiać. Fikcyjnych wydarzeń nie
+publikujemy: bez danych lista jest pusta.
 
 ---
 
@@ -173,7 +166,7 @@ produkcji jest ignorowany, więc nie da się go przez przypadek tam zostawić.
 |---|---|---|
 | `APPS_SCRIPT_URL` | dla formularzy | adres wdrożenia Apps Script `/exec` |
 | `APPS_SCRIPT_SECRET` | dla formularzy | sekret zgodny z konfiguracją skryptu Google |
-| `EVENTS_SHEET_CSV_URL` | nie | podpina kalendarz wydarzeń z Google Sheets |
+| `EVENTS_SHEET_CSV_URL` | nie | zapasowe źródło wydarzeń; normalnie wystarcza `TRESCI_SHEET_ID` |
 | `TRESCI_SHEET_ID` | nie | ID arkusza „Treści strony” (terminy roku); bez niego strona używa kopii z kodu. Instrukcja: `docs/JAK-EDYTOWAC.md` |
 | `TRESCI_SECRET` | z `TRESCI_SHEET_ID` | sekret odświeżania, ten sam co w `docs/apps-script/Tresci.gs` (min. 32 znaki) |
 | `GOOGLE_CLIENT_ID` | nie | logowanie do Strefy działacza (OAuth Google) |
@@ -184,6 +177,12 @@ produkcji jest ignorowany, więc nie da się go przez przypadek tam zostawić.
 | `EDGE_CONFIG_ID` | dla zapisu ról | ID magazynu ról (`ecfg_...`) |
 | `VERCEL_API_TOKEN` | dla zapisu ról | token API Vercela (zakres: zespół/projekt Samorządu) |
 | `VERCEL_TEAM_ID` | nie | ID zespołu Vercel, gdy projekt jest na koncie zespołowym |
+| `OPINIE` | nie | `1` włącza okienko oceny strony (działa po Redeploy) |
+| `NEXT_PUBLIC_SIG_BASE` | nie | adres grafik w stopkach mailowych; domyślnie produkcja |
+| `DATABASE_URL` | dla systemu motywacyjnego | baza Neon; dodaje ją Vercel |
+| `CRON_SECRET` | dla systemu motywacyjnego | sekret codziennego zadania `/api/cron/sm` |
+| `SM_APPS_SCRIPT_URL`, `SM_APPS_SCRIPT_SECRET` | dla systemu motywacyjnego | osobny skrypt maili |
+| `GEMINI_API_KEY` albo `ANTHROPIC_API_KEY` | dla asystenta AI | klucz modelu; dodatkowo `ASSISTANT_PROVIDER`, `GEMINI_MODEL` |
 | `DEV_SUPERADMIN` | nie | TYLKO lokalnie - adres e-mail z uprawnieniami superadmina bez wpisu w magazynie |
 
 Wszystkie pełnią rolę „opcjonalnego ulepszenia" — strona jest w pełni używalna

@@ -1,12 +1,10 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { BazaTestowa } from "./testowa-baza";
 import { nowaBazaTestowa } from "./testowa-baza";
 import { wstawFixture, wstawOcenyDniAdaptacyjne, type FixtureIds } from "./fixture-testowa";
 import { zapiszFormularz, type ZgloszenieOcen } from "./repo-oceny";
 import { dodajCzlonka, zakonczOkres, zapiszPytanie } from "./repo-projekty";
 import { miesiaceZWynikami, mnozniki, policzIZapisz, wynikiDlaKoordynatora, wynikiPelne, zapiszMnoznik } from "./repo-wyniki";
-
-vi.setConfig({ testTimeout: 20000, hookTimeout: 20000 });
 
 let db: BazaTestowa;
 let ids: FixtureIds;

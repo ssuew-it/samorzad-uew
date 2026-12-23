@@ -8,8 +8,6 @@ import { autoryzujCron } from "./cron-auth";
 import { uruchomCron } from "./cron";
 import type { Mail, Mailer } from "./powiadomienia";
 
-vi.setConfig({ testTimeout: 20000, hookTimeout: 20000 });
-
 let db: BazaTestowa;
 let ids: FixtureIds;
 

@@ -326,7 +326,7 @@ Formularz + mapa + dane.
 ### `/strefa-dzialacza` (authenticated)
 
 Panel wewnętrzny — dostęp tylko dla zalogowanych działaczy. Auth: Google Workspace OAuth.
-**Status: panel zaimplementowany; konfiguracja Google OAuth i odbiór opisane w docs/PRZED-STARTEM.md.**
+**Status: działa; konfiguracja Google OAuth opisana w docs/ENV.md.**
 
 ---
 

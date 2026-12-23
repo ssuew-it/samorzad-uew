@@ -15,8 +15,9 @@
  * ŹRÓDŁA
  * - harmonogram: Harmonogram roku akademickiego 2026/2027, Prorektor ds.
  *   Studenckich i Kształcenia, RS.5303.1.2026 z 07.05.2026 (BIP UEW).
- * - wfs: Regulamin Własnego Funduszu Stypendialnego, tekst jednolity
- *   z 30.06.2023, § 3 ust. 3 i § 4 ust. 6.
+ * - dyplom: Pismo okólne nr 3/2026 Dziekana ds. Studenckich, RS-DS.021.3.2026
+ *   z 18.09.2026, § 1 i § 2 (bez publicznego adresu). Wiersze „dyplom-…”
+ *   czyta też Infopack Dyplomowanie, patrz `lib/dyplomowanie-terminy.ts`.
  *
  * NOWY ROK: dopisz terminy z nowego harmonogramu, stare mogą zostać -
  * widoki same pokazują tylko to, co trwa albo dopiero nadejdzie.
@@ -49,14 +50,13 @@ export const TERMINY_SOURCES = {
     label: { pl: "Harmonogram roku akademickiego 2026/2027 (BIP UEW)", en: "Academic year schedule 2026/2027 (UEW BIP)" },
     href: "https://www.bip.ue.wroc.pl/593/harmonogram-roku-akademickiego-20262027.html",
   },
-  wfs: {
-    label: { pl: "Regulamin Własnego Funduszu Stypendialnego (BIP UEW)", en: "Own Scholarship Fund regulations (UEW BIP)" },
-    href: "https://bip.ue.wroc.pl/359/400/regulamin-przyznawania-stypendiow-z-wlasnego-funduszu-stypendialnego-uew.html",
+  dyplom: {
+    label: { pl: "Pismo okólne nr 3/2026 Dziekana ds. Studenckich", en: "Circular No. 3/2026 of the Dean for Student Affairs" },
   },
 } satisfies Record<string, TerminSource>;
 
 const HARMONOGRAM = TERMINY_SOURCES.harmonogram;
-const WFS = TERMINY_SOURCES.wfs;
+const DYPLOM = TERMINY_SOURCES.dyplom;
 
 const ZIIP4 = { pl: "IV rok ZIiP", en: "Year 4, ZIiP" };
 const RIP2 = { pl: "RiP II stopnia, II rok", en: "RiP master's, year 2" };
@@ -82,6 +82,16 @@ export const TERMINY_Z_KODU: Termin[] = [
   { id: "rip-sesja-letnia-2027", kind: "sesja", title: { pl: "Letnia sesja egzaminacyjna", en: "Summer exam session" }, start: "2027-06-12", end: "2027-07-15", audience: RIP2, source: HARMONOGRAM },
   { id: "sesja-letnia-2027", kind: "sesja", title: { pl: "Letnia sesja egzaminacyjna", en: "Summer exam session" }, start: "2027-07-02", end: "2027-07-15", source: HARMONOGRAM, href: "/infopacki/zaliczenie-semestru" },
   { id: "poprawka-letnia-2027", kind: "poprawka", title: { pl: "Letnia sesja poprawkowa", en: "Summer resit session" }, start: "2027-07-16", end: "2027-07-21", source: HARMONOGRAM, href: "/infopacki/zaliczenie-semestru" },
+  { id: "dyplom-1-zima", kind: "wniosek", title: { pl: "Praca dyplomowa: termin podstawowy", en: "Thesis: primary deadline" }, start: "2027-01-11", audience: { pl: "Kończący zimą studia pierwszego stopnia", en: "Finishing first-cycle studies in winter" }, source: DYPLOM, href: "/infopacki/dyplomowanie" },
+  { id: "dyplom-2-zima", kind: "wniosek", title: { pl: "Praca dyplomowa: termin podstawowy", en: "Thesis: primary deadline" }, start: "2027-02-11", audience: { pl: "Kończący zimą studia drugiego stopnia", en: "Finishing second-cycle studies in winter" }, source: DYPLOM, href: "/infopacki/dyplomowanie" },
+  { id: "dyplom-1-lato", kind: "wniosek", title: { pl: "Praca dyplomowa: termin podstawowy", en: "Thesis: primary deadline" }, start: "2027-06-07", audience: { pl: "Kończący latem studia pierwszego stopnia", en: "Finishing first-cycle studies in summer" }, source: DYPLOM, href: "/infopacki/dyplomowanie" },
+  { id: "dyplom-2-lato", kind: "wniosek", title: { pl: "Praca dyplomowa: termin podstawowy", en: "Thesis: primary deadline" }, start: "2027-07-05", audience: { pl: "Kończący latem studia drugiego stopnia (poza kierunkiem Rachunkowość i podatki)", en: "Finishing second-cycle studies in summer (except Accounting and Tax)" }, source: DYPLOM, href: "/infopacki/dyplomowanie" },
+  { id: "dyplom-rip-lato", kind: "wniosek", title: { pl: "Praca dyplomowa: termin podstawowy", en: "Thesis: primary deadline" }, start: "2027-07-30", audience: { pl: "Kończący latem studia drugiego stopnia na kierunku Rachunkowość i podatki", en: "Finishing second-cycle Accounting and Tax in summer" }, source: DYPLOM, href: "/infopacki/dyplomowanie" },
+  { id: "dyplom-koniec-zima", kind: "wniosek", title: { pl: "Praca dyplomowa: termin ostateczny", en: "Thesis: final deadline" }, start: "2027-02-28", audience: { pl: "Kończący studia w semestrze zimowym", en: "Finishing studies in the winter semester" }, source: DYPLOM, href: "/infopacki/dyplomowanie" },
+  { id: "dyplom-koniec-lato", kind: "wniosek", title: { pl: "Praca dyplomowa: termin ostateczny", en: "Thesis: final deadline" }, start: "2027-09-30", audience: { pl: "Kończący studia w semestrze letnim", en: "Finishing studies in the summer semester" }, source: DYPLOM, href: "/infopacki/dyplomowanie" },
+  { id: "dyplom-bez-obron-1", kind: "przerwa", title: { pl: "Bez egzaminów dyplomowych", en: "No diploma exams" }, start: "2026-11-07", end: "2027-01-17", audience: { pl: "Osoby czekające na obronę", en: "Anyone waiting for their defence" }, source: DYPLOM, href: "/infopacki/dyplomowanie" },
+  { id: "dyplom-bez-obron-2", kind: "przerwa", title: { pl: "Bez egzaminów dyplomowych", en: "No diploma exams" }, start: "2027-03-27", end: "2027-05-09", audience: { pl: "Osoby czekające na obronę", en: "Anyone waiting for their defence" }, source: DYPLOM, href: "/infopacki/dyplomowanie" },
+  { id: "dyplom-bez-obron-3", kind: "przerwa", title: { pl: "Bez egzaminów dyplomowych", en: "No diploma exams" }, start: "2027-07-17", end: "2027-09-12", audience: { pl: "Osoby czekające na obronę", en: "Anyone waiting for their defence" }, source: DYPLOM, href: "/infopacki/dyplomowanie" },
 ];
 
 /**
@@ -142,11 +152,6 @@ export function upcomingTerminy(
     .filter((x): x is { termin: Termin; state: TerminState } => x.state !== null)
     .sort((a, b) => at(a.termin.start) - at(b.termin.start));
   return limit ? list.slice(0, limit) : list;
-}
-
-/** Terminy przypięte do danej podstrony (kolumna „link na stronie”). */
-export function terminyForHref(terminy: Termin[], href: string): Termin[] {
-  return terminy.filter((t) => t.href === href);
 }
 
 /** Dzisiejsza północ czasu lokalnego. */

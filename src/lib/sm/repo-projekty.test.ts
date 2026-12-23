@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { BazaTestowa } from "./testowa-baza";
 import { wstawFixture, wstawOcenyDniAdaptacyjne, type FixtureIds } from "./fixture-testowa";
 import {
@@ -14,12 +14,6 @@ import {
   zapiszProjekt,
 } from "./repo-projekty";
 import { nowaBazaTestowa } from "./testowa-baza";
-
-// PGlite (wasm Postgres) startuje wolniej niż typowy unit test, a `beforeAll`
-// poniżej robi to tylko raz na plik - ale pod obciążeniem (cały `vitest run`,
-// wiele plików *.test.ts z własną instancją PGlite naraz) domyślne 5 s potrafi
-// nie wystarczyć. Patrz też `migracje.test.ts`.
-vi.setConfig({ testTimeout: 20000, hookTimeout: 20000 });
 
 let db: BazaTestowa;
 let ids: FixtureIds;

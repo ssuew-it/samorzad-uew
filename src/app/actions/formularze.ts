@@ -104,8 +104,3 @@ export async function sendForm(kind: FormKind, formData: FormData): Promise<Send
     return { status: "error" };
   }
 }
-
-/** Czy backend formularzy jest skonfigurowany (do stanu „jeszcze nie działa"). */
-export async function formsConfigured(): Promise<boolean> {
-  return Boolean(process.env.APPS_SCRIPT_URL && process.env.APPS_SCRIPT_SECRET);
-}

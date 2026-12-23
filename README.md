@@ -1,36 +1,100 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Strona Samorządu Studentów UEW
 
-## Getting Started
+Kod strony [samorzad.ue.wroc.pl](https://samorzad.ue.wroc.pl) - oficjalnego
+serwisu Samorządu Studentów Uniwersytetu Ekonomicznego we Wrocławiu, po polsku
+i po angielsku, razem ze Strefą Działacza (panel po zalogowaniu).
 
-First, run the development server:
+## Od czego zacząć
+
+| Kim jesteś | Czytaj |
+| --- | --- |
+| Opiekujesz się stroną i **nie programujesz** | [docs/PRZEKAZANIE.md](docs/PRZEKAZANIE.md) |
+| Chcesz zmienić termin, zarządzenie, nabór albo wydarzenie | [docs/JAK-EDYTOWAC.md](docs/JAK-EDYTOWAC.md) |
+| Chcesz wiedzieć, co jest w planach | [docs/PLAN.md](docs/PLAN.md) |
+| Programujesz | reszta tego pliku |
+
+## Uruchomienie lokalne
+
+Potrzebny Node.js 24.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Strona działa pod `http://localhost:3000`. Nie potrzebuje żadnych kluczy: bez
+nich pokazuje dane zapisane w kodzie, a formularze i logowanie mówią wprost, że
+są wyłączone. Klucze opisuje [docs/ENV.md](docs/ENV.md).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Z czego jest zrobiona
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, next-intl,
+Motion. Hosting: Vercel. Baza systemu motywacyjnego: Neon (Postgres). Formularze
+i maile: Google Apps Script na koncie Samorządu.
 
-## Learn More
+**Next.js 16 różni się od starszych wersji.** Przed zmianami zajrzyj do
+`node_modules/next/dist/docs/`.
 
-To learn more about Next.js, take a look at the following resources:
+| Folder | Co tam jest |
+| --- | --- |
+| `src/app/[locale]/` | podstrony (jeden folder = jeden adres) |
+| `src/app/api/`, `src/app/actions/` | trasy API i akcje serwera |
+| `src/components/pages/` | treść i układ podstron |
+| `src/lib/` | dane i logika, testy leżą obok plików (`*.test.ts`) |
+| `src/lib/tresci/` | odczyt arkusza Google „Treści strony” |
+| `src/lib/sm/` | system motywacyjny (oceny w projektach) |
+| `messages/pl.json`, `messages/en.json` | wszystkie teksty |
+| `public/` | zdjęcia, PDF-y, plany studiów |
+| `scripts/` | importy danych i generatory plików |
+| `tests/` | testy w przeglądarce (Playwright) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Zasady, które łatwo złamać
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Teksty** tylko w `messages/`, zawsze w obu językach. W tekstach strony
+  używamy zwykłego „-”, bez długich myślników.
+- **Nowa podstrona** musi być owinięta w `withPageMessages`. Po zmianie użytych
+  tekstów uruchom `npm run i18n:namespaces`.
+- **Dostępność** (WCAG 2.2 AA) i `prefers-reduced-motion` są warunkiem wejścia.
+- **Animacje:** `m.*` z `motion/react`, nie `motion.*`. Podstrony renderuje
+  serwer, `"use client"` dostają tylko interaktywne fragmenty.
+- **Daty i liczby** muszą mieć źródło. Gdy go nie ma, strona mówi „wkrótce”.
+- Wygląd opisuje [DESIGN.md](DESIGN.md), odbiorców i ton [PRODUCT.md](PRODUCT.md).
 
-## Deploy on Vercel
+## Sprawdzenie przed wypchnięciem
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npx tsc --noEmit
+npm run lint
+npm test
+OPINIE=1 APPS_SCRIPT_URL=https://example.invalid/exec APPS_SCRIPT_SECRET=browser-test-only npm run build
+npx playwright test
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Testy przeglądarkowe działają na gotowym buildzie. Te same kroki wykonuje CI
+(`.github/workflows/ci.yml`). Po podbiciu `@playwright/test` podbij też wersję
+obrazu w tym pliku.
+
+## Wdrożenie
+
+Wypchnięcie na `main` od razu wdraża stronę na produkcję. **Vercel nie czeka na
+wynik CI**, więc sprawdzaj zmiany przed wypchnięciem. Zmiany samej dokumentacji i
+testów nie uruchamiają wdrożenia. Cofnięcie: Vercel → Deployments → poprzednie
+wdrożenie → Instant Rollback.
+
+## Dane, które trzeba odświeżać
+
+| Dane | Jak | Kiedy |
+| --- | --- | --- |
+| Plany studiów (kalkulator średniej) | GitHub Actions sam otwiera Pull Request; ręcznie `npm run import:sylabus` | 1. dnia miesiąca |
+| Plan zajęć | `npm run import:plan` (otwiera okno przeglądarki, trzeba przejść kontrolę Cloudflare) | co semestr |
+| Mapa kampusu | `npm run build:campus-map` | gdy zmieni się kampus |
+| Czcionki | `python scripts/build-fonts.py` | po aktualizacji `@fontsource-variable/*` |
+| Szablony arkusza | `node --experimental-strip-types scripts/szablon-tresci.mts` | po zmianie terminów w kodzie |
+
+## Pozostałe dokumenty
+
+- [docs/URUCHAMIANIE.md](docs/URUCHAMIANIE.md) - włączanie formularzy, ocen strony, Kaizen, systemu motywacyjnego i asystenta
+- [docs/sm-informacja-dla-iod.md](docs/sm-informacja-dla-iod.md) - informacja o danych osobowych w systemie motywacyjnym
+- [docs/a11y/](docs/a11y/) i [docs/mobile/](docs/mobile/) - audyty dostępności i wersji mobilnej
+- [docs/superpowers/](docs/superpowers/) - projekty i plany wdrożonych funkcji (historia)
+- [docs/archiwum/](docs/archiwum/) - plany sprzed otwarcia strony

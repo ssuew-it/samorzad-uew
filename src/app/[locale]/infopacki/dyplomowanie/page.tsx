@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DyplomowanieContent } from "@/components/pages/DyplomowanieContent";
+import { terminyDyplomowania } from "@/lib/dyplomowanie-terminy";
+import { getTerminyData } from "@/lib/tresci";
 import { ogMeta } from "@/lib/og";
 import { withPageMessages } from "@/i18n/page-messages";
 
@@ -15,7 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function DyplomowaniePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <DyplomowanieContent />;
+  const { data } = await getTerminyData();
+  return <DyplomowanieContent terminy={terminyDyplomowania(data.terminy)} />;
 }
 
 export default withPageMessages("/infopacki/dyplomowanie", DyplomowaniePage);

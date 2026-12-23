@@ -1,5 +1,7 @@
 @import "@fontsource-variable/archivo/wght.css";
 @import "@fontsource-variable/jetbrains-mono/wght.css";
+/* Małe zestawy PL/EN - muszą być po pełnych, żeby miały pierwszeństwo. */
+@import "./fonts/fonts.css";
 @import "tailwindcss";
 
 /* Motyw steruje klasą `.dark` (next-themes, attribute="class"), ale wariant
@@ -207,38 +209,7 @@ body {
 
 /* ── Homepage / „Brama UEW” ── */
 
-/* ── Marquee (partners) ── */
-
 /* Plakietka dyżuru (/dziekan-i-prodziekani) pojawia się po odczycie zegara. */
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-.animate-marquee {
-  animation-name: marquee;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-@keyframes marquee-y {
-  from { transform: translateY(0); }
-  to { transform: translateY(-50%); }
-}
-
-.animate-marquee-y {
-  animation-name: marquee-y;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
-  .animate-marquee-y {
-    animation: none !important;
-  }
-}
 
 /* ── Hero scroll indicator ── */
 
@@ -260,30 +231,6 @@ html {
   html {
     scroll-behavior: auto;
   }
-}
-
-/* ── Partner effect: aviation „line-draw + start" ── */
-@keyframes plane-draw {
-  to { stroke-dashoffset: 0; }
-}
-@keyframes plane-takeoff {
-  0%, 38% { transform: translate(0, 0) rotate(-12deg); opacity: 1; }
-  100% { transform: translate(150px, -78px) rotate(-12deg); opacity: 0; }
-}
-@keyframes plane-trail {
-  0% { width: 0; opacity: 0; }
-  30% { opacity: 0.7; }
-  100% { width: 150px; opacity: 0; }
-}
-/* ── Partner effect: domyślny sweep ── */
-@keyframes partner-sweep {
-  0% { transform: translateX(-160%) skewX(-16deg); opacity: 0; }
-  30% { opacity: 0.9; }
-  100% { transform: translateX(230%) skewX(-16deg); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pe-plane, .pe-trail, .pe-sweep { animation: none !important; }
 }
 
 /* ── Split-flap (tablica wydarzeń) ── */

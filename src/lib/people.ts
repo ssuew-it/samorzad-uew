@@ -141,9 +141,6 @@ export const dean: Member = {
   photo: "/photos/dziekani/wawrzyniec-michalczyk.webp",
 };
 
-/** Oficjalna strona jednostki - źródło zakresu spraw i dyżurów. */
-export const DEAN_UNIT_URL = "https://uew.pl/jednostki/uniwersytet-ekonomiczny/dziekan-ds-studenckich/";
-
 export const viceDeans: { name: string; key: "turowska" | "werenska" | "bobowski"; email?: string; photo?: string }[] = [
   { name: "dr Wioletta Turowska, prof. UEW", key: "turowska", email: "wioletta.turowska@ue.wroc.pl", photo: "/photos/dziekani/wioletta-turowska.webp" },
   { name: "dr inż. Monika Wereńska", key: "werenska", email: "monika.werenska@ue.wroc.pl", photo: "/photos/dziekani/monika-werenska.webp" },

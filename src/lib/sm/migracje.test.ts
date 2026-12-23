@@ -1,12 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { migruj } from "./migracje";
 import { nowaBazaTestowa } from "./testowa-baza";
-
-// Każdy test tu tworzy własną instancję PGlite w ciele testu (nie w hooku) -
-// pod obciążeniem (`npm test` odpala cały pakiet naraz, dziesiątki instancji
-// PGlite równocześnie) domyślny limit 5 s bywał za krótki i test padał na
-// timeout bez żadnej realnej regresji (patrz przegląd Task 4, runda 1).
-vi.setConfig({ testTimeout: 20000, hookTimeout: 20000 });
 
 const TABELE = [
   "sm_projekty",

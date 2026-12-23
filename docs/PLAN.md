@@ -1,0 +1,46 @@
+# Plan
+
+Stan na 23.12.2026. Jedyna aktualna lista zadań. Starsze plany są w
+[archiwum](archiwum/README.md).
+
+## Najbliższe terminy
+
+| Do kiedy | Co | Kto |
+| --- | --- | --- |
+| po świętach | prośba do IT Uczelni o rekord TXT dla `www.samorzad.ue.wroc.pl` | Samorząd |
+| 1 stycznia | pierwsze automatyczne odświeżenie planów studiów po poprawce - sprawdzić wynik | kod |
+| 1-5 stycznia | pierwsze prawdziwe okno ocen w systemie motywacyjnym | projektowiec |
+
+## Teraz: przygotowanie do przekazania
+
+- [x] README, instrukcja przekazania i jeden plan zamiast czterech
+- [x] terminy prac dyplomowych 2026/2027, do zmiany w arkuszu
+- [ ] wiersze dyplomowania wklejone do zakładki „Terminy”
+- [ ] prawdziwe wydarzenia w zakładce „Wydarzenia”
+- [ ] tabela dostępów w [PRZEKAZANIE.md](PRZEKAZANIE.md) uzupełniona przez Samorząd
+- [ ] próba: osoba bez wiedzy technicznej przechodzi listę przekazania sama
+- [ ] składy (Zarząd, RUSS, SKW) do przeniesienia z kodu do arkusza - do decyzji
+
+## Teraz: szybkość strony
+
+- [x] mniejsze pliki czcionek (123 → 63 KB na pierwszej wizycie)
+- [ ] pozostałe podstrony renderowane na serwerze: Rzecznik, Regulamin studiów, Organizacje, Dziekani, Sprawy studenckie, Prawa studenta, Biblioteka, Podania, USOS, Zaliczenie semestru, Kalkulator, Dyplomowanie, Władze rektorskie, RUSS
+- [ ] zdjęcia w formacie AVIF
+- [ ] lżejszy pakiet animacji tam, gdzie wystarczy
+- [ ] test wielkości przycisków na telefonie w CI
+- [ ] 6 tytułów stron dłuższych niż 60 znaków
+- [ ] pomiar Lighthouse przed i po
+
+## Czeka na materiały
+
+- dwa brakujące portrety RUSS
+- Współpraca: 15 zdjęć i logotypy ZOO, Oshee, Dr Gerard
+- nazwiska artystów do zdjęć z Juwenaliów
+- klucz do asystenta AI ([URUCHAMIANIE.md](URUCHAMIANIE.md))
+- wyrywkowe sprawdzenie numerów paragrafów w Infopackach z Regulaminem Studiów
+
+## Pomysły do rozmowy
+
+- przypomnienie mailem albo w kalendarzu o terminach, które student sam wybierze
+- własna mapa kampusu z trasą do sali z planu zajęć
+- logowanie przez USOS (wymaga zgody Uczelni)

@@ -15,6 +15,10 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],
     environment: "node",
+    // Testy systemu motywacyjnego stawiają bazę PGlite w każdym pliku. Na
+    // obciążonym komputerze trwa to dłużej niż domyślne 5 s.
+    testTimeout: 90_000,
+    hookTimeout: 90_000,
     // next-intl importuje „next/server" bez rozszerzenia, a Node w trybie ESM
     // nie znajduje takiego pliku. Przepuszczenie paczki przez Vite rozwiązuje
     // import tak jak bundler Next — inaczej test blokady w ogóle się nie ładuje.

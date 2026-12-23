@@ -21,16 +21,18 @@ import {
 import { Breadcrumbs } from "../Breadcrumbs";
 import { InfopackSourceVisual } from "../InfopackCover";
 import { DURATION, EASE } from "@/lib/motion";
+import { najblizszyWariant, WARIANTY_KEYS, type TerminyDyplomowania, type Wariant } from "@/lib/dyplomowanie-terminy";
+import { formatActDate, formatActDateLong } from "@/lib/docMeta";
+import { terminState, type Termin } from "@/lib/terminy";
+import { useTerminFormat, useToday } from "../terminy-ui";
 import { diplomaInfopack, diplomaSources } from "@/lib/living-documents";
 
 type GateKey = "grades" | "promoter" | "finance" | "apd" | "jsa" | "reviews";
-type DeadlineKey = "firstWinter" | "secondWinter" | "firstSummer" | "secondSummer" | "taxSummer";
 type JsaKey = "green" | "orange" | "red";
 type ExamKey = "chair" | "promoter" | "reviewer";
 type GradeKey = "studies" | "promoter" | "reviewer" | "examOne" | "examTwo" | "examThree";
 
 const gateKeys: GateKey[] = ["grades", "promoter", "finance", "apd", "jsa", "reviews"];
-const deadlineKeys: DeadlineKey[] = ["firstWinter", "secondWinter", "firstSummer", "secondSummer", "taxSummer"];
 const jsaKeys: JsaKey[] = ["green", "orange", "red"];
 const examKeys: ExamKey[] = ["chair", "promoter", "reviewer"];
 const stageKeys = ["final", "metadata", "similarity", "decision", "reviews", "defence"] as const;
@@ -38,14 +40,25 @@ type StageKey = (typeof stageKeys)[number];
 
 const stageIcons = [FileText, UploadSimple, ShieldCheck, CheckCircle, Exam, GraduationCap];
 
-export function DyplomowanieContent() {
+export function DyplomowanieContent({ terminy }: { terminy: TerminyDyplomowania }) {
   const t = useTranslations("diplomaLive");
   // Uczelnia ma osobną, angielską instrukcję APD - na stronie EN linkujemy do niej.
   const locale = useLocale();
   const tc = useTranslations("common");
   const reduce = useReducedMotion();
   const [gates, setGates] = useState<Record<GateKey, boolean>>({ grades: false, promoter: false, finance: false, apd: false, jsa: false, reviews: false });
-  const [deadline, setDeadline] = useState<DeadlineKey>("firstSummer");
+  // Dzień bierzemy z przeglądarki (na serwerze null), bo strona bywa z cache.
+  const today = useToday();
+  const { state } = useTerminFormat();
+  const stan = (tm: Termin) => {
+    if (today === null) return "\u00a0";
+    const s = terminState(tm, today);
+    return s === null ? t("deadlines.passed") : s.kind === "now" ? t("deadlines.today") : state(s);
+  };
+  const [wybrany, setWybrany] = useState<Wariant | null>(null);
+  const najblizszy = najblizszyWariant(terminy, today === null ? "" : new Date(today).toLocaleDateString("en-CA"));
+  const deadline = wybrany ?? najblizszy;
+  const wariant = terminy.warianty[deadline];
   const [jsa, setJsa] = useState<JsaKey>("green");
   const [exam, setExam] = useState<ExamKey>("chair");
   const [activeStage, setActiveStage] = useState<StageKey>("metadata");
@@ -84,13 +97,12 @@ export function DyplomowanieContent() {
             <InfopackSourceVisual
               src="/photos/infopacki/dyplomowanie-cover.jpg"
               href={diplomaInfopack}
-              openLabel={t("status.title")}
-              sourceLabel={t("status.label")}
+              openLabel={t("sources.infopack")}
+              sourceLabel={t(`deadlines.profiles.${najblizszy}.label`)}
               sourceTitle={t("status.title")}
               details={[
-                { label: t("status.primary"), value: t("status.primaryValue") },
-                { label: t("status.final"), value: "30.09.2026" },
-                { label: t("status.checked"), value: "13.08.2026" },
+                { label: t("status.primary"), value: formatActDate(terminy.warianty[najblizszy].primary.start, locale) },
+                { label: t("status.final"), value: formatActDate(terminy.warianty[najblizszy].final.start, locale) },
               ]}
               className="order-first [&>figcaption]:hidden lg:order-none lg:[&>figcaption]:block"
             />
@@ -226,7 +238,9 @@ export function DyplomowanieContent() {
         </div>
       </section>
 
-      <section className="section-padding border-y border-border-medium bg-bg-elevated" aria-labelledby="deadlines-heading"><div className="mx-auto max-w-[1200px]"><div className="grid gap-12 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-20"><div><p className="font-mono text-[0.75rem] font-medium uppercase tracking-[0.08em] text-accent">{t("deadlines.label")}</p><h2 id="deadlines-heading" className="mt-4 max-w-[13ch] text-balance font-display text-[clamp(2.25rem,4.8vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink-primary">{t("deadlines.heading")}</h2><p className="mt-5 text-[0.875rem] leading-[1.7] text-ink-secondary">{t("deadlines.lead")}</p></div><div><fieldset><legend className="text-[0.8125rem] font-semibold text-ink-primary">{t("deadlines.legend")}</legend><div className="mt-4 flex flex-wrap gap-2">{deadlineKeys.map((key) => <button key={key} type="button" aria-pressed={deadline === key} onClick={() => setDeadline(key)} className="diploma-choice min-h-11 border border-border-medium bg-bg-surface px-4 py-2 text-left text-[0.75rem] font-semibold text-ink-secondary">{t(`deadlines.profiles.${key}.label`)}</button>)}</div></fieldset><div className="mt-6 grid gap-px bg-border-medium sm:grid-cols-2" aria-live="polite"><div className="bg-bg-surface p-6"><p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-ink-tertiary">{t("deadlines.primary")}</p><p className="mt-3 font-display text-[2rem] font-semibold text-ink-primary tabular-nums" data-testid="primary-date">{t(`deadlines.profiles.${deadline}.primary`)}</p><p className="mt-2 text-[0.75rem] text-[#9b4b19] dark:text-[#ffb787]">{t("deadlines.passed")}</p></div><div className="bg-[#0e332c] p-6 text-white"><p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-white/55">{t("deadlines.final")}</p><p className="mt-3 font-display text-[2rem] font-semibold tabular-nums">{t(`deadlines.profiles.${deadline}.final`)}</p><p className="mt-2 text-[0.75rem] text-[#8ff0d4]">{t(`deadlines.profiles.${deadline}.state`)}</p></div></div><p className="mt-5 flex gap-3 text-[0.75rem] leading-[1.6] text-ink-secondary"><WarningDiamond size={19} weight="duotone" className="mt-0.5 shrink-0 text-[#a4591d]" aria-hidden="true" />{t("deadlines.warning")}</p></div></div></div></section>
+      <section className="section-padding border-y border-border-medium bg-bg-elevated" aria-labelledby="deadlines-heading"><div className="mx-auto max-w-[1200px]"><div className="grid gap-12 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-20"><div><p className="font-mono text-[0.75rem] font-medium uppercase tracking-[0.08em] text-accent">{t("deadlines.label")}</p><h2 id="deadlines-heading" className="mt-4 max-w-[13ch] text-balance font-display text-[clamp(2.25rem,4.8vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink-primary">{t("deadlines.heading")}</h2><p className="mt-5 text-[0.875rem] leading-[1.7] text-ink-secondary">{t("deadlines.lead")}</p><p className="mt-4 text-[0.75rem] leading-[1.6] text-ink-tertiary">{t("deadlines.source", { source: wariant.primary.source.label[locale === "en" ? "en" : "pl"] })}</p></div><div><fieldset><legend className="text-[0.8125rem] font-semibold text-ink-primary">{t("deadlines.legend")}</legend><div className="mt-4 flex flex-wrap gap-2">{WARIANTY_KEYS.map((key) => <button key={key} type="button" aria-pressed={deadline === key} onClick={() => setWybrany(key)} className="diploma-choice min-h-11 border border-border-medium bg-bg-surface px-4 py-2 text-left text-[0.75rem] font-semibold text-ink-secondary">{t(`deadlines.profiles.${key}.label`)}</button>)}</div></fieldset><div className="mt-6 grid gap-px bg-border-medium sm:grid-cols-2" aria-live="polite"><div className="bg-bg-surface p-6"><p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-ink-tertiary">{t("deadlines.primary")}</p><p className="mt-3 font-display text-[2rem] font-semibold text-ink-primary tabular-nums" data-testid="primary-date"><time dateTime={wariant.primary.start}>{formatActDate(wariant.primary.start, locale)}</time></p><p className="mt-2 text-[0.75rem] text-[#9b4b19] dark:text-[#ffb787]">{stan(wariant.primary)}</p></div><div className="bg-[#0e332c] p-6 text-white"><p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-white/55">{t("deadlines.final")}</p><p className="mt-3 font-display text-[2rem] font-semibold tabular-nums"><time dateTime={wariant.final.start}>{formatActDate(wariant.final.start, locale)}</time></p><p className="mt-2 text-[0.75rem] text-[#8ff0d4]">{stan(wariant.final)}</p></div></div><p className="mt-5 flex gap-3 text-[0.75rem] leading-[1.6] text-ink-secondary"><WarningDiamond size={19} weight="duotone" className="mt-0.5 shrink-0 text-[#a4591d]" aria-hidden="true" />{t("deadlines.warning")}</p>
+        <div className="mt-8 border-t border-border-medium pt-6" data-testid="no-exams"><h3 className="text-[1rem] font-semibold text-ink-primary">{t("deadlines.noExams.heading")}</h3><p className="mt-2 text-[0.8125rem] leading-[1.6] text-ink-secondary">{t("deadlines.noExams.lead")}</p><ul className="mt-4 divide-y divide-border-subtle text-[0.875rem] text-ink-primary">{terminy.bezObron.map((o) => <li key={o.id} className="py-2.5 tabular-nums">{t("deadlines.noExams.range", { from: formatActDateLong(o.start, locale), to: formatActDateLong(o.end ?? o.start, locale) })}</li>)}</ul></div>
+      </div></div></div></section>
 
       <section className="section-padding" aria-labelledby="jsa-heading"><div className="mx-auto max-w-[1200px]"><div className="grid gap-12 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:gap-20"><div><p className="font-mono text-[0.75rem] font-medium uppercase tracking-[0.08em] text-accent">{t("jsa.label")}</p><h2 id="jsa-heading" className="mt-4 max-w-[13ch] text-balance font-display text-[clamp(2.25rem,4.8vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink-primary">{t("jsa.heading")}</h2><p className="mt-5 text-[0.875rem] leading-[1.7] text-ink-secondary">{t("jsa.lead")}</p></div><div><div className="grid grid-cols-3 gap-px bg-border-medium" role="group" aria-label={t("jsa.legend")}>{jsaKeys.map((key) => <button key={key} type="button" aria-pressed={jsa === key} onClick={() => setJsa(key)} className={`diploma-jsa diploma-jsa-${key} min-h-[78px] bg-bg-surface px-3 py-4 text-center`}><span className="block font-display text-[1.2rem] font-semibold text-ink-primary">{t(`jsa.states.${key}.range`)}</span><span className="mt-1 block text-[0.75rem] font-semibold text-ink-secondary">{t(`jsa.states.${key}.color`)}</span></button>)}</div><m.article key={jsa} initial={reduce ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} transition={reduce ? { duration: 0 } : { duration: 0.22 }} className="mt-5 border border-[#5ea58f] bg-bg-elevated p-6" aria-live="polite" data-testid="jsa-result"><h3 className="text-[1rem] font-semibold text-ink-primary">{t(`jsa.states.${jsa}.title`)}</h3><p className="mt-3 text-[0.8125rem] leading-[1.65] text-ink-secondary">{t(`jsa.states.${jsa}.body`)}</p></m.article><p className="mt-5 text-[0.75rem] leading-[1.6] text-ink-tertiary">{t("jsa.rule")}</p></div></div></div></section>
 

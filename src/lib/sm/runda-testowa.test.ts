@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { BazaTestowa } from "./testowa-baza";
 import { wstawFixture, type FixtureIds } from "./fixture-testowa";
 import { oknoProjektu, rundaTestowa, wynikiDostepneProjektu } from "./okno-projektu";
@@ -6,8 +6,6 @@ import { formularzDla, projektyDoOceny, zapiszFormularz } from "./repo-oceny";
 import { wynikiPelne } from "./repo-wyniki";
 import { mozeRundeTestowa, uruchomRunde, usunRunde, wyczyscRundyPrzedOknem, zamknijRunde } from "./runda-testowa";
 import { nowaBazaTestowa } from "./testowa-baza";
-
-vi.setConfig({ testTimeout: 20000, hookTimeout: 20000 });
 
 let db: BazaTestowa;
 let ids: FixtureIds;

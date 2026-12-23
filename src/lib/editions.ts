@@ -59,8 +59,5 @@ export const editions: Edition[] = [
   },
 ];
 
-export const editionBySlug = (slug: string): Edition | undefined =>
-  editions.find((e) => e.slug === slug);
-
 /** Strony wydania. Pusta tablica = wydanie bez zdigitalizowanych stron. */
 export const pagesOf = (slug: string): EditionPage[] => editionPages[slug] ?? [];

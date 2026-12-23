@@ -5,7 +5,7 @@
  * Samorządu. Skrypt zapisuje każde zgłoszenie do arkusza i wysyła
  * powiadomienie na wskazany adres.
  *
- * INSTRUKCJA W docs/WRZUC-TUTAJ.md - tutaj jest tylko kod.
+ * INSTRUKCJA W docs/URUCHAMIANIE.md - tutaj jest tylko kod.
  */
 
 const CONFIG = {
