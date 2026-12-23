@@ -106,3 +106,33 @@ export function buildPrograms(entries) {
   }
   return progs;
 }
+
+/**
+ * Treść odpowiedzi API (JSON zapisany w JSON-ie). `null` = serwer potwierdził,
+ * że planu nie ma. Błąd HTTP albo treść, która nie jest JSON-em (np. strona
+ * błędu), rzuca wyjątek - inaczej awaria serwera wyglądałaby jak brak planu.
+ */
+export function odczytajOdpowiedz(status, buf) {
+  if (status < 200 || status >= 300) throw new Error(`HTTP ${status}`);
+  const text = decodeResponse(buf);
+  let v;
+  try {
+    v = JSON.parse(text);
+    if (typeof v === "string" && v !== "") v = JSON.parse(v);
+  } catch {
+    throw new Error(`odpowiedź nie jest JSON-em: ${JSON.stringify(text.slice(0, 80))}`);
+  }
+  return v === "" ? null : v;
+}
+
+/** Plany (kierunek, stopień, rocznik, tryb) obecne w `stare`, a nieobecne w `nowe`. */
+export function zniknietePlany(stare, nowe) {
+  const klucze = (programy) =>
+    programy.flatMap((p) =>
+      p.degrees.flatMap((d) =>
+        d.cohorts.flatMap((c) => c.tracks.map((t) => [p.name, d.level, c.rocznik, t.mode].join(", "))),
+      ),
+    );
+  const mamy = new Set(klucze(nowe));
+  return klucze(stare).filter((k) => !mamy.has(k));
+}

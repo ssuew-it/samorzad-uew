@@ -2,10 +2,10 @@
 // public/data/programs.json. Run: npm run import:sylabus
 // Notes: responses are cp1250 + double-JSON-encoded; endpoints are POST.
 
-import { writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { parsePlan, buildPrograms, levelLabel, cleanName, decodeResponse } from "./esylabus-parse.mjs";
+import { parsePlan, buildPrograms, levelLabel, cleanName, odczytajOdpowiedz, zniknietePlany } from "./esylabus-parse.mjs";
 
 const BASE = "https://ue.e-sylabus.pl/";
 const UA = "Mozilla/5.0 (compatible; SSUEW-calculator-import)";
@@ -14,13 +14,33 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "data"
 let cookie = "";
 
 async function login() {
-  const r = await fetch(BASE + "ForStudents", { headers: { "User-Agent": UA } });
+  const r = await fetch(BASE + "ForStudents", { signal: AbortSignal.timeout(LIMIT_MS), headers: { "User-Agent": UA } });
   const set = typeof r.headers.getSetCookie === "function" ? r.headers.getSetCookie() : [];
   cookie = set.map((c) => c.split(";")[0]).join("; ");
 }
 
+const PROBY = 4;
+const LIMIT_MS = 30_000;
+// Przy tylu nieudanych planach serwer najpewniej leży - nie ma sensu czekać godziny.
+const MAKS_BLEDOW = 5;
+
+/** Ponawia zapytanie; po ostatniej nieudanej próbie rzuca błąd, nigdy nie udaje pustego planu. */
 async function api(path, params) {
+  for (let proba = 1; ; proba++) {
+    try {
+      return await zapytaj(path, params);
+    } catch (e) {
+      if (proba === PROBY) throw e;
+      await new Promise((r) => setTimeout(r, 1000 * 2 ** proba));
+      // Sesja mogła wygasnąć w trakcie długiego importu.
+      await login().catch(() => {});
+    }
+  }
+}
+
+async function zapytaj(path, params) {
   const res = await fetch(BASE + path, {
+    signal: AbortSignal.timeout(LIMIT_MS),
     method: "POST",
     headers: {
       "User-Agent": UA,
@@ -31,12 +51,7 @@ async function api(path, params) {
     body: new URLSearchParams(params).toString(),
   });
   const buf = Buffer.from(await res.arrayBuffer());
-  const text = decodeResponse(buf);
-  let v;
-  try { v = JSON.parse(text); } catch { return null; }
-  if (v === "" || v === null) return null;
-  if (typeof v === "string") { try { v = JSON.parse(v); } catch { return null; } }
-  return v;
+  return odczytajOdpowiedz(res.status, buf);
 }
 
 const slug = (s) => cleanName(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -61,6 +76,7 @@ async function main() {
 
   const entries = [];
   const modes = ["stacjonarne", "niestacjonarne"];
+  const bledy = [];
   let done = 0, withData = 0, skipped = 0;
   const total = combos.size;
 
@@ -68,10 +84,17 @@ async function main() {
     done++;
     const field = fields.get(s.FieldOfStudyIds);
     if (!field) { skipped++; continue; }
-    const plan = await api("ForStudents/GetPlanOfStudies", {
-      fieldOfStudy: s.FieldOfStudyIds, levelOfStudies: s.StopienStudiow, year: s.RocznikIds,
-      specjalization: s.Ids, speciality: "", user: "", unitName: "", courseName: "",
-    });
+    let plan;
+    try {
+      plan = await api("ForStudents/GetPlanOfStudies", {
+        fieldOfStudy: s.FieldOfStudyIds, levelOfStudies: s.StopienStudiow, year: s.RocznikIds,
+        specjalization: s.Ids, speciality: "", user: "", unitName: "", courseName: "",
+      });
+    } catch (e) {
+      bledy.push(`${cleanName(field.NazwaKierunku)}, ${yearName.get(s.RocznikIds) || "?"}: ${e.message}`);
+      if (bledy.length >= MAKS_BLEDOW) break;
+      continue;
+    }
     if (!plan) { skipped++; }
     else {
       const programName = cleanName(field.NazwaKierunku);
@@ -89,7 +112,22 @@ async function main() {
     await new Promise((r) => setTimeout(r, 120));
   }
 
+  if (bledy.length) {
+    throw new Error(`e-sylabus nie oddał wszystkich planów, plik zostaje bez zmian:\n  ${bledy.join("\n  ")}`);
+  }
+
   const programs = buildPrograms(entries);
+
+  // Z tych danych liczy kalkulator średniej: zniknięcie planu, który już mamy,
+  // wymaga świadomej zgody człowieka.
+  const zniknely = existsSync(OUT) ? zniknietePlany(JSON.parse(readFileSync(OUT, "utf-8")), programs) : [];
+  if (zniknely.length && !process.argv.includes("--pozwol-usunac")) {
+    throw new Error(
+      `import usunąłby ${zniknely.length} planów, plik zostaje bez zmian:\n  ${zniknely.join("\n  ")}\n` +
+        "Jeśli to celowe: npm run import:sylabus -- --pozwol-usunac",
+    );
+  }
+
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify(programs) + "\n", "utf-8");
 

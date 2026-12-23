@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { romanToInt, yearFromSemester, levelLabel, cleanName, parsePlan, buildPrograms, decodeResponse } from "./esylabus-parse.mjs";
+import { romanToInt, yearFromSemester, levelLabel, cleanName, parsePlan, buildPrograms, decodeResponse, odczytajOdpowiedz, zniknietePlany } from "./esylabus-parse.mjs";
 
 describe("romanToInt", () => {
   it("maps roman semesters", () => {
@@ -94,5 +94,35 @@ describe("buildPrograms", () => {
     const terms = yearsArr[0].terms;
     expect(terms.map((t) => t.semester)).toEqual([1, 2]);
     expect(terms[0].courses[0].name).toBe("A");
+  });
+});
+
+describe("odczytajOdpowiedz", () => {
+  const buf = (s) => new TextEncoder().encode(s);
+  it("rozpakowuje JSON zapisany w JSON-ie", () => {
+    expect(odczytajOdpowiedz(200, buf(JSON.stringify(JSON.stringify({ a: 1 }))))).toEqual({ a: 1 });
+  });
+  it("potwierdzony brak planu to null", () => {
+    expect(odczytajOdpowiedz(200, buf('""'))).toBeNull();
+    expect(odczytajOdpowiedz(200, buf("null"))).toBeNull();
+  });
+  it("awaria serwera to błąd, nie brak planu", () => {
+    expect(() => odczytajOdpowiedz(503, buf('""'))).toThrow("HTTP 503");
+    expect(() => odczytajOdpowiedz(200, buf("<html>Błąd</html>"))).toThrow("nie jest JSON-em");
+    expect(() => odczytajOdpowiedz(200, buf(""))).toThrow("nie jest JSON-em");
+  });
+});
+
+describe("zniknietePlany", () => {
+  const program = (...roczniki) => [
+    { name: "Ekonomia", degrees: [{ level: "I", cohorts: roczniki.map((rocznik) => ({ rocznik, tracks: [{ mode: "stacjonarne" }] })) }] },
+  ];
+  it("wymienia plany, których nowy import nie ma", () => {
+    expect(zniknietePlany(program("2025/2026", "2026/2027"), program("2025/2026"))).toEqual([
+      "Ekonomia, I, 2026/2027, stacjonarne",
+    ]);
+  });
+  it("nowe plany nie są ubytkiem", () => {
+    expect(zniknietePlany(program("2025/2026"), program("2025/2026", "2026/2027"))).toEqual([]);
   });
 });
