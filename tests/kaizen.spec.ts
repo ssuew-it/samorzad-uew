@@ -48,7 +48,8 @@ test("wysłanie bez działającego Apps Script: komunikat, a tekst zostaje w for
   await page.getByLabel("Co zauważam").fill("Ogłoszenia giną w czacie grupy.");
   await page.getByLabel("Co proponuję").fill("Przypinać jedno podsumowanie tygodnia.");
   await page.getByRole("button", { name: "Wyślij karteczkę" }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  // Po treści, bo Next ma własny role="alert" (route announcer) i czasem trafiały się dwa.
+  await expect(page.getByRole("alert").filter({ hasText: /Wysyłanie karteczek nie jest/ })).toBeVisible();
   await expect(page.getByLabel("Co zauważam")).toHaveValue("Ogłoszenia giną w czacie grupy.");
 });
 
