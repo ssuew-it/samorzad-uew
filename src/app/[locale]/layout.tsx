@@ -47,6 +47,7 @@ const organizationLd = {
     "https://www.facebook.com/samorzad.ue",
     "https://www.instagram.com/samorzad.ue",
     "https://www.linkedin.com/company/samorząd-studentów-uniwersytetu-ekonomicznego-we-wrocławiu/",
+    "https://www.youtube.com/channel/UCn0mI51bl5SFrF-ynMApGFQ",
   ],
 };
 

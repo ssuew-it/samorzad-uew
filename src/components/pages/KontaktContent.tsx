@@ -8,6 +8,7 @@ import {
   FacebookLogo,
   InstagramLogo,
   LinkedinLogo,
+  YoutubeLogo,
 } from "@phosphor-icons/react/ssr";
 import { Link } from "@/i18n/navigation";
 import { ScrollReveal } from "../ScrollReveal";
@@ -42,6 +43,7 @@ const socials = [
     label: "LinkedIn",
     href: "https://www.linkedin.com/company/samorząd-studentów-uniwersytetu-ekonomicznego-we-wrocławiu/",
   },
+  { icon: YoutubeLogo, label: "YouTube", href: "https://www.youtube.com/channel/UCn0mI51bl5SFrF-ynMApGFQ" },
 ];
 
 // Współrzędne wejścia do budynku L wskazane przez Samorząd (1.11.2026). Sam

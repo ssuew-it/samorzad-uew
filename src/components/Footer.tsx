@@ -5,6 +5,7 @@ import {
   TiktokLogo,
   FacebookLogo,
   LinkedinLogo,
+  YoutubeLogo,
   InstagramLogo,
   EnvelopeSimple,
   MapPin,
@@ -29,6 +30,7 @@ const socials = [
     label: "LinkedIn",
     href: "https://www.linkedin.com/company/samorząd-studentów-uniwersytetu-ekonomicznego-we-wrocławiu/",
   },
+  { icon: YoutubeLogo, label: "YouTube", href: "https://www.youtube.com/channel/UCn0mI51bl5SFrF-ynMApGFQ" },
 ];
 
 const linkGroups: { titleKey: string; links: { labelKey: string; href: string }[] }[] = [
