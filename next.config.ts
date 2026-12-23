@@ -5,9 +5,6 @@ import { DEVICE_SIZES, IMAGE_SIZES } from "./src/lib/image-widths.mjs";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  experimental: {
-    viewTransition: true,
-  },
   // PGlite (system motywacyjny, dev/test) ma wasm i pliki binarne - Next nie
   // powinien próbować go bundlować jako kod serwerowy.
   serverExternalPackages: ["@electric-sql/pglite"],
