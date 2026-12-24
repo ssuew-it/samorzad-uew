@@ -6,6 +6,7 @@ import { requireAccess } from "@/lib/access";
 import { toPeopleView, warsawToday } from "@/lib/roles-core";
 import { readRolesStore, rolesConnectionString } from "@/lib/roles-store";
 import { withPageMessages } from "@/i18n/page-messages";
+import { withRuch } from "@/i18n/with-ruch";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -68,4 +69,4 @@ async function RolePage({ params }: Props) {
   );
 }
 
-export default withPageMessages("/strefa-dzialacza/role", RolePage);
+export default withPageMessages("/strefa-dzialacza/role", withRuch(RolePage));

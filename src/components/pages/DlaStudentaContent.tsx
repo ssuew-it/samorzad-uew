@@ -92,7 +92,7 @@ export function DlaStudentaContent() {
       </nav>
 
       {/* Sytuacje - student zaczyna od tego, co go spotkało, nie od nazwy jednostki. */}
-      <section className="section-padding" aria-labelledby="sytuacje-heading">
+      <section className="section-padding relative overflow-hidden" aria-labelledby="sytuacje-heading">
         <Spotlight />
         <div className="relative z-10 mx-auto max-w-[1200px]">
           <h2

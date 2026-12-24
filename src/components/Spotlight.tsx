@@ -1,79 +1,50 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { m, useMotionValue, useSpring, useTransform } from "motion/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useEffect, useRef } from "react";
 
 interface SpotlightProps {
-  /** Diameter of the glow in px. */
+  /** Średnica poświaty w px. */
   size?: number;
 }
 
 /**
- * Cursor-following gold glow. Adapted from ibelick's spotlight to motion/react +
- * our design tokens. Attaches to its parent element (which becomes the hover
- * surface). Decorative only - disabled entirely under prefers-reduced-motion
- * and on touch (no hover), so it never blocks interaction or accessibility.
+ * Poświata, która płynie za kursorem po elemencie nadrzędnym. Skrypt podaje
+ * tylko położenie, opóźnienie za kursorem robi `transition`. Ozdoba: nie działa
+ * na dotyku (brak najechania) ani przy ograniczeniu ruchu - wtedy w ogóle jej
+ * nie ma w układzie. Rodzic musi mieć `relative overflow-hidden`.
  */
 export function Spotlight({ size = 420 }: SpotlightProps) {
-  const reduce = useReducedMotion();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [parent, setParent] = useState<HTMLElement | null>(null);
-  const [hovered, setHovered] = useState(false);
-
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const x = useSpring(mouseX, { bounce: 0, duration: 0.4 });
-  const y = useSpring(mouseY, { bounce: 0, duration: 0.4 });
-  const left = useTransform(x, (v) => `${v - size / 2}px`);
-  const top = useTransform(y, (v) => `${v - size / 2}px`);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (reduce) return;
-    const el = containerRef.current?.parentElement;
-    if (!el) return;
-    el.style.position = "relative";
-    el.style.overflow = "hidden";
-    setParent(el);
-  }, [reduce]);
-
-  const handleMove = useCallback(
-    (e: MouseEvent) => {
-      if (!parent) return;
-      const rect = parent.getBoundingClientRect();
-      mouseX.set(e.clientX - rect.left);
-      mouseY.set(e.clientY - rect.top);
-    },
-    [parent, mouseX, mouseY],
-  );
-
-  useEffect(() => {
-    if (!parent || reduce) return;
-    const enter = () => setHovered(true);
-    const leave = () => setHovered(false);
-    parent.addEventListener("mousemove", handleMove);
-    parent.addEventListener("mouseenter", enter);
-    parent.addEventListener("mouseleave", leave);
-    return () => {
-      parent.removeEventListener("mousemove", handleMove);
-      parent.removeEventListener("mouseenter", enter);
-      parent.removeEventListener("mouseleave", leave);
+    const el = ref.current;
+    const pole = el?.parentElement;
+    if (!el || !pole) return;
+    if (!window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+    const ruch = (e: MouseEvent) => {
+      const r = pole.getBoundingClientRect();
+      el.style.transform = `translate(${e.clientX - r.left - size / 2}px, ${e.clientY - r.top - size / 2}px)`;
     };
-  }, [parent, handleMove, reduce]);
-
-  if (reduce) return null;
+    const wejscie = () => (el.style.opacity = "1");
+    const wyjscie = () => (el.style.opacity = "0");
+    pole.addEventListener("mousemove", ruch);
+    pole.addEventListener("mouseenter", wejscie);
+    pole.addEventListener("mouseleave", wyjscie);
+    return () => {
+      pole.removeEventListener("mousemove", ruch);
+      pole.removeEventListener("mouseenter", wejscie);
+      pole.removeEventListener("mouseleave", wyjscie);
+    };
+  }, [size]);
 
   return (
-    <m.div
-      ref={containerRef}
+    <div
+      ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute z-0 rounded-full blur-3xl transition-opacity duration-300"
+      className="pointer-events-none absolute hidden [@media(hover:hover)_and_(prefers-reduced-motion:no-preference)]:block left-0 top-0 z-0 rounded-full opacity-0 blur-3xl transition-[opacity,transform] duration-300 ease-out"
       style={{
         width: size,
         height: size,
-        left,
-        top,
-        opacity: hovered ? 1 : 0,
         background:
           "radial-gradient(circle at center, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%)",
       }}

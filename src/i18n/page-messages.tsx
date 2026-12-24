@@ -1,7 +1,6 @@
 import type { ComponentType } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
-import { RuchProvider } from "@/components/RuchProvider";
 import { GLOBAL_CLIENT_NAMESPACES, PAGE_CLIENT_NAMESPACES } from "./client-namespaces.generated";
 
 type Messages = Record<string, unknown>;
@@ -39,8 +38,7 @@ export function withPageMessages<P extends object>(route: string, Page: Componen
     const messages = (await getMessages({ locale })) as Messages;
     return (
       <NextIntlClientProvider messages={pickNamespaces(messages, namespaces)}>
-        {/* Strona główna animuje się samym CSS-em - bez biblioteki animacji. */}
-        {route === "/" ? <Page {...props} /> : <RuchProvider><Page {...props} /></RuchProvider>}
+        <Page {...props} />
       </NextIntlClientProvider>
     );
   }

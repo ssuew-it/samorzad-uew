@@ -5,10 +5,10 @@ import { LazyMotion, MotionConfig } from "motion/react";
 /**
  * Biblioteka animacji (motion) dla stron i okienek, które jej używają.
  *
- * Nie siedzi w układzie strony: strona główna, menu i baner cookies animują się
- * samym CSS-em i nie pobierają jej wcale. Zwykłe podstrony dostają ją przez
- * withPageMessages, a okienka z układu (wyszukiwarka, asystent, ocena strony)
- * opakowują się same.
+ * Nie siedzi w układzie strony: menu, nagłówki i większość podstron animują się
+ * samym CSS-em (`.wejscie`, `.reveal`, `Zmiana`) i nie pobierają jej wcale.
+ * Stronom, które używają `m.*`, dokłada ją withRuch (src/i18n), a okienka z układu (wyszukiwarka, asystent, ocena
+ * strony) opakowują się same.
  *
  * Funkcje animacji doczytują się po starcie strony. Komponenty używają lekkiego
  * `m.*` zamiast `motion.*` - `strict` zgłosi błąd, gdyby ktoś dopisał `motion.*`,

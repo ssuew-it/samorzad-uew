@@ -26,6 +26,14 @@ describe("i18n-client-namespaces", () => {
     }
   });
 
+  it("bibliotekę animacji pobierają dokładnie te strony, które jej używają (withRuch)", () => {
+    const localeDir = path.join(root, "src/app/[locale]");
+    const opakowane = Object.keys(result.pages).filter((route) =>
+      fs.readFileSync(path.join(localeDir, route === "/" ? "" : route, "page.tsx"), "utf8").includes("withRuch("),
+    );
+    expect(opakowane.sort()).toEqual(result.ruch);
+  });
+
   it("każda strona eksportuje się przez withPageMessages z własną trasą", () => {
     const localeDir = path.join(root, "src/app/[locale]");
     for (const route of Object.keys(result.pages)) {

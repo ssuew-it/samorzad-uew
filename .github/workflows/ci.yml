@@ -51,6 +51,12 @@ jobs:
           echo "::group::środowisko"
           uname -a; node -v; npm -v; npm config list
           echo "::endgroup::"
+      # Kodowanie zdjęć do AVIF trwa kilka minut - przeliczają się tylko nowe.
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache/image-variants
+          key: zdjecia-${{ hashFiles('src/lib/image-variants.json', 'scripts/build-image-variants.mjs') }}
+          restore-keys: zdjecia-
       - run: npx tsc --noEmit
       - run: npm run lint
       - run: npm test

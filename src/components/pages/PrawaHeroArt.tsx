@@ -3,13 +3,14 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { pickImage } from "@/lib/image-manifest";
 import styles from "./PrawaStudenta.module.css";
 
 /**
  * Szklany paragraf w hero Praw studenta - obraca się razem z przewijaniem.
  *
  * Źródło: render (Higgsfield) i krótkie wideo z obrotem 360° wygenerowane
- * z tego samego kadru, rozbite na klatki WebP (ffmpeg, 48 klatek, ~0,5 MB).
+ * z tego samego kadru, rozbite na klatki WebP (ffmpeg, 48 klatek, ~0,5 MB w AVIF).
  * Przewinięcie o ok. 80% wysokości ekranu = jeden pełny obrót, jak na
  * stronach produktowych. Obiekt-symbol, celowo bez ludzi.
  *
@@ -32,7 +33,8 @@ const FRAMES = 48;
 /** Ile wysokości ekranu przewinięcia przypada na pełny obrót. */
 const TURN_VIEWPORTS = 0.8;
 
-const frameUrl = (i: number) => `/photos/prawa/obrot/${String(i + 1).padStart(2, "0")}.webp`;
+/** Pełny rozmiar klatki (480 px), ale z wariantów - przeglądarka dostaje lżejszy AVIF. */
+const frameUrl = (i: number) => pickImage(`/photos/prawa/obrot/${String(i + 1).padStart(2, "0")}.webp`, 480);
 
 
 export function PrawaHeroArt() {

@@ -2,8 +2,6 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
-import { m } from "motion/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { ArrowSquareOut } from "@phosphor-icons/react";
 import type { Publication } from "@/lib/publications";
 import { pagesOf, scholarSearchUrl, type Edition } from "@/lib/editions";
@@ -74,7 +72,6 @@ function authorSurnames(authors: string[]): string {
 }
 
 export function EditionShelf({ editions, publications, labels }: EditionShelfProps) {
-  const reduce = useReducedMotion();
   const panelId = useId();
   const hintId = useId();
   const [selected, setSelected] = useState(0);
@@ -138,7 +135,7 @@ export function EditionShelf({ editions, publications, labels }: EditionShelfPro
           const isActive = i === selected;
           return (
             <li key={e.slug} className="flex">
-              <m.button
+              <button
                 type="button"
                 aria-expanded={isActive}
                 aria-controls={panelId}
@@ -148,18 +145,14 @@ export function EditionShelf({ editions, publications, labels }: EditionShelfPro
                 /* Wybrany tom zostaje WYSUNIĘTY, nie tylko obrysowany - sam
                    cienki obrys ginął wśród sąsiadek i nie było widać, który
                    tom jest otwarty w panelu poniżej. */
-                animate={reduce ? undefined : { y: isActive ? -12 : 0 }}
-                whileHover={reduce ? undefined : { y: isActive ? -12 : -6 }}
-                whileFocus={reduce ? undefined : { y: isActive ? -12 : -6 }}
-                transition={{ type: "spring", stiffness: 320, damping: 22 }}
                 style={{
                   outlineColor: isActive ? "var(--accent)" : "transparent",
                   outlineWidth: isActive ? 3 : 0,
                 }}
-                className={`group relative flex aspect-[0.706] w-full flex-col overflow-hidden rounded-[3px] text-left outline-offset-[3px] transition-shadow duration-150 focus-visible:outline-2 focus-visible:outline-accent ${
+                className={`group relative flex aspect-[0.706] w-full flex-col overflow-hidden rounded-[3px] text-left outline-offset-[3px] transition-[box-shadow,translate] duration-[150ms,380ms] ease-[cubic-bezier(0.34,1.3,0.64,1)] motion-reduce:translate-y-0 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-accent ${
                   isActive
-                    ? "shadow-[0_4px_8px_rgba(15,23,42,0.2),0_26px_44px_-16px_rgba(44,75,255,0.55)]"
-                    : "shadow-[0_1px_2px_rgba(15,23,42,0.14),0_8px_18px_-10px_rgba(15,23,42,0.45)] hover:shadow-[0_2px_4px_rgba(15,23,42,0.16),0_16px_28px_-12px_rgba(15,23,42,0.5)]"
+                    ? "-translate-y-3 shadow-[0_4px_8px_rgba(15,23,42,0.2),0_26px_44px_-16px_rgba(44,75,255,0.55)]"
+                    : "hover:-translate-y-1.5 focus-visible:-translate-y-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.14),0_8px_18px_-10px_rgba(15,23,42,0.45)] hover:shadow-[0_2px_4px_rgba(15,23,42,0.16),0_16px_28px_-12px_rgba(15,23,42,0.5)]"
                 }`}
               >
                 {cover ? (
@@ -212,7 +205,7 @@ export function EditionShelf({ editions, publications, labels }: EditionShelfPro
                 {isActive && (
                   <span aria-hidden="true" className="absolute inset-x-0 bottom-0 z-10 h-1.5 bg-accent" />
                 )}
-              </m.button>
+              </button>
             </li>
           );
         })}

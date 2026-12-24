@@ -1338,7 +1338,32 @@ html[data-konto] .nav-search-full {
   to { grid-template-rows: 0fr; opacity: 0; }
 }
 
+/*
+ * Jednorazowe wejście po otwarciu strony (nagłówki podstron, zdjęcie zespołu,
+ * potwierdzenie formularza). Gra od pierwszego malowania, nie czeka na skrypt -
+ * wcześniej tytuł każdej podstrony był niewidoczny do załadowania JavaScriptu.
+ * `--op` przezroczystość na starcie, `--z` skąd, `--czas` jak długo, `--od` opóźnienie.
+ */
+.wejscie {
+  animation: wejscie var(--czas, 600ms) cubic-bezier(0.16, 1, 0.3, 1) var(--od, 0ms) backwards;
+}
+@keyframes wejscie {
+  from { opacity: var(--op, 0); transform: var(--z, none); }
+}
+
+/* Zdjęcie w nagłówku odsłania się z góry na dół. Start od 40%, nie od zera:
+   to największy element ekranu i ma być widoczny w pierwszym malowaniu. */
+.wejscie-kadr {
+  animation: wejscie-kadr 1100ms cubic-bezier(0.16, 1, 0.3, 1) 100ms backwards;
+}
+@keyframes wejscie-kadr {
+  from { clip-path: inset(0 0 60% 0); }
+  to   { clip-path: inset(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .wejscie,
+  .wejscie-kadr,
   .ruch,
   .rozwijana {
     animation: none !important;

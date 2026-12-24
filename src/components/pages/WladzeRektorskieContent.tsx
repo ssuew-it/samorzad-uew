@@ -1,10 +1,9 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import Image from "next/image";
-import { m } from "motion/react";
 import { useTranslations } from "next-intl";
 import { ArrowRight, ArrowSquareOut } from "@phosphor-icons/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Link } from "@/i18n/navigation";
 import { ScrollReveal } from "../ScrollReveal";
 import { Duty, EmailLink, PhoneLink, Portrait, useNow } from "../people/OfficeHours";
@@ -19,19 +18,11 @@ import {
 import type { Osoba } from "@/lib/sklady";
 import type { Dyzur } from "@/lib/dyzury";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; chair: Osoba }) {
-  const reduce = useReducedMotion();
   const t = useTranslations("wladze");
   const tc = useTranslations("common");
   const now = useNow();
-  const reveal = (i = 0) => ({
-    initial: reduce ? false : { opacity: 0, y: 20 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.15 },
-    transition: reduce ? { duration: 0 } : { duration: 0.5, delay: Math.min(i, 4) * 0.08, ease: EASE },
-  });
 
   const groups = (["admin", "faculties", "units"] as const).map((group) => ({
     group,
@@ -53,10 +44,7 @@ export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; ch
           </ScrollReveal>
 
           {/* Rektor */}
-          <m.article
-            {...reveal()}
-            className="mt-12 flex flex-col gap-6 rounded-2xl border border-accent/40 bg-bg-surface p-6 sm:flex-row sm:items-center sm:gap-8 sm:p-8"
-          >
+          <article className="reveal mt-12 flex flex-col gap-6 rounded-2xl border border-accent/40 bg-bg-surface p-6 sm:flex-row sm:items-center sm:gap-8 sm:p-8">
             <Portrait photo={rector.photo} name={rector.name} role={t("rektorRole")} className="w-[148px] sm:w-[176px]" sizes="176px" />
             <div className="min-w-0">
               <h3 className="text-balance font-display text-[clamp(1.5rem,2.6vw,2rem)] font-semibold leading-[1.15] tracking-[-0.02em] text-ink-primary">
@@ -65,7 +53,7 @@ export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; ch
               <p className="mt-2 text-[0.9375rem] font-medium text-accent">{t("rektorRole")}</p>
               <Contacts person={rector} />
             </div>
-          </m.article>
+          </article>
 
           {/* Prorektor ds. Studenckich i Kształcenia - szeroko, z dyżurem; pozostali w rzędzie. */}
           {viceRectors
@@ -73,11 +61,7 @@ export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; ch
             .map((p) => {
               const role = t(`roles.${p.roleKey}`);
               return (
-                <m.article
-                  key={p.name}
-                  {...reveal()}
-                  className="mt-6 grid gap-6 rounded-2xl border border-border-subtle bg-bg-surface p-5 sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-10"
-                >
+                <article key={p.name} className="reveal mt-6 grid gap-6 rounded-2xl border border-border-subtle bg-bg-surface p-5 sm:p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-10">
                   <div className="flex items-start gap-5">
                     <Portrait photo={p.photo} name={p.name} role={role} className="w-[96px] sm:w-[112px]" sizes="112px" />
                     <div className="min-w-0 pt-1">
@@ -97,7 +81,7 @@ export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; ch
                       <li><ArrowLink href="/infopacki/sprawy-studenckie">{t("when.matters")}</ArrowLink></li>
                     </ul>
                   </aside>
-                </m.article>
+                </article>
               );
             })}
 
@@ -107,12 +91,12 @@ export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; ch
               .map((p, i) => {
                 const role = t(`roles.${p.roleKey}`);
                 return (
-                  <m.article key={p.name} {...reveal(i + 1)} className="flex h-full flex-col rounded-2xl border border-border-subtle bg-bg-surface p-5">
+                  <article key={p.name} className="reveal flex h-full flex-col rounded-2xl border border-border-subtle bg-bg-surface p-5" style={{ "--reveal-delay": Math.min(i + 1, 4) * 0.1 } as CSSProperties}>
                     <Portrait photo={p.photo} name={p.name} role={role} className="w-[96px]" sizes="96px" />
                     <h3 className="mt-4 text-balance font-display text-[1.0625rem] font-semibold leading-[1.3] tracking-[-0.01em] text-ink-primary">{p.name}</h3>
                     <p className="mt-1 text-[0.875rem] leading-[1.5] text-ink-secondary">{role}</p>
                     <Contacts person={p} small />
-                  </m.article>
+                  </article>
                 );
               })}
           </div>
@@ -138,7 +122,7 @@ export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; ch
                 <h3 className="font-mono text-[0.75rem] font-medium uppercase tracking-[0.08em] text-ink-tertiary">{t(`groups.${group}`)}</h3>
                 <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {units.map((u, i) => (
-                    <m.div key={u.unitKey ?? `${group}-${i}`} {...reveal(i)} className={`rounded-xl border border-border-subtle bg-bg-surface p-5 ${group === "admin" ? "md:col-span-2 lg:col-span-3" : ""}`}>
+                    <div key={u.unitKey ?? `${group}-${i}`} className={`reveal rounded-xl border border-border-subtle bg-bg-surface p-5 ${group === "admin" ? "md:col-span-2 lg:col-span-3" : ""}`} style={{ "--reveal-delay": Math.min(i, 4) * 0.1 } as CSSProperties}>
                       {u.unitKey && <p className="text-[0.9375rem] font-semibold text-ink-primary">{t(`units.${u.unitKey}`)}</p>}
                       <ul className={`grid gap-4 ${u.unitKey ? "mt-4" : ""} ${group === "admin" ? "sm:grid-cols-2" : ""}`}>
                         {u.people.map((m) => (
@@ -149,10 +133,10 @@ export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; ch
                           </li>
                         ))}
                       </ul>
-                    </m.div>
+                    </div>
                   ))}
                   {group === "units" && (
-                    <m.div {...reveal(units.length)} className="flex flex-col gap-3 rounded-xl border border-accent/40 bg-bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8 md:col-span-2 lg:col-span-3">
+                    <div className="reveal flex flex-col gap-3 rounded-xl border border-accent/40 bg-bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8 md:col-span-2 lg:col-span-3" style={{ "--reveal-delay": Math.min(units.length, 4) * 0.1 } as CSSProperties}>
                       <div className="min-w-0">
                         <p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-accent">{t("studentDeans.label")}</p>
                         <p className="mt-1 text-[0.9375rem] font-semibold text-ink-primary">{t("studentDeans.title")}</p>
@@ -161,7 +145,7 @@ export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; ch
                       <div className="shrink-0">
                         <ArrowLink href="/dziekan-i-prodziekani">{t("studentDeans.link")}</ArrowLink>
                       </div>
-                    </m.div>
+                    </div>
                   )}
                 </div>
               </div>
@@ -169,11 +153,7 @@ export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; ch
           </div>
 
           {/* Samorząd w Radzie Uczelni */}
-          <m.aside
-            {...reveal()}
-            aria-labelledby="wladze-council"
-            className="mt-14 flex flex-col gap-5 rounded-2xl border border-border-subtle bg-bg-surface p-6 sm:flex-row sm:items-center sm:gap-6"
-          >
+          <aside aria-labelledby="wladze-council" className="reveal mt-14 flex flex-col gap-5 rounded-2xl border border-border-subtle bg-bg-surface p-6 sm:flex-row sm:items-center sm:gap-6">
             {chair.photo && (
               <div className="relative aspect-[4/5] w-[88px] shrink-0 overflow-hidden rounded-xl border border-border-subtle bg-bg-elevated">
                 <Image src={chair.photo} alt="" fill sizes="88px" className="object-cover object-top" />
@@ -196,7 +176,7 @@ export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; ch
                 <ArrowLink href="/zarzad">{t("council.chairLink")}</ArrowLink>
               </div>
             </div>
-          </m.aside>
+          </aside>
 
           <p className="mt-10 text-pretty text-[0.8125rem] leading-[1.6] text-ink-tertiary">
             {t("source")}{" "}

@@ -25,9 +25,9 @@ describe("pickImage", () => {
     expect(pickImage("/photos/sciana/01.webp", 640, manifest)).toBe("/_img/photos/sciana/01.ab12cd34.640.webp");
   });
 
-  it("powyżej najszerszego wariantu podaje oryginał, nie powiększa", () => {
-    expect(pickImage("/photos/sciana/01.webp", 1600, manifest)).toBe("/photos/sciana/01.webp");
-    expect(pickImage("/photos/sciana/01.webp", 2048, manifest)).toBe("/photos/sciana/01.webp");
+  it("od szerokości oryginału w górę podaje pełny rozmiar, nie powiększa", () => {
+    expect(pickImage("/photos/sciana/01.webp", 1600, manifest)).toBe("/_img/photos/sciana/01.ab12cd34.1600.webp");
+    expect(pickImage("/photos/sciana/01.webp", 2048, manifest)).toBe("/_img/photos/sciana/01.ab12cd34.1600.webp");
   });
 
   it("mały oryginał bez wariantów zostaje oryginałem", () => {

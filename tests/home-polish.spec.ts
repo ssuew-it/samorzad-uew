@@ -65,3 +65,11 @@ test("telefon: zmiana zakresu w rejestrze nie przesuwa reszty strony", async ({ 
     expect(await wysokosc()).toBe(start);
   }
 });
+
+test("zdjęcia: ten sam adres daje AVIF albo WebP, zależnie od przeglądarki", async ({ page, request }) => {
+  await page.goto("/pl");
+  const adres = await page.locator('img[src*="/_img/photos/"]').first().getAttribute("src");
+  const typ = async (accept: string) => (await request.get(adres!, { headers: { accept } })).headers()["content-type"];
+  expect(await typ("image/avif,image/webp,*/*")).toBe("image/avif");
+  expect(await typ("image/webp,*/*")).toBe("image/webp");
+});

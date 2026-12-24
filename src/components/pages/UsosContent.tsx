@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, m } from "motion/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { Zmiana } from "../Zmiana";
 import { useTranslations } from "next-intl";
 import {
   ArrowDown,
@@ -16,7 +15,6 @@ import {
 import { Breadcrumbs } from "../Breadcrumbs";
 import { InfopackSourceVisual } from "../InfopackCover";
 import { Link } from "@/i18n/navigation";
-import { DURATION, EASE } from "@/lib/motion";
 import { usosInfopack, usosSources } from "@/lib/living-documents";
 
 type AreaKey = "home" | "news" | "student" | "everyone";
@@ -67,7 +65,6 @@ const areas: AreaKey[] = ["home", "news", "student", "everyone"];
 export function UsosContent() {
   const t = useTranslations("usosLive");
   const tc = useTranslations("common");
-  const reduce = useReducedMotion();
   const [mode, setMode] = useState<"task" | "area">("task");
   const [activeArea, setActiveArea] = useState<AreaKey>("student");
   const [activeKey, setActiveKey] = useState<TaskKey>("applications");
@@ -149,8 +146,7 @@ export function UsosContent() {
             </div>
 
             <div className="min-h-[620px] min-w-0" aria-live="polite">
-              <AnimatePresence mode="wait" initial={false}>
-                <m.article key={active.key} initial={false} animate={{ opacity: 1, x: 0, filter: "blur(0px)" }} exit={reduce ? undefined : { opacity: 0, x: -8, filter: "blur(2px)" }} transition={reduce ? { duration: 0 } : { duration: DURATION.reveal, ease: EASE }} className="min-h-[620px] bg-bg-surface">
+              <Zmiana as="article" klucz={active.key} className="min-h-[620px] bg-bg-surface">
                   <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border-medium bg-bg-elevated px-5 py-4 sm:px-7">
                     <p className="font-mono text-[0.75rem] font-medium text-ink-secondary">{t(`areas.${active.area}`)} · {t("navigator.page", { page: active.infopackPage })}</p>
                     
@@ -221,8 +217,7 @@ export function UsosContent() {
                       <a href={usosInfopack} target="_blank" rel="noopener noreferrer" className="usos-motion inline-flex min-h-12 items-center gap-3 rounded-lg border border-border-medium px-5 py-3 text-[0.875rem] font-semibold text-ink-primary hover:bg-bg-elevated">{t("navigator.openInfopack", { page: active.infopackPage })}<ArrowSquareOut size={18} weight="bold" aria-hidden="true" /></a>
                     </div>
                   </div>
-                </m.article>
-              </AnimatePresence>
+                </Zmiana>
             </div>
           </div>
         </div>

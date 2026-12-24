@@ -8,6 +8,7 @@ import { PartnerFaq } from "@/components/partners/PartnerFaq";
 import { ogMeta } from "@/lib/og";
 import { getKontaktWspolpracy } from "@/lib/tresci";
 import { withPageMessages } from "@/i18n/page-messages";
+import { withRuch } from "@/i18n/with-ruch";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -44,4 +45,4 @@ async function PartnerzyPage({ params }: Props) {
   );
 }
 
-export default withPageMessages("/partnerzy", PartnerzyPage);
+export default withPageMessages("/partnerzy", withRuch(PartnerzyPage));

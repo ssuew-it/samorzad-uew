@@ -27,12 +27,12 @@ Stan na 24.12.2026. Jedyna aktualna lista zadań. Starsze plany są w
 
 - [x] mniejsze pliki czcionek (123 → 63 KB na pierwszej wizycie)
 - [ ] pozostałe podstrony renderowane na serwerze: Rzecznik, Regulamin studiów, Organizacje, Dziekani, Sprawy studenckie, Prawa studenta, Biblioteka, Podania, USOS, Zaliczenie semestru, Kalkulator, Dyplomowanie, Władze rektorskie, RUSS
-- [ ] zdjęcia w formacie AVIF
-- [ ] lżejszy pakiet animacji tam, gdzie wystarczy
+- [x] zdjęcia w formacie AVIF (starsze przeglądarki dostają WebP pod tym samym adresem)
+- [x] biblioteka animacji tylko na czterech stronach, które jej potrzebują; reszta animuje się CSS-em
 - [ ] test wielkości przycisków na telefonie w CI
 - [ ] 6 tytułów stron dłuższych niż 60 znaków
 - [x] wszystkie podstrony sprawdzone w silnikach Safari i Firefoksa, na komputerze i telefonie (24.12.2026)
-- [x] strona główna na telefonie: mniej JavaScriptu przy starcie: menu i strona główna bez biblioteki animacji, sekcje układane dopiero przy przewijaniu
+- [x] strona główna na telefonie: mniej JavaScriptu przy starcie: menu i strona główna bez biblioteki animacji
 - [ ] obchód w Safari i Firefoksie na stałe w CI
 
 ## Czeka na materiały

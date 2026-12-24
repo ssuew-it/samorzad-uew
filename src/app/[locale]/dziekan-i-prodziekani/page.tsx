@@ -5,6 +5,7 @@ import { DziekaniContent } from "@/components/pages/DziekaniContent";
 import { getDyzuryData } from "@/lib/tresci";
 import { ogMeta } from "@/lib/og";
 import { withPageMessages } from "@/i18n/page-messages";
+import { withRuch } from "@/i18n/with-ruch";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -42,4 +43,4 @@ async function DziekaniPage({ params }: Props) {
   );
 }
 
-export default withPageMessages("/dziekan-i-prodziekani", DziekaniPage);
+export default withPageMessages("/dziekan-i-prodziekani", withRuch(DziekaniPage));

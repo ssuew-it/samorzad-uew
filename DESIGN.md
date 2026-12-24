@@ -196,7 +196,7 @@ xl:  1200px
 
 ## 8. Motion
 
-**Library:** `motion` (formerly Framer Motion) — import from `motion/react`.
+**CSS first:** `.wejscie`, `.reveal` and the `Zmiana` component cover page entrances, scroll reveals and panel swaps. **Library:** `motion` (`m.*` from `motion/react`) only for what CSS can't do (layout reordering, springs), and only on pages wrapped in `withRuch`.
 
 **Global timing:**
 ```

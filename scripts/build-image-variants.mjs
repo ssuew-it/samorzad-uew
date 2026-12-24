@@ -11,8 +11,11 @@
  *
  * CO POWSTAJE
  *
- * - public/_img/<ścieżka bez rozszerzenia>.<skrót>.<szerokość>.webp - tylko szerokości
- *   MNIEJSZE od oryginału (powiększanie nic nie daje, a waży),
+ * - public/_img/<ścieżka bez rozszerzenia>.<skrót>.<szerokość>.webp oraz .avif -
+ *   szerokości nie większe od oryginału (powiększanie nic nie daje, a waży).
+ *   Strona zawsze prosi o .webp; przeglądarce, która zna AVIF (ok. 27% lżejszy
+ *   przy tej samej jakości), next.config.ts podaje pod tym adresem plik .avif.
+ *   Dlatego KAŻDY wariant musi mieć obie wersje,
  * - src/lib/image-variants.json - [szerokość, wysokość, skrót] oryginału każdego
  *   zdjęcia. Loader (src/lib/image-loader.ts) wybiera po szerokości najmniejszy
  *   wariant nie węższy od żądanego, a powyżej - oryginał; galerie biorą stąd
@@ -27,9 +30,9 @@
  */
 import sharp from "sharp";
 import { createHash } from "node:crypto";
-import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { VARIANT_WIDTHS } from "../src/lib/image-widths.mjs";
+import { variantWidths } from "../src/lib/image-widths.mjs";
 
 const ROOT = "public";
 /** Podpisy e-mail (sig) czyta poczta, nie strona - pełne pliki, bez wariantów. */
@@ -72,18 +75,42 @@ async function processFile(file) {
   manifest[`/${rel}`] = [width, height, hash.slice(0, 8)];
 
   const base = rel.replace(RASTER, "");
-  for (const w of VARIANT_WIDTHS.filter((w) => w < width)) {
-    const cached = path.join(CACHE, `${hash}.${w}.webp`);
-    if (!(await exists(cached))) {
-      // Małe kadry to głównie twarze na wizytówkach - przy niższej jakości
-      // rozmywały się wyraźnie, a różnica w wadze jest tu znikoma.
-      await sharp(data).resize({ width: w }).webp({ quality: w <= 384 ? 88 : 78 }).toFile(cached);
-      written += 1;
+  for (const w of variantWidths(width)) {
+    for (const format of ["webp", "avif"]) {
+      const to = path.join(OUT, `${base}.${hash.slice(0, 8)}.${w}.${format}`);
+      await mkdir(path.dirname(to), { recursive: true });
+      // Pełny rozmiar w WebP to po prostu oryginał - drugie kodowanie tylko by go zepsuło.
+      if (format === "webp" && w === width && /\.webp$/i.test(file)) {
+        await copyFile(file, to);
+        continue;
+      }
+      const cached = path.join(CACHE, `${hash}.${w}.${format}`);
+      if (!(await exists(cached))) {
+        await zakoduj(data, w, format, cached);
+        written += 1;
+      }
+      await copyFile(cached, to);
     }
-    const to = path.join(OUT, `${base}.${hash.slice(0, 8)}.${w}.webp`);
-    await mkdir(path.dirname(to), { recursive: true });
-    await copyFile(cached, to);
   }
+}
+
+/**
+ * Małe kadry to głównie twarze na wizytówkach - przy niższej jakości rozmywały
+ * się wyraźnie, a różnica w wadze jest tu znikoma. Jakość AVIF dobrana tak, żeby
+ * wierność była jak w WebP (PSNR na 10 zdjęciach, 24.12.2026); `effort: 3`, bo
+ * domyślne 4 trwa 5 razy dłużej, a plik jest prawie taki sam.
+ *
+ * Zapis pod nazwą tymczasową: przerwane budowanie nie zostawia w pamięci
+ * podręcznej uciętego pliku, który potem uchodziłby za gotowy.
+ */
+async function zakoduj(data, w, format, cached) {
+  const maly = w <= 384;
+  const obraz = sharp(data).resize({ width: w });
+  if (format === "webp") obraz.webp({ quality: maly ? 88 : 78 });
+  else obraz.avif({ quality: maly ? 66 : 56, effort: 3 });
+  const tymczasowy = `${cached}.tmp`;
+  await obraz.toFile(tymczasowy);
+  await rename(tymczasowy, cached);
 }
 
 await mkdir(CACHE, { recursive: true });

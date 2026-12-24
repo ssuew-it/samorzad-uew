@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, m } from "motion/react";
+import { Zmiana } from "../Zmiana";
 import { useTranslations } from "next-intl";
 import { ArrowRight, CheckCircle, Coins, Lifebuoy, Medal, Question, Trophy, Wheelchair, type Icon } from "@phosphor-icons/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { DURATION, EASE } from "@/lib/motion";
 
 type KindKey = "socjalne" | "rektora" | "fundusz" | "niepelnosprawni" | "zapomoga";
 
@@ -29,7 +27,6 @@ const kinds: Kind[] = [
  * serwerze (StypendiaContent).
  */
 export function StypendiaNawigator() {
-  const reduce = useReducedMotion();
   const t = useTranslations("stypendia");
   const [selected, setSelected] = useState<KindKey | null>(null);
   const activeKind = kinds.find((kind) => kind.key === selected) ?? null;
@@ -95,20 +92,9 @@ export function StypendiaNawigator() {
   </fieldset>
 
   <div className="min-h-[430px]" aria-live="polite">
-    <AnimatePresence mode="wait" initial={false}>
+    <Zmiana klucz={activeKind?.key ?? "empty"}>
       {activeKind ? (
-        <m.div
-          key={activeKind.key}
-          initial={reduce ? false : { opacity: 0, x: 14, filter: "blur(3px)" }}
-          animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-          exit={reduce ? undefined : { opacity: 0, x: -8, filter: "blur(2px)" }}
-          transition={
-            reduce
-              ? { duration: 0 }
-              : { duration: DURATION.reveal, ease: EASE }
-          }
-          className="flex min-h-[430px] flex-col rounded-xl bg-[#1837c9] p-7 text-white sm:p-9 dark:bg-[#1d348f]"
-        >
+          <div className="flex min-h-[430px] flex-col rounded-xl bg-[#1837c9] p-7 text-white sm:p-9 dark:bg-[#1d348f]">
           <activeKind.icon size={34} weight="duotone" aria-hidden="true" />
           <p className="mt-8 text-[0.8125rem] font-semibold text-white/75">
             {t("navigator.matchLabel")}
@@ -131,15 +117,9 @@ export function StypendiaNawigator() {
               aria-hidden="true"
             />
           </a>
-        </m.div>
+          </div>
       ) : (
-        <m.div
-          key="empty"
-          initial={false}
-          exit={reduce ? undefined : { opacity: 0, scale: 0.985 }}
-          transition={reduce ? { duration: 0 } : { duration: 0.22, ease: EASE }}
-          className="flex min-h-[430px] flex-col justify-between rounded-xl border border-border-medium bg-bg-surface p-7 sm:p-9"
-        >
+          <div className="flex min-h-[430px] flex-col justify-between rounded-xl border border-border-medium bg-bg-surface p-7 sm:p-9">
           <Question size={34} weight="duotone" className="text-accent" aria-hidden="true" />
           <div>
             <h3 className="max-w-[16ch] text-balance font-display text-[1.75rem] font-semibold leading-[1.12] tracking-[-0.02em] text-ink-primary">
@@ -149,9 +129,9 @@ export function StypendiaNawigator() {
               {t("navigator.emptyBody")}
             </p>
           </div>
-        </m.div>
+          </div>
       )}
-    </AnimatePresence>
+    </Zmiana>
   </div>
 </div>
   );

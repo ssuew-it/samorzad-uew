@@ -1,4 +1,4 @@
-import { VARIANT_WIDTHS } from "./image-widths.mjs";
+import { variantWidths } from "./image-widths.mjs";
 import variants from "./image-variants.json";
 
 /**
@@ -32,7 +32,9 @@ export function pickImage(src: string, width: number, manifest: ImageManifest = 
   const entry = manifest[src];
   if (!entry) return src;
   const [original, , hash] = entry;
-  const variant = VARIANT_WIDTHS.find((w) => w >= width && w < original);
+  const dostepne = variantWidths(original);
+  // Prośba o szerokość większą od oryginału: podajemy pełny rozmiar.
+  const variant = dostepne.find((w) => w >= Math.min(width, original));
   if (!variant) return src;
   return `/_img${src.replace(/\.[^./]+$/, "")}.${hash}.${variant}.webp`;
 }

@@ -1,8 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { AnimatePresence, m } from "motion/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { type CSSProperties, useMemo, useState } from "react";
+import { Zmiana } from "../Zmiana";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowDown,
@@ -20,7 +19,6 @@ import {
 } from "@phosphor-icons/react";
 import { Breadcrumbs } from "../Breadcrumbs";
 import { InfopackSourceVisual } from "../InfopackCover";
-import { DURATION, EASE } from "@/lib/motion";
 import { najblizszyWariant, WARIANTY_KEYS, type TerminyDyplomowania, type Wariant } from "@/lib/dyplomowanie-terminy";
 import { formatActDate, formatActDateLong } from "@/lib/docMeta";
 import { terminState, type Termin } from "@/lib/terminy";
@@ -45,7 +43,6 @@ export function DyplomowanieContent({ terminy }: { terminy: TerminyDyplomowania 
   // Uczelnia ma osobną, angielską instrukcję APD - na stronie EN linkujemy do niej.
   const locale = useLocale();
   const tc = useTranslations("common");
-  const reduce = useReducedMotion();
   const [gates, setGates] = useState<Record<GateKey, boolean>>({ grades: false, promoter: false, finance: false, apd: false, jsa: false, reviews: false });
   // Dzień bierzemy z przeglądarki (na serwerze null), bo strona bywa z cache.
   const today = useToday();
@@ -127,15 +124,13 @@ export function DyplomowanieContent({ terminy }: { terminy: TerminyDyplomowania 
 
             <aside className="sticky top-24 self-start bg-[#0e332c] p-6 text-white sm:p-8" aria-live="polite">
               <div className="flex items-center justify-between gap-4"><p className="flex items-center gap-2 text-[0.8125rem] font-semibold text-[#8ff0d4]"><Gauge size={20} weight="duotone" aria-hidden="true" />{t("readiness.resultLabel")}</p><span className="font-display text-[2rem] font-semibold tabular-nums" data-testid="readiness-progress">{progress}%</span></div>
-              <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/15" aria-hidden="true"><m.span className="block h-full rounded-full bg-[#66e5c1]" animate={{ width: `${progress}%` }} transition={reduce ? { duration: 0 } : { duration: DURATION.reveal, ease: EASE }} /></div>
+              <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/15" aria-hidden="true"><span className="block h-full rounded-full bg-[#66e5c1] transition-[width] duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none" style={{ width: `${progress}%` }} /></div>
               <p className="mt-3 font-mono text-[0.75rem] text-white/55">{t("readiness.count", { completed, total: gateKeys.length })}</p>
-              <AnimatePresence mode="wait" initial={false}>
-                <m.div key={nextGate ?? "complete"} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -6 }} transition={reduce ? { duration: 0 } : { duration: 0.2 }} className="mt-8 border-t border-white/20 pt-6" data-testid="next-gate">
+              <Zmiana klucz={nextGate ?? "complete"} z="translateY(10px)" do="translateY(-6px)" className="mt-8 border-t border-white/20 pt-6" data-testid="next-gate">
                   <p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-white/50">{nextGate ? t("readiness.next") : t("readiness.completeLabel")}</p>
                   <h3 className="mt-3 text-[1.05rem] font-semibold">{nextGate ? t(`readiness.gates.${nextGate}.title`) : t("readiness.completeTitle")}</h3>
                   <p className="mt-3 text-[0.75rem] leading-[1.65] text-white/68">{nextGate ? t(`readiness.gates.${nextGate}.action`) : t("readiness.completeBody")}</p>
-                </m.div>
-              </AnimatePresence>
+                </Zmiana>
               <button type="button" onClick={() => setGates({ grades: false, promoter: false, finance: false, apd: false, jsa: false, reviews: false })} className="diploma-motion mt-7 min-h-11 text-[0.75rem] font-semibold text-[#8ff0d4] hover:text-white">{t("readiness.reset")}</button>
             </aside>
           </div>
@@ -192,17 +187,7 @@ export function DyplomowanieContent({ terminy }: { terminy: TerminyDyplomowania 
                   <span className="inline-flex items-center gap-2 text-[0.75rem] font-semibold text-[#8ff0d4]"><span className="h-2 w-2 rounded-full bg-[#66e5c1]" aria-hidden="true" />{t("timeline.statusLabel")}</span>
                 </div>
 
-                <AnimatePresence mode="wait" initial={false}>
-                  <m.article
-                    key={activeStage}
-                    initial={false}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={reduce ? undefined : { opacity: 0, x: -8 }}
-                    transition={reduce ? { duration: 0 } : { duration: 0.24, ease: EASE }}
-                    className="grid gap-8 py-8 md:grid-cols-[minmax(190px,0.72fr)_minmax(0,1.28fr)] md:items-center md:gap-12"
-                    aria-live="polite"
-                    data-testid="diploma-stage-detail"
-                  >
+                <Zmiana as="article" klucz={activeStage} className="grid gap-8 py-8 md:grid-cols-[minmax(190px,0.72fr)_minmax(0,1.28fr)] md:items-center md:gap-12" aria-live="polite" data-testid="diploma-stage-detail">
                     <div className="diploma-file-sheet mx-auto flex aspect-[0.74] w-full max-w-[250px] flex-col bg-white p-6 text-[#0e332c] sm:p-7" aria-hidden="true">
                       <div className="flex items-start justify-between gap-4">
                         <span className="font-display text-[1.45rem] font-semibold tracking-[-0.03em]">APD</span>
@@ -226,11 +211,10 @@ export function DyplomowanieContent({ terminy }: { terminy: TerminyDyplomowania 
                         <p className="mt-2 text-[0.8125rem] font-semibold leading-[1.55] text-white/90">{t(`timeline.stages.${activeStage}.proof`)}</p>
                       </div>
                     </div>
-                  </m.article>
-                </AnimatePresence>
+                  </Zmiana>
 
                 <div className="h-1 overflow-hidden bg-white/10" aria-hidden="true">
-                  <m.span className="block h-full bg-[#66e5c1]" animate={{ width: `${((activeStageIndex + 1) / stageKeys.length) * 100}%` }} transition={reduce ? { duration: 0 } : { duration: DURATION.reveal, ease: EASE }} />
+                  <span className="block h-full bg-[#66e5c1] transition-[width] duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none" style={{ width: `${((activeStageIndex + 1) / stageKeys.length) * 100}%` }} />
                 </div>
               </div>
             </div>
@@ -242,9 +226,9 @@ export function DyplomowanieContent({ terminy }: { terminy: TerminyDyplomowania 
         <div className="mt-8 border-t border-border-medium pt-6" data-testid="no-exams"><h3 className="text-[1rem] font-semibold text-ink-primary">{t("deadlines.noExams.heading")}</h3><p className="mt-2 text-[0.8125rem] leading-[1.6] text-ink-secondary">{t("deadlines.noExams.lead")}</p><ul className="mt-4 divide-y divide-border-subtle text-[0.875rem] text-ink-primary">{terminy.bezObron.map((o) => <li key={o.id} className="py-2.5 tabular-nums">{t("deadlines.noExams.range", { from: formatActDateLong(o.start, locale), to: formatActDateLong(o.end ?? o.start, locale) })}</li>)}</ul></div>
       </div></div></div></section>
 
-      <section className="section-padding" aria-labelledby="jsa-heading"><div className="mx-auto max-w-[1200px]"><div className="grid gap-12 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:gap-20"><div><p className="font-mono text-[0.75rem] font-medium uppercase tracking-[0.08em] text-accent">{t("jsa.label")}</p><h2 id="jsa-heading" className="mt-4 max-w-[13ch] text-balance font-display text-[clamp(2.25rem,4.8vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink-primary">{t("jsa.heading")}</h2><p className="mt-5 text-[0.875rem] leading-[1.7] text-ink-secondary">{t("jsa.lead")}</p></div><div><div className="grid grid-cols-3 gap-px bg-border-medium" role="group" aria-label={t("jsa.legend")}>{jsaKeys.map((key) => <button key={key} type="button" aria-pressed={jsa === key} onClick={() => setJsa(key)} className={`diploma-jsa diploma-jsa-${key} min-h-[78px] bg-bg-surface px-3 py-4 text-center`}><span className="block font-display text-[1.2rem] font-semibold text-ink-primary">{t(`jsa.states.${key}.range`)}</span><span className="mt-1 block text-[0.75rem] font-semibold text-ink-secondary">{t(`jsa.states.${key}.color`)}</span></button>)}</div><m.article key={jsa} initial={reduce ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} transition={reduce ? { duration: 0 } : { duration: 0.22 }} className="mt-5 border border-[#5ea58f] bg-bg-elevated p-6" aria-live="polite" data-testid="jsa-result"><h3 className="text-[1rem] font-semibold text-ink-primary">{t(`jsa.states.${jsa}.title`)}</h3><p className="mt-3 text-[0.8125rem] leading-[1.65] text-ink-secondary">{t(`jsa.states.${jsa}.body`)}</p></m.article><p className="mt-5 text-[0.75rem] leading-[1.6] text-ink-tertiary">{t("jsa.rule")}</p></div></div></div></section>
+      <section className="section-padding" aria-labelledby="jsa-heading"><div className="mx-auto max-w-[1200px]"><div className="grid gap-12 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:gap-20"><div><p className="font-mono text-[0.75rem] font-medium uppercase tracking-[0.08em] text-accent">{t("jsa.label")}</p><h2 id="jsa-heading" className="mt-4 max-w-[13ch] text-balance font-display text-[clamp(2.25rem,4.8vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink-primary">{t("jsa.heading")}</h2><p className="mt-5 text-[0.875rem] leading-[1.7] text-ink-secondary">{t("jsa.lead")}</p></div><div><div className="grid grid-cols-3 gap-px bg-border-medium" role="group" aria-label={t("jsa.legend")}>{jsaKeys.map((key) => <button key={key} type="button" aria-pressed={jsa === key} onClick={() => setJsa(key)} className={`diploma-jsa diploma-jsa-${key} min-h-[78px] bg-bg-surface px-3 py-4 text-center`}><span className="block font-display text-[1.2rem] font-semibold text-ink-primary">{t(`jsa.states.${key}.range`)}</span><span className="mt-1 block text-[0.75rem] font-semibold text-ink-secondary">{t(`jsa.states.${key}.color`)}</span></button>)}</div><article key={jsa} className="wejscie mt-5 border border-[#5ea58f] bg-bg-elevated p-6" aria-live="polite" data-testid="jsa-result" style={{ "--z": "translateY(7px)", "--czas": "220ms" } as CSSProperties}><h3 className="text-[1rem] font-semibold text-ink-primary">{t(`jsa.states.${jsa}.title`)}</h3><p className="mt-3 text-[0.8125rem] leading-[1.65] text-ink-secondary">{t(`jsa.states.${jsa}.body`)}</p></article><p className="mt-5 text-[0.75rem] leading-[1.6] text-ink-tertiary">{t("jsa.rule")}</p></div></div></div></section>
 
-      <section className="section-padding border-y border-border-medium bg-[#101c32] text-white" aria-labelledby="exam-heading"><div className="mx-auto max-w-[1200px]"><div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.48fr)] lg:items-end lg:gap-20"><div><p className="font-mono text-[0.75rem] font-medium uppercase tracking-[0.08em] text-[#9db8ff]">{t("exam.label")}</p><h2 id="exam-heading" className="mt-4 max-w-[14ch] text-balance font-display text-[clamp(2.25rem,4.8vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em]">{t("exam.heading")}</h2><p className="mt-5 max-w-[67ch] text-[0.9375rem] leading-[1.75] text-white/75">{t("exam.lead")}</p></div><p className="border-t border-white/20 pt-4 text-[0.8125rem] leading-[1.6] text-white/75">{t("exam.notice")}</p></div><div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-14"><div className="border-y border-white/20">{examKeys.map((key, index) => <button key={key} type="button" aria-pressed={exam === key} onClick={() => setExam(key)} className="diploma-exam-button grid min-h-[88px] w-full grid-cols-[36px_minmax(0,1fr)] items-center gap-4 border-b border-white/15 px-2 text-left last:border-b-0"><span className="font-mono text-[0.75rem] text-[#9db8ff]">0{index + 1}</span><span><span className="block text-[0.875rem] font-semibold">{t(`exam.questions.${key}.source`)}</span><span className="mt-1 block text-[0.75rem] text-white/75">{t(`exam.questions.${key}.role`)}</span></span></button>)}</div><m.article key={exam} initial={reduce ? false : { opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={reduce ? { duration: 0 } : { duration: 0.24 }} className="bg-white p-7 text-[#101c32] sm:p-9" aria-live="polite" data-testid="exam-card"><p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-[#34415f]">{t("exam.cardLabel")}</p><h3 className="mt-4 max-w-[20ch] font-display text-[clamp(1.7rem,3vw,2.6rem)] font-semibold leading-[1.05] tracking-[-0.025em]">{t(`exam.questions.${exam}.title`)}</h3><p className="mt-5 text-[0.8125rem] leading-[1.7] text-[#30394d]">{t(`exam.questions.${exam}.body`)}</p><div className="mt-6 border-t border-[#ccd3e3] pt-5"><p className="text-[0.75rem] font-semibold text-[#26314b]">{t("exam.prepare")}</p><p className="mt-2 text-[0.75rem] leading-[1.6] text-[#384258]">{t(`exam.questions.${exam}.prepare`)}</p></div></m.article></div></div></section>
+      <section className="section-padding border-y border-border-medium bg-[#101c32] text-white" aria-labelledby="exam-heading"><div className="mx-auto max-w-[1200px]"><div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.48fr)] lg:items-end lg:gap-20"><div><p className="font-mono text-[0.75rem] font-medium uppercase tracking-[0.08em] text-[#9db8ff]">{t("exam.label")}</p><h2 id="exam-heading" className="mt-4 max-w-[14ch] text-balance font-display text-[clamp(2.25rem,4.8vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em]">{t("exam.heading")}</h2><p className="mt-5 max-w-[67ch] text-[0.9375rem] leading-[1.75] text-white/75">{t("exam.lead")}</p></div><p className="border-t border-white/20 pt-4 text-[0.8125rem] leading-[1.6] text-white/75">{t("exam.notice")}</p></div><div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-14"><div className="border-y border-white/20">{examKeys.map((key, index) => <button key={key} type="button" aria-pressed={exam === key} onClick={() => setExam(key)} className="diploma-exam-button grid min-h-[88px] w-full grid-cols-[36px_minmax(0,1fr)] items-center gap-4 border-b border-white/15 px-2 text-left last:border-b-0"><span className="font-mono text-[0.75rem] text-[#9db8ff]">0{index + 1}</span><span><span className="block text-[0.875rem] font-semibold">{t(`exam.questions.${key}.source`)}</span><span className="mt-1 block text-[0.75rem] text-white/75">{t(`exam.questions.${key}.role`)}</span></span></button>)}</div><article key={exam} className="wejscie bg-white p-7 text-[#101c32] sm:p-9" aria-live="polite" data-testid="exam-card" style={{ "--z": "translateX(10px)", "--czas": "240ms" } as CSSProperties}><p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-[#34415f]">{t("exam.cardLabel")}</p><h3 className="mt-4 max-w-[20ch] font-display text-[clamp(1.7rem,3vw,2.6rem)] font-semibold leading-[1.05] tracking-[-0.025em]">{t(`exam.questions.${exam}.title`)}</h3><p className="mt-5 text-[0.8125rem] leading-[1.7] text-[#30394d]">{t(`exam.questions.${exam}.body`)}</p><div className="mt-6 border-t border-[#ccd3e3] pt-5"><p className="text-[0.75rem] font-semibold text-[#26314b]">{t("exam.prepare")}</p><p className="mt-2 text-[0.75rem] leading-[1.6] text-[#384258]">{t(`exam.questions.${exam}.prepare`)}</p></div></article></div></div></section>
 
       <section className="section-padding" aria-labelledby="calculator-heading"><div className="mx-auto max-w-[1200px]"><div className="grid gap-12 lg:grid-cols-[minmax(0,0.58fr)_minmax(0,1.42fr)] lg:gap-20"><div><p className="flex items-center gap-2 font-mono text-[0.75rem] font-medium uppercase tracking-[0.08em] text-accent"><Calculator size={17} weight="duotone" aria-hidden="true" />{t("calculator.label")}</p><h2 id="calculator-heading" className="mt-4 max-w-[13ch] text-balance font-display text-[clamp(2.25rem,4.8vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink-primary">{t("calculator.heading")}</h2><p className="mt-5 text-[0.875rem] leading-[1.7] text-ink-secondary">{t("calculator.lead")}</p><p className="mt-4 font-mono text-[0.75rem] text-accent">60% + 20% + 20%</p></div><div><div className="grid gap-px bg-border-medium sm:grid-cols-2 lg:grid-cols-3">{(["studies", "promoter", "reviewer", "examOne", "examTwo", "examThree"] as GradeKey[]).map((key) => <label key={key} className="bg-bg-surface p-5 text-[0.75rem] font-semibold text-ink-secondary"><span className="block min-h-[38px] leading-[1.5]">{t(`calculator.fields.${key}`)}</span><input aria-label={t(`calculator.fields.${key}`)} type="number" min="2" max="5" step="0.5" value={grades[key]} onChange={(event) => setGrade(key, event.target.value)} className="mt-3 min-h-12 w-full rounded-lg border border-border-medium bg-bg-surface px-4 font-display text-[1.25rem] font-semibold text-ink-primary outline-none focus:border-accent focus:ring-2 focus:ring-accent-glow" /></label>)}</div><div className="mt-5 flex flex-col justify-between gap-5 bg-[#0e332c] p-6 text-white sm:flex-row sm:items-center"><div><p className="font-mono text-[0.75rem] uppercase tracking-[0.08em] text-white/55">{t("calculator.resultLabel")}</p><p className="mt-2 text-[0.75rem] leading-[1.55] text-white/65">{t("calculator.resultNote")}</p></div><output className="shrink-0 font-display text-[3rem] font-semibold leading-none text-[#8ff0d4] tabular-nums" data-testid="diploma-score">{score.toFixed(2)}</output></div><p className="mt-5 text-[0.75rem] leading-[1.6] text-ink-tertiary">{t("calculator.disclaimer")}</p></div></div></div></section>
 

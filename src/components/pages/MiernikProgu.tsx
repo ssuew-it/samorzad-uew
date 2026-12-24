@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { m } from "motion/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
@@ -14,7 +12,6 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { Link } from "@/i18n/navigation";
-import { DURATION, EASE } from "@/lib/motion";
 import {
   MAX_PEOPLE,
   PROGI_SOCJALNE,
@@ -61,7 +58,6 @@ export function MiernikProgu() {
   const dataSprawdzenia = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(Date.UTC(ry, rm - 1, rd)),
   );
-  const reduce = useReducedMotion();
   const id = useId();
 
   // Domyślnie rok, bo regulamin liczy sumę dochodów z całego roku poprzedzającego.
@@ -354,13 +350,10 @@ export function MiernikProgu() {
             </span>
 
             <div className="relative h-4 overflow-hidden rounded-[3px] bg-bg-subtle">
-              <m.div
+              <div
                 aria-hidden="true"
-                className={`absolute inset-0 transition-colors duration-300 ${above ? "bg-ink-secondary" : "bg-accent"}`}
-                style={{ originX: 0 }}
-                initial={false}
-                animate={{ scaleX: fraction }}
-                transition={reduce ? { duration: 0 } : { duration: DURATION.draw, ease: EASE }}
+                className={`absolute inset-0 origin-left transition-[transform,background-color] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${above ? "bg-ink-secondary" : "bg-accent"}`}
+                style={{ transform: `scaleX(${fraction})` }}
               />
               <div
                 aria-hidden="true"

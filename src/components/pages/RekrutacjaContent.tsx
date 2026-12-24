@@ -88,9 +88,9 @@ export function RekrutacjaContent({
               <article key={edition} className={styles.edition}>
                 {recruiterPhotos[edition].length > 0 ? (
                   <div className={styles.editionPhotos} data-count={Math.min(recruiterPhotos[edition].length, 3)}>
-                    {recruiterPhotos[edition].slice(0, 3).map((src) => (
+                    {recruiterPhotos[edition].slice(0, 3).map((src, _i, zdjecia) => (
                       <span key={src} className={styles.editionPhoto}>
-                        <Image src={src} alt={t("editionPhotoAlt", { edition: t(`editions.${edition}.title`) })} fill sizes="(min-width: 768px) 560px, 100vw" quality={90} className="object-cover" />
+                        <Image src={src} alt={t("editionPhotoAlt", { edition: t(`editions.${edition}.title`) })} fill sizes={zdjecia.length > 1 ? "(min-width: 768px) 300px, 50vw" : "(min-width: 768px) 600px, 100vw"} quality={90} className="object-cover" />
                       </span>
                     ))}
                   </div>

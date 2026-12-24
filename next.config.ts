@@ -104,6 +104,22 @@ const nextConfig: NextConfig = {
 
     return out;
   },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          // AVIF zamiast WebP dla przeglądarek, które go znają (mówią o tym
+          // w nagłówku Accept). Adres zostaje ten sam, więc starsze dostają
+          // WebP bez żadnego warunku w komponentach. Pliki: build-image-variants.mjs.
+          source: "/_img/:plik(.*)\\.webp",
+          has: [{ type: "header", key: "accept", value: "(.*)image/avif(.*)" }],
+          destination: "/_img/:plik.avif",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     // Podstawowe nagłówki bezpieczeństwa (HSTS dokłada Vercel). Bez CSP: skrypty
     // inline next-intl i podpowiedzi konta wymagałyby nonce na każdej stronie.
@@ -132,7 +148,11 @@ const nextConfig: NextConfig = {
         // skrót zawartości, więc plik pod danym adresem nigdy się nie zmienia -
         // można go trzymać na stałe. Podmienione zdjęcie dostaje nowy adres.
         source: "/_img/:sciezka*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          // Pod jednym adresem dwa formaty - pośrednik nie może podać AVIF-u komuś bez obsługi.
+          { key: "Vary", value: "Accept" },
+        ],
       },
     ];
   },

@@ -17,6 +17,9 @@
  * wymagają adnotacji `// @i18n-ns ns1 ns2` - inaczej skrypt zgłasza błąd,
  * zamiast po cichu wysłać za mało tekstów.
  *
+ * Przy okazji `analyze` wskazuje strony używające biblioteki animacji (motion):
+ * test sprawdza, że tylko one są opakowane w withRuch.
+ *
  * Użycie: `npm run i18n:namespaces` (zapisuje src/i18n/client-namespaces.generated.ts).
  * Test w scripts/i18n-client-namespaces.test.mjs pilnuje, żeby plik był aktualny.
  */
@@ -54,6 +57,8 @@ function parseFile(srcDir, file) {
     namespaces: [...s.matchAll(/useTranslations\(\s*["']([^"']+)["']/g)].map((m) => m[1].split(".")[0]),
     opaque: /useTranslations\(\s*(?:\)|[^"'\s)])|useMessages\(/.test(s),
     annotated,
+    // Sam RuchProvider importuje motion, a sięga po niego każda strona (page-messages).
+    ruch: !["RuchProvider.tsx", "motion-features.ts"].includes(path.basename(file)) && /from\s+["']motion\/react["']/.test(s),
   };
 }
 
@@ -69,6 +74,7 @@ export function analyze(root) {
 
   function collect(entries) {
     const out = new Set();
+    let ruch = false;
     // Ten sam plik może być raz serwerowy, raz kliencki - stan to para (plik, kontekst).
     const seen = new Set();
     const stack = entries.map((f) => [f, false]);
@@ -79,6 +85,7 @@ export function analyze(root) {
       const key = `${file}|${client}`;
       if (seen.has(key)) continue;
       seen.add(key);
+      if (i.ruch) ruch = true;
       if (client) {
         i.namespaces.forEach((n) => out.add(n));
         i.annotated.forEach((n) => out.add(n));
@@ -88,12 +95,14 @@ export function analyze(root) {
       }
       for (const d of i.deps) stack.push([d, client]);
     }
-    return out;
+    return { ns: out, ruch };
   }
 
-  const global = collect(GLOBAL_ENTRIES.map((f) => path.join(localeDir, f)).filter((f) => fs.existsSync(f)));
+  const global = collect(GLOBAL_ENTRIES.map((f) => path.join(localeDir, f)).filter((f) => fs.existsSync(f))).ns;
 
   const pages = {};
+  /** Trasy, których własne komponenty używają biblioteki animacji (motion). */
+  const ruch = [];
   (function walk(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, e.name);
@@ -101,13 +110,15 @@ export function analyze(root) {
       else if (e.name === "page.tsx") {
         const rel = path.relative(localeDir, dir).split(path.sep).join("/");
         const route = rel ? `/${rel}` : "/";
-        pages[route] = [...collect([full])].filter((n) => !global.has(n)).sort();
+        const strona = collect([full]);
+        if (strona.ruch) ruch.push(route);
+        pages[route] = [...strona.ns].filter((n) => !global.has(n)).sort();
       }
     }
   })(localeDir);
 
   const sortedPages = Object.fromEntries(Object.entries(pages).sort(([a], [b]) => a.localeCompare(b)));
-  return { global: [...global].sort(), pages: sortedPages, errors: [...new Set(errors)] };
+  return { global: [...global].sort(), pages: sortedPages, ruch: ruch.sort(), errors: [...new Set(errors)] };
 }
 
 export function render({ global, pages }) {

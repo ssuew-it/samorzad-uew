@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AnimatePresence, m } from "motion/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { Zmiana } from "../Zmiana";
 import { useTranslations } from "next-intl";
 import {
   ArrowDown,
@@ -23,7 +22,6 @@ import {
 import { Breadcrumbs } from "../Breadcrumbs";
 import { InfopackSourceVisual } from "../InfopackCover";
 import { Link } from "@/i18n/navigation";
-import { DURATION, EASE } from "@/lib/motion";
 import {
   semesterInfopack,
   semesterSources,
@@ -63,7 +61,6 @@ function mappedGrade(average: number, hasNegative: boolean) {
 export function ZaliczenieSemestruContent() {
   const t = useTranslations("semesterLive");
   const tc = useTranslations("common");
-  const reduce = useReducedMotion();
   const [activeKey, setActiveKey] = useState<SituationKey>("missing");
   const [hasLecture, setHasLecture] = useState(true);
   const [lectureGrade, setLectureGrade] = useState(5);
@@ -134,8 +131,7 @@ export function ZaliczenieSemestruContent() {
             </div>
 
             <div className="min-h-[650px] min-w-0" aria-live="polite">
-              <AnimatePresence mode="wait" initial={false}>
-                <m.article key={active.key} initial={reduce ? false : { opacity: 0, x: 14, filter: "blur(3px)" }} animate={{ opacity: 1, x: 0, filter: "blur(0px)" }} exit={reduce ? undefined : { opacity: 0, x: -8, filter: "blur(2px)" }} transition={reduce ? { duration: 0 } : { duration: DURATION.reveal, ease: EASE }} className="min-h-[650px] bg-bg-surface">
+              <Zmiana as="article" klucz={active.key} className="min-h-[650px] bg-bg-surface">
                   <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border-medium bg-bg-elevated px-5 py-4 sm:px-7"><p className="font-mono text-[0.75rem] font-medium text-ink-secondary">{active.section} · {t("decision.infopackPages", { pages: active.infopackPages })}</p><span className={`inline-flex items-center gap-2 text-[0.75rem] font-semibold ${active.tone === "urgent" ? "text-[#9a411f] dark:text-[#ffb294]" : "text-[#0f654d] dark:text-[#7fe1ba]"}`}>{active.tone === "urgent" ? <ClockCountdown size={16} weight="fill" aria-hidden="true" /> : <SealCheck size={16} weight="fill" aria-hidden="true" />}{t(`situations.${active.key}.badge`)}</span></header>
                   <div className="p-6 sm:p-9">
                     <h3 className="max-w-[20ch] text-balance font-display text-[clamp(1.9rem,3.4vw,3.2rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-ink-primary">{t(`situations.${active.key}.title`)}</h3>
@@ -150,8 +146,7 @@ export function ZaliczenieSemestruContent() {
 
                     <div className="mt-7 flex flex-wrap gap-3">{active.href ? <Link href={active.href} className="semester-motion inline-flex min-h-12 items-center gap-3 rounded-lg bg-accent px-5 py-3 text-[0.875rem] font-semibold text-bg-base hover:bg-accent-dim">{t(`situations.${active.key}.cta`)}<ArrowRight size={18} weight="bold" aria-hidden="true" /></Link> : null}<a href={studyRegulationPage(active.page)} target="_blank" rel="noopener noreferrer" className="semester-motion inline-flex min-h-12 items-center gap-3 rounded-lg border border-border-medium px-5 py-3 text-[0.875rem] font-semibold text-ink-primary hover:bg-bg-elevated">{t("decision.source", { section: active.section })}<ArrowSquareOut size={18} weight="bold" aria-hidden="true" /></a></div>
                   </div>
-                </m.article>
-              </AnimatePresence>
+                </Zmiana>
             </div>
           </div>
         </div>

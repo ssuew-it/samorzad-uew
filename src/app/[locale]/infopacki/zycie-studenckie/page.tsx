@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ZycieStudenckieContent } from "@/components/pages/ZycieStudenckieContent";
 import { ogMeta } from "@/lib/og";
 import { withPageMessages } from "@/i18n/page-messages";
+import { withRuch } from "@/i18n/with-ruch";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -18,4 +19,4 @@ async function ZycieStudenckiePage({ params }: Props) {
   return <ZycieStudenckieContent />;
 }
 
-export default withPageMessages("/infopacki/zycie-studenckie", ZycieStudenckiePage);
+export default withPageMessages("/infopacki/zycie-studenckie", withRuch(ZycieStudenckiePage));

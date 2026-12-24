@@ -55,7 +55,9 @@ i maile: Google Apps Script na koncie Samorządu.
 - **Nowa podstrona** musi być owinięta w `withPageMessages`. Po zmianie użytych
   tekstów uruchom `npm run i18n:namespaces`.
 - **Dostępność** (WCAG 2.2 AA) i `prefers-reduced-motion` są warunkiem wejścia.
-- **Animacje:** `m.*` z `motion/react`, nie `motion.*`. Podstrony renderuje
+- **Animacje:** najpierw CSS: `.wejscie` (nagłówki), `.reveal` (przewijanie), komponent
+  `Zmiana` (podmiana treści panelu). Gdy to nie wystarczy: `m.*` z `motion/react`, nie
+  `motion.*`, a strona w `withRuch` (`src/i18n/with-ruch.tsx`). Podstrony renderuje
   serwer, `"use client"` dostają tylko interaktywne fragmenty.
 - **Daty i liczby** muszą mieć źródło. Gdy go nie ma, strona mówi „wkrótce”.
 - Wygląd opisuje [DESIGN.md](DESIGN.md), odbiorców i ton [PRODUCT.md](PRODUCT.md).

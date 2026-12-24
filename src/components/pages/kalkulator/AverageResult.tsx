@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { animate } from "motion/react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 interface Props {
@@ -41,13 +40,16 @@ export function AverageResult({ average, graded, total, minimum, labels }: Props
       prev.current = average;
       return;
     }
-    const controls = animate(prev.current, average, {
-      duration: 0.6,
-      ease: [0.16, 1, 0.3, 1],
-      onUpdate: (v) => setDisplay(v),
+    const od = prev.current;
+    const start = performance.now();
+    let klatka = requestAnimationFrame(function krok(teraz) {
+      const p = Math.min(1, Math.max(0, (teraz - start) / 600));
+      // Szybki start, długie wyhamowanie - jak krzywa reszty strony.
+      setDisplay(p === 1 ? average : od + (average - od) * (1 - 2 ** (-10 * p)));
+      if (p < 1) klatka = requestAnimationFrame(krok);
     });
     prev.current = average;
-    return () => controls.stop();
+    return () => cancelAnimationFrame(klatka);
   }, [average, reduce]);
 
   const countText = labels.count.replace("{graded}", String(graded)).replace("{total}", String(total));

@@ -1,12 +1,7 @@
-"use client";
-
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
-import { m } from "motion/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useTranslations } from "next-intl";
 import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
-import { DURATION, EASE } from "@/lib/motion";
 
 export interface PageHeroPhoto {
   src: string;
@@ -36,43 +31,27 @@ interface PageHeroProps {
  * mówią, gdzie jesteś, więc etykieta nad tytułem nic już nie dodawała.
  */
 export function PageHero({ title, lead, breadcrumbs, photo, visual }: PageHeroProps) {
-  const reduce = useReducedMotion();
   const t = useTranslations("ui.aria");
-  const instant = { duration: 0 };
 
   const heading = (
     <>
       <div className="overflow-hidden pb-[0.1em]">
-        <m.h1
-          initial={reduce ? false : { y: "108%" }}
-          animate={{ y: "0%" }}
-          transition={reduce ? instant : { duration: DURATION.draw, delay: 0.05, ease: EASE }}
-          className="max-w-[17ch] text-balance break-words font-display text-[clamp(2.25rem,7.4vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-primary [hyphens:auto]"
-        >
+        <h1 className="wejscie max-w-[17ch] text-balance break-words font-display text-[clamp(2.25rem,7.4vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-primary [hyphens:auto]" style={{ "--op": "1", "--z": "translateY(108%)", "--czas": "700ms", "--od": "50ms" } as CSSProperties}>
           {title}
-        </m.h1>
+        </h1>
       </div>
       {lead && (
-        <m.p
-          className="mt-6 max-w-[38rem] text-pretty text-[1.125rem] leading-[1.6] text-ink-secondary md:mt-8 md:text-[1.3125rem] md:leading-[1.55]"
-          initial={reduce ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={reduce ? instant : { duration: 0.6, delay: 0.28, ease: EASE }}
-        >
+        <p className="wejscie mt-6 max-w-[38rem] text-pretty text-[1.125rem] leading-[1.6] text-ink-secondary md:mt-8 md:text-[1.3125rem] md:leading-[1.55]" style={{ "--z": "translateY(6px)", "--czas": "600ms", "--od": "280ms" } as CSSProperties}>
           {lead}
-        </m.p>
+        </p>
       )}
     </>
   );
 
   const crumbs = (
-    <m.div
-      initial={reduce ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={reduce ? instant : { duration: DURATION.reveal, ease: EASE }}
-    >
+    <div className="wejscie" style={{ "--czas": "400ms" } as CSSProperties}>
       <Breadcrumbs items={breadcrumbs} />
-    </m.div>
+    </div>
   );
 
   if (photo) {
@@ -90,18 +69,8 @@ export function PageHero({ title, lead, breadcrumbs, photo, visual }: PageHeroPr
           {/* Kadr wychodzi do prawej krawędzi ekranu - rozbija siatkę
               treści, żeby zdjęcie było częścią nagłówka, a nie ilustracją
               wstawioną obok tekstu. */}
-          <m.div
-            className="relative aspect-[16/10] overflow-hidden bg-bg-elevated lg:col-span-2 lg:col-start-3 lg:aspect-auto"
-            initial={reduce ? false : { clipPath: "inset(0 0 100% 0)" }}
-            animate={{ clipPath: "inset(0 0 0% 0)" }}
-            transition={reduce ? instant : { duration: 1.1, delay: 0.1, ease: EASE }}
-          >
-            <m.div
-              className="absolute inset-0"
-              initial={reduce ? false : { scale: 1.08 }}
-              animate={{ scale: 1 }}
-              transition={reduce ? instant : { duration: 1.6, delay: 0.1, ease: EASE }}
-            >
+          <div className="wejscie-kadr relative aspect-[16/10] overflow-hidden bg-bg-elevated lg:col-span-2 lg:col-start-3 lg:aspect-auto">
+            <div className="wejscie absolute inset-0" style={{ "--op": "1", "--z": "scale(1.08)", "--czas": "1600ms", "--od": "100ms" } as CSSProperties}>
               <Image
                 src={photo.src}
                 alt={photo.alt}
@@ -111,8 +80,8 @@ export function PageHero({ title, lead, breadcrumbs, photo, visual }: PageHeroPr
                 className="object-cover"
                 style={{ objectPosition: photo.position ?? "center" }}
               />
-            </m.div>
-          </m.div>
+            </div>
+          </div>
         </div>
       </section>
     );

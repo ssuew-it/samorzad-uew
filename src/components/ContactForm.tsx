@@ -1,9 +1,7 @@
 "use client";
 
 import { sprawdzPole, type RegulaPola } from "@/lib/walidacja-pola";
-import { useRef, useState } from "react";
-import { m } from "motion/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { type CSSProperties, useRef, useState } from "react";
 import { CheckCircle } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -71,7 +69,6 @@ export function ContactForm({
   replaceUneditedPrefill = false,
   renderSuccess,
 }: ContactFormProps) {
-  const reduce = useReducedMotion();
   const tm = useTranslations("contactForm");
   const formRef = useRef<HTMLFormElement>(null);
   const [editedFields, setEditedFields] = useState<Set<string>>(() => new Set());
@@ -178,12 +175,7 @@ export function ContactForm({
   return (
     <div className="rounded-2xl border border-border-subtle bg-bg-surface p-6 sm:p-8">
       {status === "success" ? (
-        <m.div
-          initial={reduce ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col items-center gap-4 py-12 text-center"
-          role="status"
-        >
+        <div className="wejscie flex flex-col items-center gap-4 py-12 text-center" role="status" style={{ "--z": "translateY(10px)", "--czas": "400ms" } as CSSProperties}>
           <CheckCircle size={56} weight="fill" className="text-accent" aria-hidden="true" />
           <h3 className="font-display text-[1.5rem] text-ink-primary">
             {labels.successHeading}
@@ -202,7 +194,7 @@ export function ContactForm({
           >
             {labels.successAgain}
           </button>
-        </m.div>
+        </div>
       ) : (
         <form ref={formRef} onSubmit={handleSubmit} noValidate>
           <div className="grid gap-5 sm:grid-cols-2">

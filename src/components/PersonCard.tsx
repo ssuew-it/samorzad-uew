@@ -1,11 +1,7 @@
-"use client";
-
 import Image from "next/image";
-import { m } from "motion/react";
-import { ArrowRight, EnvelopeSimple } from "@phosphor-icons/react";
+import { ArrowRight, EnvelopeSimple } from "@phosphor-icons/react/ssr";
 import { Link } from "@/i18n/navigation";
 import { InitialsAvatar } from "./InitialsAvatar";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 export interface PersonCardProps {
   name: string;
@@ -45,7 +41,6 @@ export function PersonCard({
   link,
   className,
 }: PersonCardProps) {
-  const reduce = useReducedMotion();
   // Wariant czysty - organy spoza Samorządu (władze Uczelni, dziekani, RUSS).
   if (plain) {
     return (
@@ -92,13 +87,7 @@ export function PersonCard({
   const reveal = "grid grid-rows-[1fr] opacity-100 transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)]:grid-rows-[0fr] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:grid-rows-[1fr] [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:grid-rows-[1fr] [@media(hover:hover)]:group-focus-within:opacity-100 motion-reduce:transition-none";
 
   return (
-    <m.article
-      initial={reduce ? false : { opacity: 0, filter: "blur(8px)" }}
-      whileInView={{ opacity: 1, filter: "blur(0px)" }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={reduce ? { duration: 0 } : { duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className={`group relative isolate aspect-[4/5] min-w-0 overflow-hidden rounded-2xl bg-[#0d1633] ${className ?? ""}`}
-    >
+    <article className={`reveal group relative isolate aspect-[4/5] min-w-0 overflow-hidden rounded-2xl bg-[#0d1633] ${className ?? ""}`}>
       {photo ? (
         <Image
           src={photo}
@@ -151,7 +140,7 @@ export function PersonCard({
           </div>
         )}
       </div>
-    </m.article>
+    </article>
   );
 }
 

@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, m } from "motion/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { Zmiana } from "../Zmiana";
 import { useTranslations } from "next-intl";
 import {
   ArrowDown,
@@ -14,7 +13,6 @@ import {
 } from "@phosphor-icons/react";
 import { Breadcrumbs } from "../Breadcrumbs";
 import { InfopackSourceVisual } from "../InfopackCover";
-import { DURATION, EASE } from "@/lib/motion";
 import {
   studyRegulationInfopack,
   studyRegulationPage,
@@ -56,7 +54,6 @@ const topics: Topic[] = [
 export function RegulaminStudiowContent() {
   const t = useTranslations("studyRegLive");
   const tc = useTranslations("common");
-  const reduce = useReducedMotion();
   const [activeKey, setActiveKey] = useState<TopicKey>("absence");
   const activeTopic = topics.find((topic) => topic.key === activeKey) ?? topics[0];
   const activeIndex = topics.findIndex((topic) => topic.key === activeTopic.key);
@@ -196,15 +193,7 @@ export function RegulaminStudiowContent() {
             </div>
 
             <div className="min-h-[560px] min-w-0" aria-live="polite">
-              <AnimatePresence mode="wait" initial={false}>
-                <m.article
-                  key={activeTopic.key}
-                  initial={reduce ? false : { opacity: 0, x: 14, filter: "blur(3px)" }}
-                  animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                  exit={reduce ? undefined : { opacity: 0, x: -8, filter: "blur(2px)" }}
-                  transition={reduce ? { duration: 0 } : { duration: DURATION.reveal, ease: EASE }}
-                  className="min-h-[560px] bg-bg-surface"
-                >
+              <Zmiana as="article" klucz={activeTopic.key} className="min-h-[560px] bg-bg-surface">
                   <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-medium bg-bg-elevated px-5 py-4 sm:px-7">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <p className="font-display text-[0.9375rem] font-semibold text-[#754300] dark:text-[#ffbd3e]">
@@ -292,8 +281,7 @@ export function RegulaminStudiowContent() {
                       />
                     </a>
                   </div>
-                </m.article>
-              </AnimatePresence>
+                </Zmiana>
             </div>
           </div>
         </div>
