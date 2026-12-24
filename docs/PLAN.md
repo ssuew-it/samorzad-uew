@@ -32,7 +32,7 @@ Stan na 24.12.2026. Jedyna aktualna lista zadań. Starsze plany są w
 - [ ] test wielkości przycisków na telefonie w CI
 - [ ] 6 tytułów stron dłuższych niż 60 znaków
 - [x] wszystkie podstrony sprawdzone w silnikach Safari i Firefoksa, na komputerze i telefonie (24.12.2026)
-- [ ] strona główna na telefonie: mniej JavaScriptu przy starcie (Lighthouse ok. 50/100; ściana zdjęć już odciążona)
+- [x] strona główna na telefonie: mniej JavaScriptu przy starcie: menu i strona główna bez biblioteki animacji, sekcje układane dopiero przy przewijaniu
 - [ ] obchód w Safari i Firefoksie na stałe w CI
 
 ## Czeka na materiały

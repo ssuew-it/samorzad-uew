@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { AnimatePresence, m } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, CaretDown, ShieldCheck, SignOut } from "@phosphor-icons/react";
+import { ArrowRight, CaretDown, ShieldCheck, SignOut } from "./ikony";
 import { Link, usePathname } from "@/i18n/navigation";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { EASE } from "@/lib/motion";
+import { useObecnosc } from "@/lib/use-obecnosc";
 import { ACCOUNT_HINT_ATTR, ACCOUNT_HINT_KEY } from "@/lib/account-hint";
 // Sam typ: access.ts działa tylko na serwerze (czyta magazyn ról), a `import
 // type` znika przy kompilacji, więc nic z niego nie trafia do paczki klienta.
@@ -276,7 +274,6 @@ export function AccountMenu({ variant }: { variant: "desktop" | "mobile" }) {
   const tn = useTranslations("nav");
   const locale = useLocale();
   const pathname = usePathname();
-  const reduce = useReducedMotion();
   const panelId = useId();
   const rolesId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -288,6 +285,7 @@ export function AccountMenu({ variant }: { variant: "desktop" | "mobile" }) {
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
   const close = () => setOpenOn(null);
+  const obecny = useObecnosc(open, 110);
 
   useEffect(() => {
     if (!open) return;
@@ -349,7 +347,7 @@ export function AccountMenu({ variant }: { variant: "desktop" | "mobile" }) {
         >
           <span className="h-8 w-8 shrink-0 rounded-full bg-bg-elevated" />
           <span className="whitespace-nowrap">{t("strefa")}</span>
-          <CaretDown size={12} weight="bold" className="text-ink-tertiary" />
+          <CaretDown size={12} className="text-ink-tertiary" />
         </span>
       </>
     );
@@ -395,7 +393,6 @@ export function AccountMenu({ variant }: { variant: "desktop" | "mobile" }) {
             <span className="whitespace-nowrap">{t("strefa")}</span>
             <CaretDown
               size={12}
-              weight="bold"
               aria-hidden="true"
               className="text-ink-tertiary transition-transform duration-200 ease-out group-aria-expanded:rotate-180"
             />
@@ -403,23 +400,18 @@ export function AccountMenu({ variant }: { variant: "desktop" | "mobile" }) {
         )}
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <m.div
+        {obecny && (
+          <div
             id={panelId}
             // Panel rośnie z prawego górnego rogu - od strony przycisku - i
             // tylko odrobinę (0,97), bo skala od zera wygląda jak wyskakujące
             // okienko. Wyjście krótsze: decyzja zapadła, nie ma na co czekać.
             // Przy ograniczonym ruchu zostaje samo przenikanie.
-            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1, transition: { duration: 0.16, ease: EASE } }}
-            exit={
-              reduce
-                ? { opacity: 0, transition: { duration: 0.1 } }
-                : { opacity: 0, scale: 0.97, transition: { duration: 0.11, ease: EASE } }
+            data-ruch={open ? "wejscie" : "wyjscie"}
+            style={
+              { transformOrigin: "top right", "--ruch-z": "scale(0.97)", "--ruch-czas": open ? "160ms" : "110ms" } as React.CSSProperties
             }
-            style={{ transformOrigin: "top right" }}
-            className={`absolute top-full z-50 mt-2 overflow-hidden rounded-xl border border-border-soft bg-bg-surface shadow-xl shadow-black/10 ${
+            className={`ruch absolute top-full z-50 mt-2 overflow-hidden rounded-xl border border-border-soft bg-bg-surface shadow-xl shadow-black/10 ${
               desktop ? "right-0 w-[300px]" : "right-4 w-[min(300px,calc(100vw-2rem))]"
             }`}
           >
@@ -476,7 +468,7 @@ export function AccountMenu({ variant }: { variant: "desktop" | "mobile" }) {
                   className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 text-[0.875rem] text-ink-primary transition-colors hover:bg-bg-elevated"
                 >
                   {t("panel")}
-                  <ArrowRight size={14} weight="regular" aria-hidden="true" className="text-ink-tertiary" />
+                  <ArrowRight size={14} aria-hidden="true" className="text-ink-tertiary" />
                 </Link>
               </li>
               {me?.isSuperadmin && (
@@ -487,7 +479,7 @@ export function AccountMenu({ variant }: { variant: "desktop" | "mobile" }) {
                     className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 text-[0.875rem] text-accent transition-colors hover:bg-bg-elevated"
                   >
                     {t("rolesAccess")}
-                    <ShieldCheck size={16} weight="regular" aria-hidden="true" />
+                    <ShieldCheck size={16} aria-hidden="true" />
                   </Link>
                 </li>
               )}
@@ -505,14 +497,13 @@ export function AccountMenu({ variant }: { variant: "desktop" | "mobile" }) {
                     className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 text-left text-[0.875rem] text-red-700 transition-colors hover:bg-bg-elevated dark:text-red-400"
                   >
                     {t("logout")}
-                    <SignOut size={16} weight="regular" aria-hidden="true" />
+                    <SignOut size={16} aria-hidden="true" />
                   </button>
                 </form>
               </li>
             </ul>
-          </m.div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   );
 }

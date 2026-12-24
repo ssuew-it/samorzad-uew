@@ -48,10 +48,11 @@ test("niezalogowany nie widzi sekcji zarządzeń", async ({ page }) => {
 
 const TYTUL = "Wszystko do działania w jednym miejscu";
 
-/** Skan dopiero po wejściu nagłówka i końcu animacji - inaczej axe liczy kontrast półprzezroczystego tekstu. */
+/** Skan dopiero po wejściu nagłówka i końcu animacji - inaczej axe liczy kontrast półprzezroczystego tekstu.
+    Pasek postępu napędza przewijanie, nie zegar, więc nigdy się nie „kończy” - pomijamy go. */
 async function axe(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: TYTUL })).toHaveCSS("opacity", "1");
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.timeline !== document.timeline || a.playState !== "running"));
   const wynik = await new AxeBuilder({ page }).include("main").analyze();
   expect(wynik.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 }

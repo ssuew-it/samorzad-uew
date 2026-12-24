@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { m, useMotionValue, useSpring, useTransform } from "motion/react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useTranslations } from "next-intl";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight } from "../ikony";
 import { Link } from "@/i18n/navigation";
 import styles from "./Register.module.css";
 
@@ -134,16 +133,6 @@ export function Register() {
     return () => window.clearInterval(id);
   }, [taken, reduce, hold]);
 
-  /** Pochylenie panelu za kursorem - tylko przy precyzyjnym wskaźniku. */
-  const [pointer, setPointer] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const sync = () => setPointer(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-
   const stageRef = useRef<HTMLDivElement>(null);
 
   /**
@@ -158,37 +147,46 @@ export function Register() {
     stage.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
 
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const sx = useSpring(px, { stiffness: 110, damping: 20, mass: 0.4 });
-  const sy = useSpring(py, { stiffness: 110, damping: 20, mass: 0.4 });
-  const rotateY = useTransform(sx, [-1, 1], [-TILT, TILT]);
-  const rotateX = useTransform(sy, [-1, 1], [TILT, -TILT]);
-
+  /**
+   * Pochylenie panelu za kursorem - tylko przy precyzyjnym wskaźniku. Skrypt
+   * podaje kąt w zmiennych CSS, a wygładza go `transition` na `.panel`.
+   */
   useEffect(() => {
-    if (!pointer || reduce) return;
     const host = stageRef.current;
-    if (!host) return;
-
+    if (!host || reduce || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let frame = 0;
+    const ustaw = (x: number, y: number) => {
+      host.style.setProperty("--rx", `${(-TILT * y).toFixed(2)}deg`);
+      host.style.setProperty("--ry", `${(TILT * x).toFixed(2)}deg`);
+    };
+    const wZakresie = (v: number) => Math.max(-1, Math.min(1, v));
     const onMove = (event: PointerEvent) => {
-      const box = host.getBoundingClientRect();
-      // Normalizujemy względem środka PANELU, nie okna: panel ma reagować na
-      // to, gdzie kursor jest w stosunku do niego.
-      px.set(Math.max(-1, Math.min(1, (event.clientX - (box.left + box.width / 2)) / (box.width / 2))));
-      py.set(Math.max(-1, Math.min(1, (event.clientY - (box.top + box.height / 2)) / (box.height / 2))));
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const box = host.getBoundingClientRect();
+        // Sekcja poza ekranem: nie ma czego pochylać.
+        if (box.bottom < 0 || box.top > window.innerHeight) return;
+        // Normalizujemy względem środka PANELU, nie okna: panel ma reagować na
+        // to, gdzie kursor jest w stosunku do niego.
+        ustaw(
+          wZakresie((event.clientX - (box.left + box.width / 2)) / (box.width / 2)),
+          wZakresie((event.clientY - (box.top + box.height / 2)) / (box.height / 2)),
+        );
+      });
     };
     const reset = () => {
-      px.set(0);
-      py.set(0);
+      cancelAnimationFrame(frame);
+      ustaw(0, 0);
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", reset);
     return () => {
+      reset();
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", reset);
     };
-  }, [pointer, reduce, px, py]);
+  }, [reduce]);
 
   return (
     <section
@@ -244,10 +242,7 @@ export function Register() {
 
         {/* Scena: perspektywa żyje TUTAJ, żeby panel mógł się w niej położyć. */}
         <div ref={stageRef} className={styles.stage}>
-          <m.div
-            className={styles.panel}
-            style={pointer && !reduce ? { rotateX, rotateY } : undefined}
-          >
+          <div className={styles.panel}>
             {/* Numer zakresu jako znak wodny - leży GŁĘBIEJ niż treść panelu,
                 więc przy pochyleniu przesuwa się względem niej. To jest cała
                 sztuczka głębi: dwie warstwy na różnym `translateZ`. */}
@@ -277,7 +272,7 @@ export function Register() {
                     <li key={shortcut.key} style={{ animationDelay: `${120 + i * 50}ms` }}>
                       <Link href={shortcut.href} className={styles.shortcut}>
                         <span>{t(`scopes.${current.key}.shortcuts.${shortcut.key}`)}</span>
-                        <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                        <ArrowRight size={16} bold aria-hidden="true" />
                       </Link>
                     </li>
                   ))}
@@ -285,11 +280,11 @@ export function Register() {
 
                 <Link href={current.href} className={styles.panelLink}>
                   {t(`scopes.${current.key}.cta`)}
-                  <ArrowRight size={18} weight="bold" aria-hidden="true" />
+                  <ArrowRight size={18} bold aria-hidden="true" />
                 </Link>
               </div>
             </div>
-          </m.div>
+          </div>
         </div>
       </div>
     </section>

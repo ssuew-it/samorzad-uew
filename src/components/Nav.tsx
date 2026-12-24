@@ -2,9 +2,9 @@
 
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, m, useMotionValueEvent, useScroll } from "motion/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { Sun, Moon, List, X, CaretDown, ArrowSquareOut, MagnifyingGlass } from "@phosphor-icons/react";
+import { useObecnosc } from "@/lib/use-obecnosc";
+import { usePrzewiniete } from "@/lib/use-przewiniete";
+import { Sun, Moon, List, X, CaretDown, ArrowSquareOut, MagnifyingGlass } from "./ikony";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "@/i18n/navigation";
@@ -15,11 +15,23 @@ import dynamic from "next/dynamic";
 // Wyszukiwarka ⌘K (okno, indeks stron, wyniki) ładuje się dopiero przy
 // pierwszym otwarciu, a kod pobieramy już przy najechaniu na przycisk -
 // nie jedzie w paczce startowej każdej strony.
-const loadSearch = () => import("./SearchCommand");
+// Razem z funkcjami animacji, żeby okno otwierało się bez zwłoki.
+const loadSearch = () => Promise.all([import("./SearchCommand"), import("@/lib/motion-features")]).then(([okno]) => okno);
 const SearchCommand = dynamic(() => loadSearch().then((m) => m.SearchCommand), { ssr: false });
 const prefetchSearch = () => void loadSearch().catch(() => {});
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { AccountMenu, useSignedIn } from "./AccountMenu";
+
+/** Lista podstron w menu mobilnym: rozwija się do swojej wysokości (`.rozwijana`). */
+function Rozwijana({ open, children }: { open: boolean; children: React.ReactNode }) {
+  const obecna = useObecnosc(open, 200);
+  if (!obecna) return null;
+  return (
+    <div className="rozwijana" data-ruch={open ? "wejscie" : "wyjscie"}>
+      <ul className="min-h-0 overflow-hidden">{children}</ul>
+    </div>
+  );
+}
 
 export function Nav() {
   const { setTheme, resolvedTheme } = useTheme();
@@ -77,15 +89,14 @@ export function Nav() {
     { label: t("kontakt"), href: "/kontakt" },
   ];
   const [mounted, setMounted] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const scrolled = usePrzewiniete(40);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   // Raz otwarta wyszukiwarka zostaje zamontowana - zamknięcie ma swoją animację.
   const [searchWanted, setSearchWanted] = useState(false);
   if (searchOpen && !searchWanted) setSearchWanted(true);
-  const { scrollY } = useScroll();
-  const reduce = useReducedMotion();
+  const menuObecne = useObecnosc(mobileOpen, 200);
 
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -106,10 +117,6 @@ export function Nav() {
     desktop.addEventListener("change", closeOnDesktop);
     return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setScrolled(latest > 40);
-  });
 
   // Global ⌘K / Ctrl+K opens site search.
   useEffect(() => {
@@ -188,7 +195,7 @@ export function Nav() {
   ];
 
   return (
-    <m.header
+    <header
       className="fixed top-0 left-0 right-0 z-50 transition-colors duration-300"
       // Pasek ma pełne tło także przed przewinięciem. Wcześniej był u góry
       // przezroczysty, co zakładało, że pod nim zawsze jest jasna strona - a
@@ -201,7 +208,6 @@ export function Nav() {
       // tylko obramowanie - pojawia się po przewinięciu.
       style={{
         backgroundColor: "var(--bg-surface)",
-        backdropFilter: "blur(12px)",
         borderBottom: scrolled
           ? "1px solid var(--border-subtle)"
           : "1px solid transparent",
@@ -278,7 +284,7 @@ export function Nav() {
             className="nav-search-full hidden h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-border-strong px-3 text-[0.8125rem] font-medium text-ink-secondary transition-colors hover:border-border-soft hover:bg-bg-elevated min-[1440px]:flex"
             aria-label={t("search")}
           >
-            <MagnifyingGlass size={16} weight="regular" aria-hidden="true" />
+            <MagnifyingGlass size={16} aria-hidden="true" />
             {t("search")}
             <kbd className="rounded border border-border-soft px-1 py-0.5 text-[0.75rem] text-ink-tertiary">⌘K</kbd>
           </button>
@@ -288,7 +294,7 @@ export function Nav() {
             className="nav-search-icon flex h-11 w-11 items-center justify-center rounded-lg text-ink-secondary min-[1440px]:hidden"
             aria-label={t("search")}
           >
-            <MagnifyingGlass size={20} weight="regular" aria-hidden="true" />
+            <MagnifyingGlass size={20} aria-hidden="true" />
           </button>
 
           {/*
@@ -311,9 +317,9 @@ export function Nav() {
               }
             >
               {resolvedTheme === "dark" ? (
-                <Sun size={20} weight="regular" aria-hidden="true" />
+                <Sun size={20} aria-hidden="true" />
               ) : (
-                <Moon size={20} weight="regular" aria-hidden="true" />
+                <Moon size={20} aria-hidden="true" />
               )}
             </button>
           ) : (
@@ -338,25 +344,22 @@ export function Nav() {
             aria-controls="mobile-menu"
           >
             {mobileOpen ? (
-              <X size={24} weight="regular" aria-hidden="true" />
+              <X size={24} aria-hidden="true" />
             ) : (
-              <List size={24} weight="regular" aria-hidden="true" />
+              <List size={24} aria-hidden="true" />
             )}
           </button>
         </div>
       </nav>
 
       {/* Mobile menu */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <m.div
+        {menuObecne && (
+          <div
             id="mobile-menu"
             ref={menuRef}
-            initial={reduce ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-border-subtle bg-bg-surface px-6 pb-8 pt-4 xl:hidden"
+            data-ruch={mobileOpen ? "wejscie" : "wyjscie"}
+            style={{ "--ruch-z": "translateY(-8px)" } as React.CSSProperties}
+            className="ruch max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-border-subtle bg-bg-surface px-6 pb-8 pt-4 xl:hidden"
           >
             <nav aria-label={ta("mobileNav")}>
               <ul className="flex flex-col gap-1">
@@ -375,20 +378,11 @@ export function Nav() {
                         {group.label}
                         <CaretDown
                           size={16}
-                          weight="bold"
                           aria-hidden="true"
                           className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
                         />
                       </button>
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <m.ul
-                            initial={reduce ? false : { height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                            className="overflow-hidden"
-                          >
+                      <Rozwijana open={isOpen}>
                             {group.items.map((item) => (
                               <li key={item.href ?? item.label}>
                                 {item.heading ? (
@@ -404,7 +398,7 @@ export function Nav() {
                                     className="flex items-center justify-between gap-2 py-2.5 pl-3 text-[0.875rem] text-ink-secondary transition-colors hover:text-ink-primary"
                                   >
                                     {item.label}
-                                    <ArrowSquareOut size={14} weight="regular" aria-hidden="true" className="text-ink-tertiary" />
+                                    <ArrowSquareOut size={14} aria-hidden="true" className="text-ink-tertiary" />
                                   </a>
                                 ) : (
                                   <Link
@@ -417,9 +411,7 @@ export function Nav() {
                                 )}
                               </li>
                             ))}
-                          </m.ul>
-                        )}
-                      </AnimatePresence>
+                      </Rozwijana>
                     </li>
                   );
                 })}
@@ -463,9 +455,9 @@ export function Nav() {
               }
             >
               {resolvedTheme === "dark" ? (
-                <Sun size={20} weight="regular" aria-hidden="true" />
+                <Sun size={20} aria-hidden="true" />
               ) : (
-                <Moon size={20} weight="regular" aria-hidden="true" />
+                <Moon size={20} aria-hidden="true" />
               )}
             </button>
           ) : (
@@ -475,11 +467,10 @@ export function Nav() {
           <LanguageSwitcher />
               </div>
             </nav>
-          </m.div>
+          </div>
         )}
-      </AnimatePresence>
 
       {searchWanted && <SearchCommand open={searchOpen} onClose={() => setSearchOpen(false)} />}
-    </m.header>
+    </header>
   );
 }

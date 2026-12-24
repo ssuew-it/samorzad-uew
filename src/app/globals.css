@@ -1302,3 +1302,61 @@ html[data-konto] .nav-search-full {
     display: flex;
   }
 }
+
+/*
+ * Wejście i wyjście menu, banera i przycisku „do góry” - bez biblioteki animacji.
+ * `data-ruch` ustawia komponent (useObecnosc trzyma element do końca wyjścia),
+ * `--ruch-z` mówi, skąd element przychodzi, `--ruch-czas` jak długo.
+ */
+.ruch[data-ruch="wejscie"] {
+  animation: ruch-wejscie var(--ruch-czas, 200ms) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.ruch[data-ruch="wyjscie"] {
+  animation: ruch-wyjscie var(--ruch-czas, 200ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes ruch-wejscie {
+  from { opacity: 0; transform: var(--ruch-z, none); }
+}
+@keyframes ruch-wyjscie {
+  to { opacity: 0; transform: var(--ruch-z, none); }
+}
+
+.rozwijana {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.rozwijana[data-ruch="wejscie"] {
+  animation: rozwijana-wejscie 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.rozwijana[data-ruch="wyjscie"] {
+  animation: rozwijana-wyjscie 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes rozwijana-wejscie {
+  from { grid-template-rows: 0fr; opacity: 0; }
+}
+@keyframes rozwijana-wyjscie {
+  to { grid-template-rows: 0fr; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruch,
+  .rozwijana {
+    animation: none !important;
+  }
+}
+
+/* Pasek postępu czytania (ScrollProgress). */
+.postep {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .postep {
+    display: block;
+    animation: postep linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes postep {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}

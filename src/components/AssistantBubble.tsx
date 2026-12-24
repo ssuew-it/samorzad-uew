@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, m } from "motion/react";
+import { RuchProvider } from "./RuchProvider";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { ChatCircleText, CircleNotch, MagnifyingGlass, PaperPlaneRight, X } from "@phosphor-icons/react";
 import { Link } from "@/i18n/navigation";
@@ -29,7 +30,16 @@ const EXAMPLE_KEYS = ["stypendium", "odwolanie", "rzecznik", "kolo"] as const;
  * - panel jest zakotwiczony do dołu i ograniczony wysokością, więc nawet na
  *   niskim ekranie nie sięga paska nawigacji.
  */
-export function AssistantBubble({ ready }: { ready: boolean }) {
+/** Okienko z układu strony, więc samo przynosi bibliotekę animacji (RuchProvider). */
+export function AssistantBubble(props: { ready: boolean }) {
+  return (
+    <RuchProvider>
+      <AssistantBubbleOkno {...props} />
+    </RuchProvider>
+  );
+}
+
+function AssistantBubbleOkno({ ready }: { ready: boolean }) {
   const t = useTranslations("asystent");
   const locale = useLocale();
   const reduce = useReducedMotion();

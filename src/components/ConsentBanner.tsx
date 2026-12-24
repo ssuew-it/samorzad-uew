@@ -1,7 +1,5 @@
 "use client";
 
-import { m } from "motion/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
@@ -13,18 +11,16 @@ export function ConsentBanner({
   onReject: () => void;
 }) {
   const t = useTranslations("consent");
-  const reduce = useReducedMotion();
 
   return (
-    <m.div
+    <div
       role="dialog"
       aria-label={t("aria")}
       // Po tym atrybucie okienko oceny strony wie, nad czym ma stanąć.
       data-consent-banner=""
-      initial={reduce ? false : { opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[90] mx-auto max-w-[620px] rounded-xl border border-border-medium bg-bg-surface p-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:p-5"
+      data-ruch="wejscie"
+      style={{ "--ruch-z": "translateY(24px)", "--ruch-czas": "400ms" } as React.CSSProperties}
+      className="ruch fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[90] mx-auto max-w-[620px] rounded-xl border border-border-medium bg-bg-surface p-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:p-5"
     >
       <p className="text-[0.8125rem] leading-[1.55] text-ink-secondary sm:text-[0.875rem] sm:leading-[1.6]">
         {t("message")}{" "}
@@ -48,6 +44,6 @@ export function ConsentBanner({
           {t("reject")}
         </button>
       </div>
-    </m.div>
+    </div>
   );
 }

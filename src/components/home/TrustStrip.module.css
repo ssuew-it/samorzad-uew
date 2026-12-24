@@ -159,3 +159,11 @@
     display: none;
   }
 }
+
+/* Telefon: pas układa się i rusza dopiero w pobliżu ekranu (jak sekcje w HomeExperience). */
+@media (max-width: 899px) {
+  .strip {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 204px;
+  }
+}

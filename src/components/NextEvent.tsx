@@ -3,7 +3,7 @@
 import { fetchEvents } from "@/lib/events-client";
 import { useEffect, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight } from "./ikony";
 import { ScrollReveal } from "./ScrollReveal";
 import { SplitFlap } from "./SplitFlap";
 import { naGlowna, nazwaWydarzenia, tagWydarzenia, zakresDat, type Wydarzenie } from "@/lib/wydarzenia";
@@ -71,7 +71,7 @@ export function NextEvent() {
             className="mt-6 inline-flex items-center gap-1.5 font-medium text-accent transition-colors hover:text-accent-dim"
           >
             {t("all")}
-            <ArrowUpRight size={18} weight="regular" aria-hidden="true" />
+            <ArrowUpRight size={18} aria-hidden="true" />
           </a>
         </ScrollReveal>
       </div>

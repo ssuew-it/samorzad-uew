@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, m } from "motion/react";
+import { RuchProvider } from "./RuchProvider";
 import { CheckCircle, Star, X } from "@phosphor-icons/react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { DURATION, EASE } from "@/lib/motion";
@@ -185,5 +186,9 @@ export function FeedbackPrompt({ onClose, bottom }: { onClose: () => void; botto
 
 /** AnimatePresence wokół okienka - osobno, żeby LazyFeedbackPrompt był lekki. */
 export function FeedbackPromptPresence({ open, onClose, bottom }: { open: boolean; onClose: () => void; bottom?: number }) {
-  return <AnimatePresence>{open && <FeedbackPrompt onClose={onClose} bottom={bottom} />}</AnimatePresence>;
+  return (
+    <RuchProvider>
+      <AnimatePresence>{open && <FeedbackPrompt onClose={onClose} bottom={bottom} />}</AnimatePresence>
+    </RuchProvider>
+  );
 }

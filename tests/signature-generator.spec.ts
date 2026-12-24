@@ -75,7 +75,7 @@ test("generator bez naruszeń dostępności (axe)", async ({ page }) => {
   // Wstęp pod tytułem zaczyna się pojawiać dopiero po wypisaniu tytułu, więc
   // samo „brak trwających animacji” mogło trafić w chwilę przed jego startem.
   await expect(page.getByText(/Wypełnij swoje dane/)).toHaveCSS("opacity", "1");
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.timeline !== document.timeline || a.playState !== "running"));
   // Ramki podglądu to dokumenty z samą stopką mailową (bez main/h1 - tak jak
   // w skrzynce odbiorcy), więc reguły struktury strony ich nie dotyczą.
   const wynik = await new AxeBuilder({ page }).include("main").exclude("iframe").analyze();

@@ -63,6 +63,10 @@ function useNadBanerem(aktywne: boolean): number | undefined {
 
 export function LazyFeedbackPrompt() {
   const [open, setOpen] = useState(false);
+  // Do pierwszego otwarcia okienka nie ma w drzewie - samo zamontowanie pobierało
+  // jego kod razem z biblioteką animacji. Potem zostaje, żeby zagrało wyjście.
+  const [potrzebne, setPotrzebne] = useState(false);
+  if (open && !potrzebne) setPotrzebne(true);
   const bottom = useNadBanerem(open);
 
   useEffect(() => {
@@ -73,5 +77,6 @@ export function LazyFeedbackPrompt() {
     return () => clearTimeout(t);
   }, []);
 
+  if (!potrzebne) return null;
   return <FeedbackPromptPresence open={open} onClose={() => setOpen(false)} bottom={bottom} />;
 }

@@ -2,10 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { AnimatePresence, m } from "motion/react";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { CaretDown, ArrowSquareOut } from "@phosphor-icons/react";
-import { EASE } from "@/lib/motion";
+import { useObecnosc } from "@/lib/use-obecnosc";
+import { CaretDown, ArrowSquareOut } from "./ikony";
 
 export interface NavChild {
   label: string;
@@ -36,7 +34,7 @@ interface NavDropdownProps {
 export function NavDropdown({ label, items, active }: NavDropdownProps) {
   const [open, setOpenState] = useState(false);
   const [instant, setInstant] = useState(false);
-  const reduce = useReducedMotion();
+  const obecny = useObecnosc(open, 110);
   const wrapRef = useRef<HTMLLIElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -112,7 +110,6 @@ export function NavDropdown({ label, items, active }: NavDropdownProps) {
         {label}
         <CaretDown
           size={12}
-          weight="bold"
           aria-hidden="true"
           className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         />
@@ -124,18 +121,21 @@ export function NavDropdown({ label, items, active }: NavDropdownProps) {
         />
       )}
 
-      <AnimatePresence>
-        {open && (
-          <m.div
+        {obecny && (
+          <div
             id={panelId}
             // Panel opada OD przycisku (y ujemne) i rośnie z jego narożnika
             // (transform-origin), zamiast wjeżdżać od dołu, skąd nic nie przyszło.
             // Wyjście krótsze niż wejście: decyzja zapadła, nie ma na co czekać.
-            initial={reduce || instant ? false : { opacity: 0, y: -6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.18, ease: EASE } }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.11, ease: EASE } }}
-            style={{ transformOrigin: "top left" }}
-            className="absolute left-0 top-full z-50 mt-3 w-64 rounded-xl border border-border-soft bg-bg-surface p-2 shadow-xl shadow-black/10"
+            data-ruch={!open ? "wyjscie" : instant ? undefined : "wejscie"}
+            style={
+              {
+                transformOrigin: "top left",
+                "--ruch-z": open ? "translateY(-6px) scale(0.97)" : "translateY(-4px) scale(0.98)",
+                "--ruch-czas": open ? "180ms" : "110ms",
+              } as React.CSSProperties
+            }
+            className="ruch absolute left-0 top-full z-50 mt-3 w-64 rounded-xl border border-border-soft bg-bg-surface p-2 shadow-xl shadow-black/10"
           >
             <ul className="flex flex-col">
               {items.map((item) => (
@@ -155,7 +155,6 @@ export function NavDropdown({ label, items, active }: NavDropdownProps) {
                       {item.label}
                       <ArrowSquareOut
                         size={14}
-                        weight="regular"
                         aria-hidden="true"
                         className="shrink-0 text-ink-tertiary"
                       />
@@ -172,9 +171,8 @@ export function NavDropdown({ label, items, active }: NavDropdownProps) {
                 </li>
               ))}
             </ul>
-          </m.div>
+          </div>
         )}
-      </AnimatePresence>
     </li>
   );
 }

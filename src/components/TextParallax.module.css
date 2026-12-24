@@ -1,0 +1,61 @@
+/* Domyślnie (ograniczony ruch, brak animation-timeline): napis stoi na zdjęciu. */
+.scena {
+  position: relative;
+  min-height: 60vh;
+}
+
+.kadr,
+.napis {
+  position: absolute;
+  inset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Scena ma 150vh: przez pół ekranu zdjęcie stoi, potem odjeżdża. */
+    .scena {
+      height: 150vh;
+      view-timeline: --scena block;
+    }
+
+    .kadr {
+      position: sticky;
+      top: 12px;
+      height: calc(100vh - 24px);
+      animation: kadr-maleje linear both;
+      animation-timeline: --scena;
+      /* Od chwili, gdy zdjęcie się odkleja, do jego zniknięcia (jeden ekran). */
+      animation-range: cover 150vh cover 250vh;
+    }
+
+    .cien {
+      animation: cien-znika linear both;
+      animation-timeline: --scena;
+      animation-range: cover 150vh cover 250vh;
+    }
+
+    .napis {
+      inset: 0 0 auto;
+      height: 100vh;
+      animation: napis-jedzie linear both;
+      animation-timeline: --scena;
+      animation-range: cover 0vh cover 200vh;
+    }
+  }
+}
+
+@keyframes kadr-maleje {
+  to { transform: scale(0.85); }
+}
+
+@keyframes cien-znika {
+  to { opacity: 0; }
+}
+
+@keyframes napis-jedzie {
+  0%   { transform: translateY(250px); opacity: 0; }
+  25%  { opacity: 0; }
+  50%  { opacity: 1; }
+  75%  { opacity: 0; }
+  100% { transform: translateY(-250px); opacity: 0; }
+}

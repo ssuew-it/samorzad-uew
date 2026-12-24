@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { AnimatePresence, m } from "motion/react";
+import { RuchProvider } from "./RuchProvider";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { MagnifyingGlass, ArrowRight, ArrowLeft, ChatCircleText, CircleNotch } from "@phosphor-icons/react";
 import { searchPages, highlightSegments } from "@/lib/searchIndex";
@@ -37,7 +38,16 @@ type AssistantStatus = "idle" | "streaming" | "done" | "refusal" | "unknown" | "
 
 const noopSubscribe = () => () => {};
 
-export function SearchCommand({ open, onClose }: SearchCommandProps) {
+/** Okienko z układu strony, więc samo przynosi bibliotekę animacji (RuchProvider). */
+export function SearchCommand(props: SearchCommandProps) {
+  return (
+    <RuchProvider>
+      <SearchCommandOkno {...props} />
+    </RuchProvider>
+  );
+}
+
+function SearchCommandOkno({ open, onClose }: SearchCommandProps) {
   const router = useRouter();
   const reduce = useReducedMotion();
   // true dopiero w przeglądarce - portal potrzebuje document.body.

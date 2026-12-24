@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Pause, Play } from "@phosphor-icons/react";
+import { Pause, Play } from "../ikony";
 import { partners } from "@/lib/partners";
 import styles from "./TrustStrip.module.css";
 
@@ -49,7 +49,7 @@ export function TrustStrip() {
             aria-pressed={paused}
             onClick={() => setPaused((v) => !v)}
           >
-            {paused ? <Play size={14} weight="fill" aria-hidden="true" /> : <Pause size={14} weight="fill" aria-hidden="true" />}
+            {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
             <span>{paused ? t("play") : t("pause")}</span>
           </button>
         </div>

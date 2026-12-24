@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "@phosphor-icons/react/ssr";
@@ -39,9 +40,11 @@ export function HomeExperience({ sesje }: { sesje: Termin[] }) {
         nas przyjść”), a przy każdej sprawie stoi formalnie, który organ się
         nią zajmuje. Uzasadnienie formatu w `Register`.
       */}
-      <Register />
+      <div className={styles.odlozona} style={{ "--wys": "1387px" } as CSSProperties}>
+        <Register />
+      </div>
 
-      <section data-manifest aria-labelledby="manifest-title" className={styles.manifesto}>
+      <section data-manifest aria-labelledby="manifest-title" className={`${styles.manifesto} ${styles.odlozona}`} style={{ "--wys": "1042px" } as CSSProperties}>
         <div className={styles.manifestInner}>
           <h2 id="manifest-title" className={styles.manifestStatement}>
             {manifestoWords.map((word, index) => (

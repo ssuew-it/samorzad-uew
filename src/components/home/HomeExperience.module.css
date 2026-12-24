@@ -298,3 +298,17 @@ tak jak w pozostałych częściach strony.
     margin-top: 1.5rem;
   }
 }
+
+/*
+ * TELEFON: sekcje poniżej pierwszego ekranu układają się dopiero, gdy ktoś się
+ * do nich zbliża. Przeglądarka nie liczy na starcie całej, kilkuekranowej
+ * strony. Podana wysokość to zmierzona wysokość sekcji (390 px), żeby pasek
+ * przewijania nie skakał; `auto` zapamiętuje potem prawdziwą. Tylko telefon:
+ * na dużym ekranie manifest jest przypinany skryptem (HomeMotion).
+ */
+@media (max-width: 899px) {
+  .odlozona {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--wys);
+  }
+}
