@@ -244,6 +244,11 @@
   transform: translateZ(30px);
 }
 
+/* Miarki wysokości: na dużym ekranie panel jest przyklejony i nic nie przesuwa. */
+.miarka {
+  display: none;
+}
+
 .panelInner {
   animation: panelIn 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -390,6 +395,26 @@
     position: static;
     order: -1;
     scroll-margin-top: 88px;
+  }
+
+  .panel {
+    display: grid;
+  }
+
+  .panelContent,
+  .miarka {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .miarka {
+    display: block;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .miarka * {
+    animation: none;
   }
 
   .aura {

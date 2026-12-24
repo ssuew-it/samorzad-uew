@@ -31,6 +31,10 @@
  * Siatka - motyw tożsamości strony (DESIGN.md: siatka w hero, Stypendiach,
  * Strefie Działacza). Najmocniejsza za tekstem, gaśnie w stronę zdjęć; bez
  * niej lewa kolumna stała na gołym tle i wyglądała na niedokończoną.
+ *
+ * Gaśnięcie to gradient w kolorze tła położony NA liniach, nie maska: wygląda
+ * tak samo, a maska na całej sekcji była w Safari najdroższym elementem ekranu
+ * i na telefonie zacinała przewijanie (24.12.2026).
  */
 .hero::before {
   content: "";
@@ -39,12 +43,11 @@
   z-index: 0;
   pointer-events: none;
   background-image:
+    radial-gradient(ellipse 60% 75% at 24% 52%, transparent 0%, var(--bg-base) 78%),
     linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
     linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
-  background-size: 46px 46px;
+  background-size: 100% 100%, 46px 46px, 46px 46px;
   background-position: center top;
-  mask-image: radial-gradient(ellipse 60% 75% at 24% 52%, black 0%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse 60% 75% at 24% 52%, black 0%, transparent 78%);
 }
 
 /* `stretch`, nie `center`: ściana ma sięgać od górnej do dolnej krawędzi sekcji.
@@ -120,7 +123,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .letter {
-    animation: letter-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    /* `backwards`, nie `both`: po wejściu litery przestają być osobnymi warstwami. */
+    animation: letter-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
     animation-delay: calc(80ms + var(--i) * 34ms);
   }
 }
@@ -708,7 +712,6 @@
 @media (max-width: 700px) {
   .column[data-column] .track {
     animation: none;
-    will-change: auto;
     padding-inline: 2px;
   }
 
@@ -723,12 +726,19 @@
   .card {
     border: 0;
     box-shadow: none;
+    /* Bez tego każdy kadr jest osobną warstwą, którą telefon składa w każdej
+       klatce. Tak cała kolumna to jeden gotowy obraz (9 warstw → 2). */
+    backface-visibility: visible;
     /* Wygładza skośne krawędzie po obrocie. */
     outline: 1px solid transparent;
   }
 
   .stage {
     transform-style: flat;
+  }
+
+  .column {
+    overflow: visible;
   }
 
   /* Wygaszenie góry i dołu nakładką w kolorze tła - tańsze niż maska. */
@@ -756,6 +766,17 @@
 
     .column[data-column="2"] .track {
       animation-name: scrollDown;
+    }
+  }
+
+  /*
+   * Safari starsze niż 26.4 liczy ruch powiązany z przewijaniem w głównym
+   * wątku, więc ściana goniła palec i szarpała. Tam stoi nieruchomo.
+   * `grid-lanes` weszło w tej samej wersji 26.4 - służy tylko do jej rozpoznania.
+   */
+  @supports (-webkit-touch-callout: none) and (not (display: grid-lanes)) {
+    .column[data-column] .track {
+      animation: none;
     }
   }
 }

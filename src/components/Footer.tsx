@@ -12,7 +12,7 @@ import {
   ArrowUpRight,
 } from "@phosphor-icons/react/dist/ssr";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { LinkNaZadanie as Link } from "./LinkNaZadanie";
 import { studentTools } from "@/lib/situations";
 import { ScrollReveal } from "./ScrollReveal";
 import { CookieSettingsButton } from "./CookieSettingsButton";

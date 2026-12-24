@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "../ikony";
-import { Link } from "@/i18n/navigation";
+import { LinkNaZadanie } from "../LinkNaZadanie";
 import styles from "./Register.module.css";
 
 /**
@@ -107,6 +107,47 @@ const ADVANCE_MS = 6200;
 /** O ile stopni panel kładzie się za kursorem. Celowo mało - to nie zabawka. */
 const TILT = 7;
 
+/** Na miarce zamiast odnośnika stoi zwykły tekst - nie ma w co kliknąć ani czego fokusować. */
+function Odnosnik({ miarka, href, className, children }: { miarka: boolean; href: string; className: string; children: ReactNode }) {
+  if (miarka) return <span className={className}>{children}</span>;
+  return (
+    <LinkNaZadanie href={href} className={className}>
+      {children}
+    </LinkNaZadanie>
+  );
+}
+
+/** Treść panelu. `miarka` = ta sama treść, niewidoczna, służy tylko do wysokości. */
+function PanelTresc({ scope, miarka = false }: { scope: Scope; miarka?: boolean }) {
+  const t = useTranslations("register");
+  const Tytul = miarka ? "p" : "h3";
+  return (
+    <div className={styles.panelInner}>
+      <p className={styles.panelOrgan}>{t(`scopes.${scope.key}.organ`)}</p>
+      <Tytul className={styles.panelName}>{t(`scopes.${scope.key}.name`)}</Tytul>
+
+      <p className={styles.panelBody}>{t(`scopes.${scope.key}.body`)}</p>
+
+      {/* Skróty: od zakresu prosto do sprawy, z którą student przychodzi. */}
+      <ul className={styles.shortcuts} aria-label={miarka ? undefined : t("shortcutsLabel")}>
+        {scope.shortcuts.map((shortcut, i) => (
+          <li key={shortcut.key} style={{ animationDelay: `${120 + i * 50}ms` }}>
+            <Odnosnik miarka={miarka} href={shortcut.href} className={styles.shortcut}>
+              <span>{t(`scopes.${scope.key}.shortcuts.${shortcut.key}`)}</span>
+              <ArrowRight size={16} bold aria-hidden="true" />
+            </Odnosnik>
+          </li>
+        ))}
+      </ul>
+
+      <Odnosnik miarka={miarka} href={scope.href} className={styles.panelLink}>
+        {t(`scopes.${scope.key}.cta`)}
+        <ArrowRight size={18} bold aria-hidden="true" />
+      </Odnosnik>
+    </div>
+  );
+}
+
 export function Register() {
   const t = useTranslations("register");
   const reduce = useReducedMotion() ?? false;
@@ -127,11 +168,20 @@ export function Register() {
    * w skrót, a z klawiatury - w trakcie przechodzenia po odnośnikach.
    */
   const [hold, setHold] = useState(false);
+  /** Poza ekranem rejestr stoi - nie zmienia strony komuś, kto czyta dalej. */
+  const [naEkranie, setNaEkranie] = useState(false);
+  const sekcja = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (taken || reduce || hold) return;
+    if (!sekcja.current) return;
+    const obserwator = new IntersectionObserver(([wpis]) => setNaEkranie(wpis.isIntersecting));
+    obserwator.observe(sekcja.current);
+    return () => obserwator.disconnect();
+  }, []);
+  useEffect(() => {
+    if (taken || reduce || hold || !naEkranie) return;
     const id = window.setInterval(() => setActive((i) => (i + 1) % scopes.length), ADVANCE_MS);
     return () => window.clearInterval(id);
-  }, [taken, reduce, hold]);
+  }, [taken, reduce, hold, naEkranie]);
 
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -190,6 +240,7 @@ export function Register() {
 
   return (
     <section
+      ref={sekcja}
       id="zakresy"
       className={styles.register}
       aria-labelledby="register-title"
@@ -260,30 +311,17 @@ export function Register() {
             >
               {/* `key` wymusza ponowne odtworzenie wejścia przy zmianie zakresu -
                   panel wjeżdża z głębi, zamiast podmienić tekst na miejscu. */}
-              <div key={current.key} className={styles.panelInner}>
-                <p className={styles.panelOrgan}>{t(`scopes.${current.key}.organ`)}</p>
-                <h3 className={styles.panelName}>{t(`scopes.${current.key}.name`)}</h3>
-
-                <p className={styles.panelBody}>{t(`scopes.${current.key}.body`)}</p>
-
-                {/* Skróty: od zakresu prosto do sprawy, z którą student przychodzi. */}
-                <ul className={styles.shortcuts} aria-label={t("shortcutsLabel")}>
-                  {current.shortcuts.map((shortcut, i) => (
-                    <li key={shortcut.key} style={{ animationDelay: `${120 + i * 50}ms` }}>
-                      <Link href={shortcut.href} className={styles.shortcut}>
-                        <span>{t(`scopes.${current.key}.shortcuts.${shortcut.key}`)}</span>
-                        <ArrowRight size={16} bold aria-hidden="true" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-
-                <Link href={current.href} className={styles.panelLink}>
-                  {t(`scopes.${current.key}.cta`)}
-                  <ArrowRight size={18} bold aria-hidden="true" />
-                </Link>
-              </div>
+              <PanelTresc key={current.key} scope={current} />
             </div>
+
+            {/* Niewidoczne miarki w tej samej komórce siatki: panel ma zawsze
+                wysokość najdłuższego zakresu. Bez nich na telefonie każda zmiana
+                przesuwała wszystko, co stoi niżej (do 95 px). */}
+            {scopes.map((scope) => (
+              <div key={scope.key} className={styles.miarka} aria-hidden="true">
+                <PanelTresc scope={scope} miarka />
+              </div>
+            ))}
           </div>
         </div>
       </div>

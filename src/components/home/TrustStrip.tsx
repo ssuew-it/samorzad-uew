@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Pause, Play } from "../ikony";
 import { partners } from "@/lib/partners";
@@ -18,10 +18,30 @@ import styles from "./TrustStrip.module.css";
  *   ukryty (powtarza się dwa razy), więc nazwy dostają osobną, zwykłą listę.
  * - BEZ SZWU. Dwie identyczne grupy, każda z odstępem na końcu, przesuwane
  *   o dokładnie połowę - pętla nie przeskakuje o pół odstępu.
+ * - LOGOTYPY PRZED WJAZDEM. Leniwe obrazki w przesuwanym pasie pobierają się
+ *   dopiero, gdy wjadą w kadr, i pas się wtedy zacina. Dlatego całość (ok. 180 KB)
+ *   pobieramy, gdy sekcja jest około dwóch ekranów od widoku.
  */
 export function TrustStrip() {
   const t = useTranslations("trustStrip");
   const [paused, setPaused] = useState(false);
+  const [blisko, setBlisko] = useState(false);
+  const [pobierz, setPobierz] = useState(false);
+  const pas = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = pas.current;
+    if (!el) return;
+    const obserwator = new IntersectionObserver(
+      ([wpis]) => {
+        setBlisko(wpis.isIntersecting);
+        if (wpis.isIntersecting) setPobierz(true);
+      },
+      { rootMargin: "1600px 0px" },
+    );
+    obserwator.observe(el);
+    return () => obserwator.disconnect();
+  }, []);
 
   if (partners.length === 0) return null;
 
@@ -30,7 +50,7 @@ export function TrustStrip() {
       {partners.map((p) => (
         <li key={p.name} className={styles.tile}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.logo} alt="" width={160} height={44} loading="lazy" decoding="async" className={styles.logo} />
+          <img src={p.logo} alt="" width={160} height={44} loading={pobierz ? "eager" : "lazy"} decoding="async" className={styles.logo} />
         </li>
       ))}
     </ul>
@@ -62,8 +82,8 @@ export function TrustStrip() {
         ))}
       </ul>
 
-      <div className={styles.viewport} aria-hidden="true">
-        <div className={styles.track} data-paused={paused ? "true" : undefined}>
+      <div ref={pas} className={styles.viewport} aria-hidden="true">
+        <div className={styles.track} data-paused={paused ? "true" : undefined} data-blisko={blisko || undefined}>
           {group(false)}
           {group(true)}
         </div>

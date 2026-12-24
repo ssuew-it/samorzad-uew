@@ -51,3 +51,17 @@ test("główna: tytuł podzielony na litery czyta się jako całe słowa", async
   await expect(h1.locator("[data-letter]").first()).toBeAttached();
   expect(await h1.locator("[data-letter]").evaluateAll((els) => els.every((el) => el.closest("[aria-hidden='true']")))).toBe(true);
 });
+
+test("telefon: zmiana zakresu w rejestrze nie przesuwa reszty strony", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/pl");
+  const wiersze = page.locator("#zakresy ol button");
+  const wysokosc = () => page.locator("#zakresy").evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  await wiersze.first().click();
+  const start = await wysokosc();
+  for (let i = 1; i < (await wiersze.count()); i += 1) {
+    await wiersze.nth(i).click();
+    await expect(wiersze.nth(i)).toHaveAttribute("aria-pressed", "true");
+    expect(await wysokosc()).toBe(start);
+  }
+});

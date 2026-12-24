@@ -67,20 +67,31 @@
   transform: scale(0.97);
 }
 
-/* Wygaszenie brzegów maską, nie nakładką: nie zdradza krawędzi w żadnym motywie. */
+/* Wygaszenie brzegów nakładką w kolorze tła sekcji: wygląda jak maska, a telefon
+   nie przelicza jej w każdej klatce ruchu. */
 .viewport {
+  position: relative;
   overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+}
+
+.viewport::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, var(--bg-base), transparent 7%, transparent 93%, var(--bg-base));
 }
 
 .track {
   display: flex;
   width: max-content;
   animation: trustScroll 60s linear infinite;
+  will-change: transform;
 }
 
-.track[data-paused="true"] {
+/* Daleko od ekranu pas stoi. */
+.track[data-paused="true"],
+.track:not([data-blisko]) {
   animation-play-state: paused;
 }
 
@@ -150,20 +161,11 @@
     display: none;
   }
 
-  .viewport {
-    mask-image: none;
-    -webkit-mask-image: none;
+  .viewport::after {
+    display: none;
   }
 
   .pause {
     display: none;
-  }
-}
-
-/* Telefon: pas układa się i rusza dopiero w pobliżu ekranu (jak sekcje w HomeExperience). */
-@media (max-width: 899px) {
-  .strip {
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto 204px;
   }
 }
