@@ -16,7 +16,8 @@ Stan na 24.12.2026. Jedyna aktualna lista zadań. Starsze plany są w
 - [x] README, instrukcja przekazania i jeden plan zamiast czterech
 - [x] terminy prac dyplomowych 2026/2027, do zmiany w arkuszu
 - [x] wiersze dyplomowania wklejone do zakładki „Terminy”
-- [ ] wydarzenia 2027 wklejone do zakładki „Wydarzenia” (tylko z pewną datą); reszta, gdy organizatorzy podadzą dni
+- [x] wydarzenia 2027 wklejone do zakładki „Wydarzenia”
+- [ ] dokładne dni przy wydarzeniach z „tak” w kolumnie „sam miesiąc”
 - [ ] tabela dostępów w [PRZEKAZANIE.md](PRZEKAZANIE.md) uzupełniona przez Samorząd
 - [ ] próba: osoba bez wiedzy technicznej przechodzi listę przekazania sama
 - [x] składy (Zarząd, RUSS, Komisja Rewizyjna, SKW) w jednym miejscu, do zmiany w arkuszu
@@ -31,7 +32,7 @@ Stan na 24.12.2026. Jedyna aktualna lista zadań. Starsze plany są w
 - [ ] test wielkości przycisków na telefonie w CI
 - [ ] 6 tytułów stron dłuższych niż 60 znaków
 - [x] wszystkie podstrony sprawdzone w silnikach Safari i Firefoksa, na komputerze i telefonie (24.12.2026)
-- [ ] strona główna na telefonie: pierwszy ekran ze ścianą zdjęć nadal jest najcięższym miejscem (Lighthouse 41/100 przed poprawką skoku układu, inne podstrony 66-87)
+- [ ] strona główna na telefonie: mniej JavaScriptu przy starcie (Lighthouse ok. 50/100; ściana zdjęć już odciążona)
 - [ ] obchód w Safari i Firefoksie na stałe w CI
 
 ## Czeka na materiały

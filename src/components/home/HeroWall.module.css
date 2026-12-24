@@ -693,3 +693,79 @@
 @media (max-width: 1000px) {
   .hero { justify-content: flex-start; }
 }
+
+/*
+ * TELEFON: ściana rusza się z palcem (decyzja użytkownika, 24.12.2026).
+ *
+ * Kąt 3D zostaje, ale zamiast ciągłej pętli kolumny jadą razem z przewijaniem
+ * strony. Najwięcej kosztował sam nieustanny ruch, nie liczba zdjęć: bez niego
+ * ściana prawie nie obciąża telefonu. Przeglądarka bez `animation-timeline`
+ * pokazuje tę samą ścianę nieruchomo.
+ *
+ * `scroll(root)`, nie domyślne `nearest`: sekcja i pole mają `overflow: hidden`,
+ * więc najbliższym „przewijanym” elementem byłyby one, a one się nie przewijają.
+ */
+@media (max-width: 700px) {
+  .column[data-column] .track {
+    animation: none;
+    will-change: auto;
+    padding-inline: 2px;
+  }
+
+  /* Kopie do pętli i kadry, do których przewijanie nigdy nie dojedzie
+     (sprawdzone od 320 do 700 px) - ukryte leniwe zdjęcia się nie pobierają. */
+  .card[data-copy],
+  .card:nth-child(n + 6),
+  .column[data-column="2"] .card:nth-child(n + 5) {
+    display: none;
+  }
+
+  .card {
+    border: 0;
+    box-shadow: none;
+    /* Wygładza skośne krawędzie po obrocie. */
+    outline: 1px solid transparent;
+  }
+
+  .stage {
+    transform-style: flat;
+  }
+
+  /* Wygaszenie góry i dołu nakładką w kolorze tła - tańsze niż maska. */
+  .field {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .field::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--bg-base), transparent 12%, transparent 88%, var(--bg-base));
+  }
+}
+
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .column[data-column] .track {
+      animation: scrollUp linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 1100px;
+    }
+
+    .column[data-column="2"] .track {
+      animation-name: scrollDown;
+    }
+  }
+}
+
+@keyframes scrollUp {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-420px); }
+}
+
+@keyframes scrollDown {
+  from { transform: translateY(-420px); }
+  to   { transform: translateY(0); }
+}

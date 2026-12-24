@@ -42,6 +42,15 @@ import styles from "./HeroWall.module.css";
 const COLUMNS = 3;
 
 /**
+ * Kadry widoczne przy wejściu, osobno dla każdej kolumny. Druga jedzie w dół,
+ * więc startuje przesunięta i na telefonie pokazuje najpierw trzeci kadr.
+ * Trzeciej kolumny telefon nie pokazuje, dlatego tam wszystko ładuje się leniwie.
+ */
+const OD_RAZU = [[0, 1], [1, 2], []];
+/** Najwyższy priorytet: pierwszy widoczny kadr w kolumnie. */
+const PIERWSZY = [0, 2];
+
+/**
  * Wysokość logotypu w rzędzie projektów: równe POLE, nie równa wysokość.
  * Przy równej wysokości kwadratowe znaki (Bal, Mosty) były maleńkie, a szerokie
  * napisy (TEDx, GradUEtion) zajmowały pół rzędu - optycznie nierówno.
@@ -119,9 +128,10 @@ export function HeroWall({ sesje }: { sesje: Termin[] }) {
               <div key={index} className={styles.column} data-column={index + 1}>
                 <div className={styles.track}>
                   {/* Lista leci dwa razy - to jest cały mechanizm bezszwowej
-                      pętli: przesuwamy o połowę wysokości i wracamy. */}
+                      pętli: przesuwamy o połowę wysokości i wracamy. Na telefonie
+                      pętli nie ma, więc CSS chowa kopie (`data-copy`). */}
                   {[...column, ...column].map((frame, i) => (
-                    <div key={i} className={styles.card}>
+                    <div key={i} className={styles.card} data-copy={i >= column.length || undefined}>
                       {/*
                         `width`/`height` z manifestu, nie `fill`. Każdy kadr ma
                         własne proporcje - przy `fill` kontener musiałby je
@@ -134,14 +144,12 @@ export function HeroWall({ sesje }: { sesje: Termin[] }) {
                         alt=""
                         width={frame.width}
                         height={frame.height}
-                        // Kadry widoczne od razu po wejściu (po dwa w każdej
-                        // kolumnie) ładują się od razu, a nie leniwie: przy
-                        // leniwym ładowaniu przeglądarka czekała z nimi na układ
-                        // obróconej sceny i największy element strony (LCP)
+                        // Kadry widoczne od razu po wejściu ładują się od razu, a nie
+                        // leniwie: przy leniwym ładowaniu przeglądarka czekała z nimi
+                        // na układ obróconej sceny i największy element strony (LCP)
                         // pojawiał się po ok. 5 s (Lighthouse, 15.11.2026).
-                        // Wysoki priorytet tylko dla dwóch pierwszych.
-                        {...(i < 2
-                          ? { loading: "eager" as const, fetchPriority: index < 2 && i === 0 ? ("high" as const) : ("auto" as const) }
+                        {...(OD_RAZU[index].includes(i)
+                          ? { loading: "eager" as const, fetchPriority: i === PIERWSZY[index] ? ("high" as const) : ("auto" as const) }
                           : {})}
                         sizes="(max-width: 700px) 50vw, (max-width: 1000px) 34vw, 340px"
                         className={styles.cardImage}
