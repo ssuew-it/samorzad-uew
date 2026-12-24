@@ -2,9 +2,9 @@
 
 import { ContactCard } from "../ContactCard";
 import { ArrowDown, MapPin } from "@phosphor-icons/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Breadcrumbs } from "../Breadcrumbs";
-import { board } from "@/lib/people";
+import type { Osoba } from "@/lib/sklady";
 
 /** Dział Świadczeń Stypendialnych Uczelni (dane od Samorządu, 1.11.2026). */
 const DSS_EMAIL = "dst@ue.wroc.pl";
@@ -13,13 +13,12 @@ const DSS_EMAIL = "dst@ue.wroc.pl";
  * Zamiast opisu „jak działa ta strona” (usunięty 1.11.2026) hero daje konkret:
  * do kogo pisać z pytaniami i gdzie składa się wnioski.
  */
-const teaching = board.find((m) => m.roleKey === "teaching");
 const TEACHING_EMAIL = "dydaktyka@samorzad.ue.wroc.pl";
 
-export function StypendiaHero() {
+export function StypendiaHero({ teaching }: { teaching?: Osoba }) {
+  const locale = useLocale() === "en" ? "en" : "pl";
   const t = useTranslations("stypendia");
   const tc = useTranslations("common");
-  const tb = useTranslations("board");
 
   return (
     <section
@@ -75,7 +74,7 @@ export function StypendiaHero() {
                 bare
                 className="mt-5"
                 name={teaching.name}
-                role={tb("roles.teaching")}
+                role={teaching.role[locale]}
                 email={TEACHING_EMAIL}
                 photo={teaching.photo}
               />

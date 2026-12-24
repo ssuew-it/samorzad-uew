@@ -6,19 +6,6 @@
  */
 
 /**
- * Ile pełnych dni zostało do podanej daty. `null`, gdy daty nie ma, jest
- * niepoprawna albo już minęła - w każdym z tych przypadków licznik znika,
- * zamiast pokazywać zero lub liczbę ujemną.
- */
-export function daysUntil(date: string, now: number = Date.now()): number | null {
-  if (!date) return null;
-  const target = new Date(`${date}T00:00:00`).getTime();
-  if (Number.isNaN(target)) return null;
-  const days = Math.ceil((target - now) / 86_400_000);
-  return days > 0 ? days : null;
-}
-
-/**
  * Gdzie jesteśmy w roku akademickim.
  *
  * DLACZEGO TO NIE JEST ZWYKŁE „TYDZIEŃ = DNI / 7"

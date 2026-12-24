@@ -663,8 +663,8 @@
 }
 
 @keyframes heroRise {
-  from { opacity: 0; transform: translateY(8px); filter: blur(2px); }
-  to   { opacity: 1; transform: none; filter: none; }
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
 }
 
 /*
@@ -684,4 +684,12 @@
 @keyframes heroFade {
   from { opacity: 0; }
   to   { opacity: 1; }
+}
+
+/*
+ * Na wąskim ekranie pasek z danymi dorasta o kolejne wiersze (pogoda, wydarzenie).
+ * Przy wyśrodkowaniu przesuwał wtedy nagłówek w górę - układ „skakał” po załadowaniu.
+ */
+@media (max-width: 1000px) {
+  .hero { justify-content: flex-start; }
 }

@@ -2,7 +2,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowUpRight, ClockCountdown, EnvelopeSimple, Phone } from "@phosphor-icons/react/ssr";
 import { partners, type PartnerEntry } from "@/lib/partners";
-import { partnershipContact } from "@/lib/partnership-contact";
+import type { KontaktWspolpracy } from "@/lib/partnership-contact";
 import { findProjectPhoto, projectBrandPhotos, projectLogo } from "@/lib/photos";
 import { PhotoGallery } from "../PhotoGallery";
 import { ATUTY, POTRZEBY, PROJEKTY_PARTNERSKIE, type ZdjecieProjektu } from "@/lib/wspolpraca";
@@ -23,7 +23,6 @@ import w from "../partners/Wspolpraca.module.css";
  * dostają gotowe dane, więc do przeglądarki nie trafia przestrzeń
  * `naszeProjekty`.
  */
-const CONTACT_EMAIL = partnershipContact.email;
 const pageCopy = {
   pl: { topicLabel: "Wybrany temat rozmowy", changeTopic: "Zmień", visit: "Poznaj partnera", nextBrand: "Miejsce na kolejny wspólny pomysł.", join: "Zapraszamy do rozmowy", contact: "Dobry początek? Rozmowa.", contactLead: "Nie potrzeba gotowej prezentacji. Wystarczy kilka zdań o tym, co mają Państwo na myśli.", steps: [["Państwa pomysł", "Marka, cel i kilka słów o planach."], ["Wspólny kierunek", "Rozmowa o możliwościach i dopasowaniu do studentów."], ["Konkretny plan", "Uzgodnienie zakresu, terminów i kolejnych kroków."]], form: "Kilka słów o pomyśle", refLabel: "Numer zgłoszenia", copy: "Kopiuj", copied: "Skopiowano", who: "Zgłoszeniem zajmie się", when: "Odpowiedź przyjdzie na podany adres e-mail w ciągu 48 godzin w dni robocze. Przy kolejnej wiadomości prosimy podać ten numer." },
   en: { topicLabel: "Your chosen topic", changeTopic: "Change", visit: "Meet the partner", nextBrand: "Room for our next shared idea.", join: "Let’s talk about your brand", contact: "A good start? A conversation.", contactLead: "You don’t need a polished presentation. A few sentences about what you have in mind are enough.", steps: [["Your idea", "Your brand, your goal and a few words about your plans."], ["A shared direction", "A conversation about possibilities and what works for students."], ["A concrete plan", "Agreeing on scope, timing and next steps."]], form: "Tell us about your idea", refLabel: "Enquiry number", copy: "Copy", copied: "Copied", who: "Your enquiry will be handled by", when: "You will get a reply at the email address you gave within 48 hours on working days. If you write again, please quote this number." },
@@ -43,12 +42,11 @@ function PartnerLogo({ partner }: { partner: PartnerEntry }) {
   ) : <div className={className}>{content}</div>;
 }
 
-export function PartnerzyContent() {
+export function PartnerzyContent({ kontakt }: { kontakt: KontaktWspolpracy }) {
   const loc = useLocale() === "en" ? "en" : "pl";
   const c = pageCopy[loc];
   const t = useTranslations("partnerzy");
   const tk = useTranslations("kontakt");
-  const tb = useTranslations("board");
   const tg = useTranslations("naszeProjekty.gallery");
   const tgal = useTranslations("gallery");
 
@@ -121,7 +119,7 @@ export function PartnerzyContent() {
   // UPM na początku siatki (rozpiska z 21.11.2026); BNY stoi osobno jako partner strategiczny.
   const strategic = partners.filter((partner) => partner.strategic);
   const other = partners.filter((partner) => !partner.strategic).sort((a, b) => Number(b.name === "UPM") - Number(a.name === "UPM"));
-  const role = tb(`roles.${partnershipContact.roleKey}`);
+  const role = kontakt.role[loc];
 
   return (
     <>
@@ -221,27 +219,28 @@ export function PartnerzyContent() {
         fields={fields}
         labels={labels}
         copy={c}
+        kontakt={kontakt}
         role={role}
-        contactEmail={CONTACT_EMAIL}
+        contactEmail={kontakt.email}
         intro={
           <div className={styles.contactIntro}>
             <p className={styles.eyebrow}>{t("formHeading")}</p>
             <h2 id="partnerzy-form-heading">{c.contact}</h2>
             <p className={styles.contactLead}>{c.contactLead}</p>
             <div className={w.person}>
-              {partnershipContact.photo ? (
+              {kontakt.photo ? (
                 <div className={w.personPhoto}>
-                  <Image src={partnershipContact.photo} alt={partnershipContact.name} fill sizes="(min-width: 1024px) 440px, 260px" className="object-cover object-top" />
+                  <Image src={kontakt.photo} alt={kontakt.name} fill sizes="(min-width: 1024px) 440px, 260px" className="object-cover object-top" />
                 </div>
               ) : null}
               <div className={w.personText}>
                 <p className={w.personLabel}>{t("osoba.label")}</p>
-                <p className={w.personName}>{partnershipContact.name}</p>
+                <p className={w.personName}>{kontakt.name}</p>
                 <p className={w.personRole}>{role}</p>
                 <p className={w.personDesc}>{t("osoba.desc")}</p>
                 <div className={w.personLinks}>
-                  <a href={`mailto:${CONTACT_EMAIL}`}><EnvelopeSimple size={18} aria-hidden="true" />{CONTACT_EMAIL}</a>
-                  <a href={`tel:+48${partnershipContact.phone.replace(/\s/g, "")}`}><Phone size={18} aria-hidden="true" />{partnershipContact.phone}</a>
+                  <a href={`mailto:${kontakt.email}`}><EnvelopeSimple size={18} aria-hidden="true" />{kontakt.email}</a>
+                  {kontakt.phone ? <a href={`tel:+48${kontakt.phone.replace(/\s/g, "")}`}><Phone size={18} aria-hidden="true" />{kontakt.phone}</a> : null}
                 </div>
                 <p className={w.response}><ClockCountdown size={18} weight="bold" aria-hidden="true" />{t("osoba.response")}</p>
               </div>

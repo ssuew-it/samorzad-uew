@@ -1,6 +1,6 @@
 /**
  * Centralne źródło zdjęć z życia Samorządu (ściana hero, projekty, sekcje
- * strony głównej). Zdjęcia osób (Zarząd, RUSS, SKW) są w `people.ts`.
+ * strony głównej). Zdjęcia osób dobiera `tresci/parse-sklady.ts`.
  *
  * Zdjęcia są w WebP i NIE są przycinane do wspólnych proporcji. Mniejsze
  * szerokości powstają przy budowaniu (scripts/build-image-variants.mjs), więc

@@ -1,13 +1,13 @@
-/** Contact for all partnership enquiries, confirmed by the site owner. */
-export const partnershipContact = {
-  name: "Zuzanna Bąk",
-  email: "zuzanna.bak@samorzad.ue.wroc.pl",
-  phone: "791 876 121",
-  /** Klucz funkcji w `board.roles` (Członkini Zarządu ds. Kontaktów Zewnętrznych). */
-  roleKey: "external",
-  /** Portret 4:5, ten sam co na stronie Zarządu. */
-  photo: "/photos/zarzad/zuzanna-bak.webp" as string | null,
-} as const;
+import type { Osoba } from "./sklady";
+
+/**
+ * Telefon do spraw współpracy, potwierdzony przez Samorząd. Reszta danych
+ * (nazwisko, funkcja, e-mail, zdjęcie) pochodzi z zakładki „Składy” -
+ * patrz getKontaktWspolpracy w src/lib/tresci.
+ */
+export const partnershipContact = { name: "Zuzanna Bąk", phone: "791 876 121" } as const;
+
+export type KontaktWspolpracy = Osoba & { email: string; phone?: string };
 
 /**
  * Oferta współpracy w PDF (scripts/build-oferta.mjs). UKRYTA od 2.11.2026 -

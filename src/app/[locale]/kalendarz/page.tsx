@@ -6,6 +6,7 @@ import { TerminyRoku } from "@/components/TerminyRoku";
 import { PlanZajecSection } from "@/components/PlanZajecSection";
 import { getTerminyData, getWydarzeniaData } from "@/lib/tresci";
 import type { SheetEvent } from "@/lib/tresci/parse-wydarzenia";
+import { TAG_SAMORZAD } from "@/lib/wydarzenia";
 import { ogMeta, pageUrl, SITE_URL } from "@/lib/og";
 import { withPageMessages } from "@/i18n/page-messages";
 
@@ -14,7 +15,7 @@ type Props = { params: Promise<{ locale: string }> };
 /**
  * Dane dla Google o nadchodzących wydarzeniach (wynik z datą i miejscem).
  * Google wymaga miejsca, więc wydarzenie bez kolumny „miejsce” pomijamy,
- * zamiast zgadywać adres.
+ * zamiast zgadywać adres. Tylko wydarzenia Samorządu: podajemy go jako organizatora.
  */
 /** „+01:00” zimą, „+02:00” latem - przesunięcie czasu w Polsce danego dnia. */
 function warsawOffset(date: string): string {
@@ -27,13 +28,14 @@ function warsawOffset(date: string): string {
 function eventsLd(events: SheetEvent[], locale: string) {
   const today = new Date().toISOString().slice(0, 10);
   return events
-    .filter((e) => e.date >= today && e.place)
+    .filter((e) => e.tag === TAG_SAMORZAD && e.date >= today && e.place)
     .slice(0, 20)
     .map((e) => ({
       "@context": "https://schema.org",
       "@type": "Event",
       name: (locale === "en" && e.nameEn) || e.name,
       startDate: e.time ? `${e.date}T${e.time}:00${warsawOffset(e.date)}` : e.date,
+      ...(e.end ? { endDate: e.end } : {}),
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       location: { "@type": "Place", name: e.place, address: { "@type": "PostalAddress", addressLocality: "Wrocław", addressCountry: "PL" } },

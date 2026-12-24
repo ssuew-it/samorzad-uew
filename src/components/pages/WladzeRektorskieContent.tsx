@@ -9,7 +9,6 @@ import { Link } from "@/i18n/navigation";
 import { ScrollReveal } from "../ScrollReveal";
 import { Duty, EmailLink, PhoneLink, Portrait, useNow } from "../people/OfficeHours";
 import {
-  chair,
   rector,
   universityOfficers,
   viceRectors,
@@ -17,11 +16,12 @@ import {
   UNIVERSITY_COUNCIL_URL,
   type Member,
 } from "@/lib/people";
+import type { Osoba } from "@/lib/sklady";
 import type { Dyzur } from "@/lib/dyzury";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-export function WladzeRektorskieContent({ dyzury }: { dyzury: Dyzur[] }) {
+export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; chair: Osoba }) {
   const reduce = useReducedMotion();
   const t = useTranslations("wladze");
   const tc = useTranslations("common");

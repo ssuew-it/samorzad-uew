@@ -16,7 +16,7 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import { documents, type DocSlot } from "@/lib/documents";
 import { formatActDateLong } from "@/lib/docMeta";
-import { chair } from "@/lib/people";
+import type { Osoba } from "@/lib/sklady";
 import type { TransparencyData } from "@/lib/transparency";
 import { ContactCard } from "../ContactCard";
 
@@ -39,10 +39,9 @@ const categories: Category[] = [
 ];
 
 
-export function TransparentnoscContent({ data }: { data: TransparencyData }) {
+export function TransparentnoscContent({ data, chair }: { data: TransparencyData; chair: Osoba }) {
   const t = useTranslations("transparentnosc");
   const tc = useTranslations("common");
-  const tb = useTranslations("board");
   const locale = useLocale() === "en" ? "en" : "pl";
   const dateFmt = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "pl-PL", { day: "numeric", month: "short", year: "numeric" });
   // Żywe liczniki z arkusza: ile wpisów i kiedy ostatni (pomysł A, 2.11.2026).
@@ -226,7 +225,7 @@ export function TransparentnoscContent({ data }: { data: TransparencyData }) {
               {awaitingCount > 0 ? <p className="mt-3 text-[0.9375rem] leading-[1.65] text-ink-secondary">{t("registry.note")}</p> : null}
               <p className="mt-3 max-w-[62ch] text-[0.9375rem] leading-[1.65] text-ink-secondary">{t("registry.rightNote")}</p>
             </div>
-            <ContactCard label={t("registry.chairLabel")} name={chair.name} role={tb("roles.chair")} email={chair.email} photo={chair.photo} />
+            <ContactCard label={t("registry.chairLabel")} name={chair.name} role={chair.role[locale]} email={chair.email} photo={chair.photo} />
           </div>
         </div>
       </section>

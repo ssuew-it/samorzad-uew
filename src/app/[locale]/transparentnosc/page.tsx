@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { TransparentnoscContent } from "@/components/pages/TransparentnoscContent";
 import { TransparentnoscHero } from "@/components/pages/TransparentnoscHero";
 import { ogMeta } from "@/lib/og";
-import { getRussData, getZarzadzeniaData } from "@/lib/tresci";
+import { getRussData, getSkladyData, getZarzadzeniaData } from "@/lib/tresci";
 import { buildTransparency } from "@/lib/transparency";
 import { withPageMessages } from "@/i18n/page-messages";
 
@@ -24,13 +24,13 @@ async function TransparentnoscPage({ params }: Props) {
   setRequestLocale(locale);
   // Te same zakładki arkusza co rejestry zarządzeń i uchwał - liczby i
   // „ostatnio opublikowane” zmieniają się razem z nimi.
-  const [{ items: orders }, { resolutions }] = await Promise.all([getZarzadzeniaData(), getRussData()]);
+  const [{ items: orders }, { resolutions }, { sklady }] = await Promise.all([getZarzadzeniaData(), getRussData(), getSkladyData()]);
   const data = buildTransparency(orders, resolutions);
 
   return (
     <>
       <TransparentnoscHero counts={data.counts} />
-      <TransparentnoscContent data={data} />
+      <TransparentnoscContent data={data} chair={sklady.chair} />
     </>
   );
 }

@@ -199,25 +199,50 @@ Dyżury Dziekana i Prodziekanów ds. Studenckich na `/dziekan-i-prodziekani`. Go
 | uwagi EN | po angielsku; puste = jak po polsku | |
 | odwołane | daty odwołanych dyżurów, po przecinku. Tego dnia strona pokaże „Dzisiejszy dyżur odwołany” i następny termin | `10.11.2026, 17.11.2026` |
 
-Dwa dyżury w tygodniu = dwa wiersze z tą samą osobą. Osoba bez żadnego wiersza dostaje napis „Godziny dyżuru podaje Dziekanat.” Gdy zmieni się skład albo przydział kierunków, potrzebna jest zmiana w kodzie (`src/lib/people.ts` i `messages`), bo arkusz trzyma tylko dyżury.
+Dwa dyżury w tygodniu = dwa wiersze z tą samą osobą. Osoba bez żadnego wiersza dostaje napis „Godziny dyżuru podaje Dziekanat.” Gdy zmieni się Dziekan, Prodziekan albo przydział kierunków, potrzebna jest zmiana w kodzie (`src/lib/people.ts` i `messages`), bo arkusz trzyma tylko dyżury.
 
 ---
 
 ## Zakładka „Wydarzenia”
 
-Wydarzenia Samorządu: lista „Nasze wydarzenia” na `/kalendarz`, odliczanie w pasku pod ścianą zdjęć i „Najbliższe wydarzenie” na stronie głównej. Strona pokazuje tylko nadchodzące, więc starych wierszy nie trzeba kasować. Każde wydarzenie trafia też do danych dla Google (wynik z datą i miejscem).
+Wydarzenia dla studentów: Samorządu, Uczelni i organizacji studenckich. Lista jest na `/kalendarz`. Strona pokazuje tylko trwające i nadchodzące, więc starych wierszy nie trzeba kasować.
+
+Tag decyduje, gdzie jeszcze widać wydarzenie. **`Samorząd`** trafia też na stronę główną (odliczanie i „Najbliższe wydarzenie”) oraz do danych dla Google. Inne tagi są tylko w Kalendarzu, chyba że nie ma już żadnego wydarzenia Samorządu.
+
+Wpisuj wydarzenia z pewną datą, otwarte dla studentów UEW. Rekrutacje mają własną zakładkę, a wydarzenia zamknięte i terminy „kiedyś w maju” tu nie pasują.
 
 | Kolumna | Co wpisać | Przykład |
 | --- | --- | --- |
 | **nazwa** | nazwa wydarzenia | `Bal UEW` |
 | nazwa EN | po angielsku; puste = jak po polsku | `UEW Ball` |
 | **data** | dzień wydarzenia | `2027-01-24` albo `24.01.2027` |
+| koniec | ostatni dzień, tylko gdy wydarzenie trwa dłużej niż dzień | `2027-02-06` |
 | godzina | początek | `19:00` |
 | miejsce | gdzie się odbywa | `Hala Stulecia` |
 | link | strona wydarzenia, zaczyna się od `https://` | `https://www.facebook.com/events/…` |
-| tag | krótka etykieta | `bal` |
+| tag | kto organizuje: `Samorząd`, `Uczelnia` albo nazwa organizacji | `Samorząd` |
 
 Dopóki zakładka nie istnieje, strona czyta stary arkusz ze zmiennej `EVENTS_SHEET_CSV_URL`, a bez niego pokazuje odnośniki do Facebooka i Instagrama. Wydarzeń nigdy nie uzupełniamy przykładowymi datami.
+
+---
+
+## Zakładka „Składy”
+
+Kto jest w Zarządzie, RUSS, Komisji Rewizyjnej i SKW. Jeden wiersz to jedna osoba w jednym organie. Zmiana w tym miejscu poprawia wszystkie podstrony naraz: Zarząd, O nas, RUSS, komisje oraz osoby do kontaktu (Rekrutacja, Nasze projekty, Stypendia, Organizacje, Filia, Współpraca).
+
+| Kolumna | Co wpisać | Przykład |
+| --- | --- | --- |
+| **organ** | `Przewodniczący`, `Wiceprzewodniczący`, `Zarząd`, `RUSS`, `KR` albo `SKW` | `Zarząd` |
+| **imię i nazwisko** | bez tytułów | `Jan Nowak` |
+| **funkcja** | pełna nazwa funkcji, w odpowiednim rodzaju; w RUSS puste | `Członkini Zarządu ds. Promocji` |
+| funkcja EN | po angielsku; puste = jak po polsku | `Board Member for Promotion` |
+| e-mail | adres służbowy; puste = bez adresu | `jan.nowak@samorzad.ue.wroc.pl` |
+
+- **Kolejność wierszy = kolejność na stronie.** Przewodniczący komisji wpisz jako pierwszego.
+- **Osoby do kontaktu strona znajduje po funkcji.** Szuka słów: „Projektów”, „Public Relations”, „Human Resources”, „Dydaktyki”, „Filii” i „Zewnętrznych”. Jeśli funkcja zmieni nazwę i zgubi takie słowo, karta kontaktowa na danej podstronie zniknie.
+- **Zdjęcie dobiera się samo po imieniu i nazwisku.** Nowa osoba bez zdjęcia ma inicjały. Dodanie nowego zdjęcia wymaga osoby od kodu (sekcja na końcu).
+- **Wakat w RUSS:** usuń wiersz, a strona pokaże wolne miejsce.
+- Skrzynki ogólne (np. `dydaktyka@`, `kr@`), nazwisko Rzecznika Praw Studenta oraz Władze Uczelni i Dziekani są w kodzie, nie tutaj.
 
 ---
 
@@ -312,7 +337,7 @@ Odliczanie do sesji na stronie głównej i nagłówek „Terminy roku 2027/2028�
 
 Robi się to raz. Potem wszystko działa samo.
 
-1. **Arkusz.** Na Dysku Samorządu utwórz arkusz „Treści strony”. Zaimportuj cztery pliki z `docs/szablony/`: `tresci-terminy.csv`, `tresci-zamiany-dni.csv`, `tresci-dyzury.csv` i `tresci-wydarzenia.csv` (Plik → Importuj → Prześlij → „Wstaw nowe arkusze”). Pozostałe zakładki dodaj ręcznie i w pierwszym wierszu wpisz nagłówki z tabel wyżej. Nazwy zakładek muszą brzmieć dokładnie tak (wielkie litery, polskie znaki, bez spacji na końcu):
+1. **Arkusz.** Na Dysku Samorządu utwórz arkusz „Treści strony”. Zaimportuj pięć plików z `docs/szablony/`: `tresci-terminy.csv`, `tresci-zamiany-dni.csv`, `tresci-dyzury.csv`, `tresci-wydarzenia.csv` i `tresci-sklady.csv` (Plik → Importuj → Prześlij → „Wstaw nowe arkusze”). Pozostałe zakładki dodaj ręcznie i w pierwszym wierszu wpisz nagłówki z tabel wyżej. Nazwy zakładek muszą brzmieć dokładnie tak (wielkie litery, polskie znaki, bez spacji na końcu):
 
    | Zakładka | Nagłówki w pierwszym wierszu |
    | --- | --- |
@@ -325,6 +350,7 @@ Robi się to raz. Potem wszystko działa samo.
    | `Rekrutacje` | `rodzaj`, `nazwa`, `nazwa EN`, `projekt`, `opis`, `opis EN`, `termin`, `przewodnik` |
    | `Dyżury` | z szablonu CSV (`tresci-dyzury.csv`) |
    | `Wydarzenia` | z szablonu CSV (`tresci-wydarzenia.csv`) |
+   | `Składy` | z szablonu CSV (`tresci-sklady.csv`) |
 
 2. **Udostępnienie.** Udostępnij → „Każdy, kto ma link” → **Wyświetlający**. Dane i tak są publiczne, bo trafiają na stronę. Edytować mogą tylko osoby dodane z imienia.
 3. **ID arkusza** to fragment adresu między `/d/` a `/edit`.
@@ -352,6 +378,6 @@ Zacznij od **Strefa Działacza → Treści strony**. Przy każdej zakładce jest
 ## Dla osoby, która zajmuje się kodem
 
 - Odczyt i walidacja: `src/lib/tresci/` (`arkusz.ts` pobiera zakładkę, `parse-terminy.ts` sprawdza wiersze, `index.ts` składa z wersją awaryjną).
-- Wersja awaryjna (kopia danych w kodzie): `src/lib/terminy.ts`, a dla dyżurów `src/lib/dyzury.ts`. Po większej zmianie w arkuszu warto ją zaktualizować i przegenerować szablony: `node --experimental-strip-types scripts/szablon-tresci.mts`. Test w `parse-terminy.test.ts` pilnuje, żeby szablon i kod się zgadzały.
+- Wersja awaryjna (kopia danych w kodzie): `src/lib/terminy.ts`, dla dyżurów `src/lib/dyzury.ts`, a dla składów `src/lib/sklady.ts` (test pilnuje zgodności z `docs/szablony/tresci-sklady.csv`). Zdjęcie osoby: `public/photos/<zarzad|russ|kr|skw>/imie-nazwisko.webp` (dla RUSS też kadr twarzy `imie-nazwisko-twarz.webp`), potem `node scripts/build-image-variants.mjs`. Po większej zmianie w arkuszu warto ją zaktualizować i przegenerować szablony: `node --experimental-strip-types scripts/szablon-tresci.mts`. Test w `parse-terminy.test.ts` pilnuje, żeby szablon i kod się zgadzały.
 - Odświeżanie: `POST /api/tresci/odswiez` z `{ "secret": TRESCI_SECRET }` unieważnia tag `tresci`. Przycisk w Strefie Działacza robi to samo akcją serwera.
 - Oferta współpracy dla partnerów (PDF, PL i EN) powstaje skryptem `npm run build:oferta` (`scripts/build-oferta.mjs`) w `docs/oferta/`. Na razie jest UKRYTA na stronie. Publikacja: przenieś oba PDF-y do `public/dokumenty/`, wpisz ich rozmiar w `src/lib/partnership-contact.ts` → `partnershipOffer` i ustaw `published: true`. W ofercie nigdy nie podajemy cen.

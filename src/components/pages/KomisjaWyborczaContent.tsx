@@ -6,10 +6,10 @@ import { Zalaczniki } from "../Zalaczniki";
 import { ArrowUpRight, EnvelopeSimple, CheckCircle } from "@phosphor-icons/react/ssr";
 import { PersonCard } from "../PersonCard";
 import { ScrollReveal } from "../ScrollReveal";
-import { electionCommittee as czlonkowie } from "@/lib/people";
+import type { Osoba } from "@/lib/sklady";
 import type { SkwResolution } from "@/lib/skw";
 
-export function KomisjaWyborczaContent({ resolutions }: { resolutions: SkwResolution[] }) {
+export function KomisjaWyborczaContent({ resolutions, czlonkowie }: { resolutions: SkwResolution[]; czlonkowie: Osoba[] }) {
   const locale = useLocale() === "en" ? "en" : "pl";
   const fmtDate = (d: string) =>
     new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "pl-PL", { day: "numeric", month: "long", year: "numeric" }).format(
@@ -60,7 +60,7 @@ export function KomisjaWyborczaContent({ resolutions }: { resolutions: SkwResolu
                 style={{ "--reveal-delay": Math.min(i, 4) * 0.08 } as CSSProperties}
                 className="reveal h-full"
               >
-                <PersonCard name={c.name} role={t(`roles.${c.roleKey}`)} photo={c.photo} className="h-full" />
+                <PersonCard name={c.name} role={c.role[locale]} photo={c.photo} className="h-full" />
               </div>
             ))}
           </div>

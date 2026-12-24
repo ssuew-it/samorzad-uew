@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHero } from "@/components/PageHero";
 import { KomisjaRewizyjnaContent } from "@/components/pages/KomisjaRewizyjnaContent";
 import { ogMeta } from "@/lib/og";
+import { getSkladyData } from "@/lib/tresci";
 import { withPageMessages } from "@/i18n/page-messages";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -22,6 +23,7 @@ async function KomisjaRewizyjnaPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "kr" });
   const tc = await getTranslations({ locale, namespace: "common" });
+  const { sklady } = await getSkladyData();
 
   return (
     <>
@@ -34,7 +36,7 @@ async function KomisjaRewizyjnaPage({ params }: Props) {
           { label: t("heroTitle") },
         ]}
       />
-      <KomisjaRewizyjnaContent />
+      <KomisjaRewizyjnaContent czlonkowie={sklady.audit} />
     </>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ONasContent } from "@/components/pages/ONasContent";
 import { ogMeta } from "@/lib/og";
+import { getSkladyData } from "@/lib/tresci";
 import { withPageMessages } from "@/i18n/page-messages";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -28,7 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function ONasPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <ONasContent />;
+  const { sklady } = await getSkladyData();
+  return <ONasContent sklady={sklady} />;
 }
 
 export default withPageMessages("/o-nas", ONasPage);

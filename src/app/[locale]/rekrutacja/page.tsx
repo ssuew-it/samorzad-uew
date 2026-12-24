@@ -3,8 +3,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHero } from "@/components/PageHero";
 import { RekrutacjaContent } from "@/components/pages/RekrutacjaContent";
 import { ogMeta } from "@/lib/og";
-import { getRekrutacjeData } from "@/lib/tresci";
+import { getRekrutacjeData, getSkladyData } from "@/lib/tresci";
 import { todayInWarsaw } from "@/lib/russ";
+import { osobaOd } from "@/lib/sklady";
 import { withPageMessages } from "@/i18n/page-messages";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -24,7 +25,7 @@ async function RekrutacjaPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "rekrutacja" });
   const tc = await getTranslations({ locale, namespace: "common" });
-  const { items } = await getRekrutacjeData();
+  const [{ items }, { sklady }] = await Promise.all([getRekrutacjeData(), getSkladyData()]);
 
   return (
     <>
@@ -37,7 +38,7 @@ async function RekrutacjaPage({ params }: Props) {
           { label: t("heroTitle") },
         ]}
       />
-      <RekrutacjaContent items={items} serverToday={todayInWarsaw()} />
+      <RekrutacjaContent items={items} serverToday={todayInWarsaw()} projectsLead={osobaOd(sklady, "projects")} hrLead={osobaOd(sklady, "hr")} />
     </>
   );
 }

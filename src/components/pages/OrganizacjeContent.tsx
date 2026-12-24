@@ -18,7 +18,7 @@ import {
 } from "@phosphor-icons/react";
 import { Link } from "@/i18n/navigation";
 import { ContactCard } from "../ContactCard";
-import { viceChairs } from "@/lib/people";
+import type { Osoba } from "@/lib/sklady";
 import { ScrollReveal } from "../ScrollReveal";
 import { Sygnet3D } from "../Sygnet3D";
 import {
@@ -50,7 +50,6 @@ const normalize = (s: string) =>
     .replace(/[̀-ͯ]/g, "");
 
 /** Wiceprzewodnicząca ds. PR - kontakt w sprawie katalogu organizacji. */
-const prLead = viceChairs.find((p) => p.roleKey === "pr");
 
 /**
  * Monogram dla organizacji bez logo: najpierw skrót, którego organizacja sama
@@ -116,10 +115,9 @@ export function OrganizacjeHeroArt() {
   );
 }
 
-export function OrganizacjeContent() {
+export function OrganizacjeContent({ prLead }: { prLead?: Osoba }) {
   const t = useTranslations("organizacje");
   const tc = useTranslations("common");
-  const tPrez = useTranslations("przewodniczacy");
   const locale = useLocale() === "en" ? "en" : "pl";
   const searchId = useId();
   const [filter, setFilter] = useState<Filter>("all");
@@ -401,7 +399,7 @@ export function OrganizacjeContent() {
                   className="w-full sm:w-auto sm:min-w-[360px]"
                   label={t("ctaContact")}
                   name={prLead.name}
-                  role={tPrez("roles.pr")}
+                  role={prLead.role[locale]}
                   email={prLead.email}
                   photo={prLead.photo}
                 />

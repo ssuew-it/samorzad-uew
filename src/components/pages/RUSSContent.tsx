@@ -7,7 +7,7 @@ import { ArrowUpRight, CaretDown, DownloadSimple } from "@phosphor-icons/react";
 import { Zalaczniki } from "../Zalaczniki";
 import { SectionRail } from "../SectionRail";
 import Image from "next/image";
-import { russMembers as members, russPhotos } from "@/lib/people";
+import type { Osoba } from "@/lib/sklady";
 import { InitialsAvatar } from "../InitialsAvatar";
 import { todayInWarsaw, type RussMeeting, type RussResolution } from "@/lib/russ";
 import { documents as docManifest } from "@/lib/documents";
@@ -80,6 +80,8 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 const RESOLUTIONS_VISIBLE = 6;
 
 interface RUSSContentProps {
+  /** Z zakładki „Składy”, w kolejności miejsc. */
+  members: Osoba[];
   /** Z zakładki „Posiedzenia RUSS”, od najwcześniejszego. */
   meetings: RussMeeting[];
   /** Z zakładki „Uchwały RUSS”, od najnowszej. */
@@ -88,7 +90,7 @@ interface RUSSContentProps {
   serverToday: string;
 }
 
-export function RUSSContent({ meetings, resolutions, serverToday }: RUSSContentProps) {
+export function RUSSContent({ members, meetings, resolutions, serverToday }: RUSSContentProps) {
   const t = useTranslations("russ");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -246,7 +248,8 @@ export function RUSSContent({ meetings, resolutions, serverToday }: RUSSContentP
             <div>
               <ol className={styles.roster} onMouseLeave={() => setHot(null)}>
                 {Array.from({ length: MANDATES }, (_, i) => {
-                  const name = members[i];
+                  const name = members[i]?.name;
+                  const photo = members[i]?.photo;
                   return (
                     <li
                       key={i}
@@ -260,8 +263,8 @@ export function RUSSContent({ meetings, resolutions, serverToday }: RUSSContentP
                         <span aria-hidden="true">{pad2(i + 1)}</span>
                       </span>
                       <span className={styles.memberPhoto} aria-hidden={name ? undefined : "true"}>
-                        {name && russPhotos[name] ? (
-                          <Image src={russPhotos[name]} alt={name} fill sizes="64px" className="object-cover" />
+                        {name && photo ? (
+                          <Image src={photo} alt={name} fill sizes="64px" className="object-cover" />
                         ) : name ? (
                           <InitialsAvatar name={name} size={64} />
                         ) : null}

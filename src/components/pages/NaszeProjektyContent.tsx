@@ -1,14 +1,14 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import { ContactCard } from "../ContactCard";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, FilePdf } from "@phosphor-icons/react/dist/ssr";
 import { Link } from "@/i18n/navigation";
 import { photoCredit, projectCoverSize, projectGalleryPhotos, projectLogo, projectPhotos, projectPhotosAreAuthentic } from "@/lib/photos";
 import { ProjectLogo } from "../ProjectLogo";
 import { PhotoGallery } from "../PhotoGallery";
 import { PhotoCredit } from "../PhotoCredit";
-import { viceChairs } from "@/lib/people";
+import type { Osoba } from "@/lib/sklady";
 import styles from "./NaszeProjekty.module.css";
 
 /**
@@ -102,11 +102,10 @@ const numberOf = (key: string) =>
 const timelineOf = (key: string) => `--p-${key}`;
 
 /** Osoba od projektów w Samorządzie - kontakt w sekcji na dole strony. */
-const projectsLead = viceChairs.find((person) => person.roleKey === "projects");
 
-export function NaszeProjektyContent() {
+export function NaszeProjektyContent({ projectsLead }: { projectsLead?: Osoba }) {
+  const locale = useLocale() === "en" ? "en" : "pl";
   const t = useTranslations("naszeProjekty");
-  const tPrez = useTranslations("przewodniczacy");
   const storyActs = acts.filter((act) => act.key !== "finale");
   const finale = acts.find((act) => act.key === "finale")!;
 
@@ -185,7 +184,7 @@ export function NaszeProjektyContent() {
                 tone="dark"
                 label={t("leadLabel")}
                 name={projectsLead.name}
-                role={tPrez("roles.projects")}
+                role={projectsLead.role[locale]}
                 email={projectsLead.email}
                 photo={projectsLead.photo}
               />

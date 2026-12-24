@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHero } from "@/components/PageHero";
 import { OrganizacjeContent, OrganizacjeHeroArt } from "@/components/pages/OrganizacjeContent";
 import { ogMeta } from "@/lib/og";
+import { getSkladyData } from "@/lib/tresci";
+import { osobaOd } from "@/lib/sklady";
 import { withPageMessages } from "@/i18n/page-messages";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -22,6 +24,7 @@ async function OrganizacjePage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "organizacje" });
   const tc = await getTranslations({ locale, namespace: "common" });
+  const { sklady } = await getSkladyData();
 
   return (
     <>
@@ -34,7 +37,7 @@ async function OrganizacjePage({ params }: Props) {
           { label: t("metaTitle") },
         ]}
       />
-      <OrganizacjeContent />
+      <OrganizacjeContent prLead={osobaOd(sklady, "pr")} />
     </>
   );
 }

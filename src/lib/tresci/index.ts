@@ -22,6 +22,9 @@ import { parsePosiedzenia, parseUchwaly } from "./parse-russ";
 import { parseRekrutacje } from "./parse-rekrutacje";
 import { parseDyzury } from "./parse-dyzury";
 import { parseWydarzenia, type SheetEvent } from "./parse-wydarzenia";
+import { parseSklady } from "./parse-sklady";
+import { SKLADY_Z_KODU, osobaOd, zlozSklady, type Sklady } from "../sklady";
+import { partnershipContact, type KontaktWspolpracy } from "../partnership-contact";
 
 export interface TabStatus {
   tab: string;
@@ -40,6 +43,7 @@ export const TABS = { terminy: "Terminy", zamiany: "Zamiany dni", zarzadzenia: "
   rekrutacje: "Rekrutacje",
   dyzury: "Dyżury",
   wydarzenia: "Wydarzenia",
+  sklady: "Składy",
 } as const;
 
 async function fromSheet<T>(
@@ -114,6 +118,29 @@ export async function getDyzuryData(): Promise<{ items: Dyzur[]; status: TabStat
  */
 export async function getWydarzeniaData(): Promise<{ items: SheetEvent[]; status: TabStatus }> {
   return fromSheet(TABS.wydarzenia, parseWydarzenia, []);
+}
+
+/** Zarząd, RUSS, Komisja Rewizyjna i SKW - jedno źródło dla wszystkich podstron. */
+export async function getSkladyData(): Promise<{ sklady: Sklady; status: TabStatus }> {
+  const { items, status } = await fromSheet(TABS.sklady, parseSklady, SKLADY_Z_KODU);
+  const { sklady, braki } = zlozSklady(items);
+  const errors = braki.map((organ) => ({ line: 1, message: `brak wiersza z organem „${organ}” - strona pokazuje skład zapisany w kodzie` }));
+  return { sklady, status: { ...status, errors: [...errors, ...status.errors] } };
+}
+
+/**
+ * Kontakt dla partnerów: osoba ds. Kontaktów Zewnętrznych z zakładki „Składy”.
+ * Telefon jest w kodzie i należy do konkretnej osoby, więc po zmianie składu znika.
+ */
+export async function getKontaktWspolpracy(): Promise<KontaktWspolpracy> {
+  const { sklady } = await getSkladyData();
+  const osoba = osobaOd(sklady, "external");
+  if (!osoba) return { name: "Samorząd Studentów UEW", role: { pl: "", en: "" }, email: "kontakt@samorzad.ue.wroc.pl" };
+  return {
+    ...osoba,
+    email: osoba.email ?? "kontakt@samorzad.ue.wroc.pl",
+    ...(osoba.name === partnershipContact.name ? { phone: partnershipContact.phone } : {}),
+  };
 }
 
 export function isSheetConfigured(): boolean {

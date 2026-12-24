@@ -6,13 +6,13 @@ do reszty potrzebna jest osoba techniczna - tu przeczytasz, kiedy ją poprosić.
 
 ## Najważniejsze w pięciu zdaniach
 
-1. Terminy, zarządzenia, uchwały, nabory, dyżury i wydarzenia zmieniasz w
+1. Terminy, zarządzenia, uchwały, nabory, dyżury, wydarzenia i składy zmieniasz w
    arkuszu **„Treści strony”**. Instrukcja: [JAK-EDYTOWAC.md](JAK-EDYTOWAC.md).
 2. Błąd w arkuszu nie zepsuje strony: zły wiersz zostanie pominięty, a **Strefa
    Działacza → Treści strony** pokaże, co poprawić.
 3. Role w Strefie Działacza nadaje superadmin, czyli konto
    `kontakt@samorzad.ue.wroc.pl`.
-4. Składy, zdjęcia, teksty podstron i dokumenty PDF są w kodzie, więc zmienia
+4. Zdjęcia, teksty podstron i dokumenty PDF są w kodzie, więc zmienia
    je osoba techniczna.
 5. Gdy strona przestanie działać, zacznij od sekcji [Gdy coś nie działa](#gdy-coś-nie-działa).
 
@@ -41,6 +41,7 @@ która je wdrożyła: usunięcie tego konta zatrzyma formularze i maile.
 | Co | Gdzie |
 | --- | --- |
 | Terminy roku, sesje, terminy prac dyplomowych | arkusz, zakładka „Terminy” |
+| Skład Zarządu, RUSS, Komisji Rewizyjnej i SKW | arkusz, zakładka „Składy” |
 | Dni z planem z innego dnia | „Zamiany dni” |
 | Zarządzenia Przewodniczącego i wewnętrzne | „Zarządzenia”, „Zarządzenia wewnętrzne” |
 | Posiedzenia i uchwały RUSS, uchwały SKW | „Posiedzenia RUSS”, „Uchwały RUSS”, „Uchwały SKW” |
@@ -54,7 +55,7 @@ która je wdrożyła: usunięcie tego konta zatrzyma formularze i maile.
 
 ## O co prosisz osobę techniczną
 
-- nowy skład Zarządu, RUSS, SKW albo Komisji Rewizyjnej, zdjęcia i kontakty,
+- zdjęcia nowych osób, zmiana Rzecznika Praw Studenta, Dziekanów albo Władz Uczelni,
 - zmiana tekstu na podstronie albo nowa podstrona,
 - podmiana regulaminu lub innego PDF-u zapisanego na stronie,
 - nowi partnerzy i organizacje studenckie,

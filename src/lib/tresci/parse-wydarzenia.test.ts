@@ -29,3 +29,15 @@ describe("parseWydarzenia", () => {
     expect(errors).toHaveLength(2);
   });
 });
+
+describe("kolumna koniec", () => {
+  const HEAD2 = "nazwa,data,koniec,tag\n";
+  it("czyta wydarzenie kilkudniowe, a zły koniec tylko zgłasza", () => {
+    const { items, errors } = parseWydarzenia(HEAD2 + "Mosty,2027-02-03,06.02.2027,Samorząd\nBal,2027-05-10,2027-05-01,Samorząd\n");
+    expect(items).toEqual([
+      { name: "Mosty", date: "2027-02-03", end: "2027-02-06", tag: "Samorząd" },
+      { name: "Bal", date: "2027-05-10", tag: "Samorząd" },
+    ]);
+    expect(errors.map((e) => e.line)).toEqual([3]);
+  });
+});

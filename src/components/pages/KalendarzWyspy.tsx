@@ -4,6 +4,7 @@ import { fetchEvents } from "@/lib/events-client";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { yearPosition } from "@/lib/academic";
+import { dzisiaj, nadchodzace, nazwaWydarzenia, tagWydarzenia, zakresDat, type Wydarzenie } from "@/lib/wydarzenia";
 import styles from "./KalendarzContent.module.css";
 
 /**
@@ -12,15 +13,8 @@ import styles from "./KalendarzContent.module.css";
  * renderuje się na serwerze (KalendarzContent).
  */
 
-interface RawEvent {
-  name: string;
-  nameEn?: string;
-  date: string;
-  time?: string;
-  place?: string;
-  href?: string;
-  tag: string;
-}
+/** Ile wydarzeń widać od razu; reszta pod przyciskiem „Pokaż wszystkie”. */
+const WIDOCZNE = 6;
 
 /**
  * Dzisiejsza data tylko po stronie przeglądarki. Strona jest generowana
@@ -28,10 +22,7 @@ interface RawEvent {
  * Migawka to ciąg RRRR-MM-DD: stabilny przez cały dzień, bez pętli renderów.
  */
 const noopSubscribe = () => () => {};
-function todayStamp() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
+const todayStamp = () => dzisiaj();
 
 export function DateLeaf() {
   const t = useTranslations("kalendarz");
@@ -72,27 +63,18 @@ export function DateLeaf() {
   );
 }
 
-function upcoming(list: RawEvent[]) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return list
-    .map((e) => ({ ...e, ts: new Date(`${e.date}T00:00:00`).getTime() }))
-    .filter((e) => !Number.isNaN(e.ts) && e.ts >= today.getTime())
-    .sort((a, b) => a.ts - b.ts)
-    .slice(0, 6);
-}
-
 export function NajblizszeWydarzenia() {
   const t = useTranslations("kalendarz");
   const tc = useTranslations("common");
   const locale = useLocale();
   const tag = locale === "en" ? "en-GB" : "pl-PL";
-  const [events, setEvents] = useState<ReturnType<typeof upcoming>>([]);
+  const [events, setEvents] = useState<Wydarzenie[]>([]);
+  const [all, setAll] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    fetchEvents<{ events?: RawEvent[] }>()
-      .then((data) => alive && setEvents(upcoming(data.events ?? [])))
+    fetchEvents<{ events?: Wydarzenie[] }>()
+      .then((data) => alive && setEvents(nadchodzace(data.events ?? [])))
       // Bez arkusza wydarzeń zostaje informacja, gdzie je ogłaszamy. Żadnych dat z sufitu.
       .catch(() => {});
     return () => {
@@ -104,8 +86,8 @@ export function NajblizszeWydarzenia() {
     <>
       <p className="mt-3 text-[1.0625rem] leading-[1.7] text-ink-secondary">{t("eventsLead")}</p>
       <ul className={`${styles.events} mt-8`}>
-        {events.map((e) => {
-          const d = new Date(e.ts);
+        {(all ? events : events.slice(0, WIDOCZNE)).map((e) => {
+          const d = new Date(`${e.date}T12:00:00`);
           return (
             <li key={`${e.date}-${e.name}`} className={styles.event}>
               <time dateTime={e.date} className={styles.eventDate}>
@@ -116,20 +98,31 @@ export function NajblizszeWydarzenia() {
                 <p className="text-[1.0625rem] font-semibold leading-[1.35] text-ink-primary">
                   {e.href ? (
                     <a href={e.href} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-accent hover:underline">
-                      {(locale === "en" && e.nameEn) || e.name}
+                      {nazwaWydarzenia(e, locale)}
                       <span className="sr-only"> ({tc("newTab")})</span>
                     </a>
                   ) : (
-                    (locale === "en" && e.nameEn) || e.name
+                    nazwaWydarzenia(e, locale)
                   )}
                 </p>
-                {(e.time || e.place) && <p className="mt-1 text-[0.9375rem] text-ink-secondary">{[e.time, e.place].filter(Boolean).join(" · ")}</p>}
-                {e.tag && <p className="mt-1 font-mono text-[0.75rem] text-ink-secondary">{e.tag}</p>}
+                {(e.end || e.time || e.place) && (
+                  <p className="mt-1 text-[0.9375rem] text-ink-secondary">{[e.end && zakresDat(e, locale), e.time, e.place].filter(Boolean).join(" · ")}</p>
+                )}
+                {e.tag && <p className="mt-1 font-mono text-[0.75rem] text-ink-secondary">{tagWydarzenia(e.tag, locale)}</p>}
               </div>
             </li>
           );
         })}
       </ul>
+      {!all && events.length > WIDOCZNE && (
+        <button
+          type="button"
+          onClick={() => setAll(true)}
+          className="mt-6 inline-flex min-h-12 items-center rounded-lg border border-border-strong bg-bg-surface px-6 text-[0.9375rem] font-semibold text-ink-primary transition-colors hover:border-accent hover:text-accent"
+        >
+          {t("eventsAll", { count: events.length })}
+        </button>
+      )}
     </>
   ) : (
     <p className="mt-3 max-w-[56ch] text-[1.0625rem] leading-[1.7] text-ink-secondary">{t("emptyLead")}</p>

@@ -6,6 +6,7 @@ import { requireAccess } from "@/lib/access";
 import { TRESCI_ROLES } from "@/lib/panel";
 import {
   getDyzuryData,
+  getSkladyData,
   getWydarzeniaData,
   getRekrutacjeData,
   getRussData,
@@ -40,9 +41,9 @@ async function TresciPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: "tresciStrony" });
   const ts = await getTranslations({ locale, namespace: "strefaDzialacza" });
   const tc = await getTranslations({ locale, namespace: "common" });
-  const [{ status: terminyStatus }, { status: zarzadzeniaStatus }, { status: rejestrStatus }, { status: russStatus }, { status: skwStatus }, { status: rekStatus }, { status: dyzuryStatus }, { status: wydarzeniaStatus }] =
-    await Promise.all([getTerminyData(), getZarzadzeniaData(), getRejestrZarzadzen(), getRussData(), getSkwData(), getRekrutacjeData(), getDyzuryData(), getWydarzeniaData()]);
-  const status = [...terminyStatus, zarzadzeniaStatus, rejestrStatus, ...russStatus, skwStatus, rekStatus, dyzuryStatus, wydarzeniaStatus];
+  const [{ status: terminyStatus }, { status: zarzadzeniaStatus }, { status: rejestrStatus }, { status: russStatus }, { status: skwStatus }, { status: rekStatus }, { status: dyzuryStatus }, { status: wydarzeniaStatus }, { status: skladyStatus }] =
+    await Promise.all([getTerminyData(), getZarzadzeniaData(), getRejestrZarzadzen(), getRussData(), getSkwData(), getRekrutacjeData(), getDyzuryData(), getWydarzeniaData(), getSkladyData()]);
+  const status = [...terminyStatus, zarzadzeniaStatus, rejestrStatus, ...russStatus, skwStatus, rekStatus, dyzuryStatus, wydarzeniaStatus, skladyStatus];
   const id = sheetId();
 
   return (

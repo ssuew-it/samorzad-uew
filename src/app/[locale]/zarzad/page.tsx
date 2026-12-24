@@ -5,7 +5,7 @@ import { TeamPhotoBand } from "@/components/TeamPhotoBand";
 import { TERM } from "@/lib/term";
 import { ZarzadContent } from "@/components/pages/ZarzadContent";
 import { ogMeta } from "@/lib/og";
-import { getZarzadzeniaData } from "@/lib/tresci";
+import { getSkladyData, getZarzadzeniaData } from "@/lib/tresci";
 import { withPageMessages } from "@/i18n/page-messages";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -25,7 +25,7 @@ async function ZarzadPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "zarzad" });
   const tc = await getTranslations({ locale, namespace: "common" });
-  const { items: orders } = await getZarzadzeniaData();
+  const [{ items: orders }, { sklady }] = await Promise.all([getZarzadzeniaData(), getSkladyData()]);
 
   return (
     <>
@@ -40,7 +40,7 @@ async function ZarzadPage({ params }: Props) {
       />
       {/* Sesja Zarządu 2026/2027, schody przed budynkiem Z - szeroki kadr bez nóg pierwszego rzędu. */}
       <TeamPhotoBand src="/photos/zarzad/zespol-szeroki.webp" alt={t("heroPhotoAlt")} label={t("bandLabel", { term: TERM })} place={t("bandPlace")} position="50% 50%" />
-      <ZarzadContent orders={orders} />
+      <ZarzadContent orders={orders} sklady={sklady} />
     </>
   );
 }

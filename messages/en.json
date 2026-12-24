@@ -91,7 +91,7 @@
     "tickerWeek": "Academic week",
     "tickerToStart": "To the academic year",
     "tickerNow": "Wroclaw, now",
-    "tickerDays": "{days, plural, one {# day} other {# days}}",
+    "tickerDays": "{days, plural, =0 {today} one {# day} other {# days}}",
     "tickerSession": {
       "winter": "To the winter session",
       "summer": "To the summer session"
@@ -260,25 +260,6 @@
       "body": "Student rights, scholarships, psychological support, the Student Ombudsman - in the Student zone we’ve gathered everything you need in your everyday life at the University.",
       "cta": "See the Student zone",
       "caption": "Student Government relaxation zone"
-    }
-  },
-  "board": {
-    "eyebrow": "Student Government Board",
-    "heading": "Meet our team",
-    "org": "Government Board",
-    "roles": {
-      "chair": "Chair",
-      "vchair": "Vice-chair",
-      "secretary": "Secretary",
-      "treasurer": "Treasurer",
-      "member": "Board member",
-      "admin": "Board Member for Administration",
-      "finance": "Board Member for Finance",
-      "teaching": "Board Member for Teaching & Quality of Education",
-      "external": "Board Member for External Relations",
-      "branch": "Board Member for the Jelenia Góra Branch",
-      "hr": "Board Member for Human Resources",
-      "promo": "Board Member for Promotion"
     }
   },
   "dlaStudenta": {
@@ -1486,14 +1467,8 @@
     "sourceLink": "Dean's Office website"
   },
   "przewodniczacy": {
-    "chairRole": "Chair of the Student Government",
     "chairDesc": "The Chair is the students' voice in talks with the University Authorities and beyond, including at meetings of the Students' Parliament of the Republic of Poland and the Forum of Economic Universities. The Chair issues orders setting out how the Student Government carries out its tasks and reports on the Student Government's work to the University Student Government Council.",
-    "wiceIntro": "The Vice-chairs support the Chair in the Student Government’s day-to-day work, delivering tasks in their assigned areas and coordinating selected activities and projects.",
-    "roles": {
-      "strategy": "Vice-chair for Strategy and Operations",
-      "projects": "Vice-chair for Projects",
-      "pr": "Vice-chair for Public Relations"
-    }
+    "wiceIntro": "The Vice-chairs support the Chair in the Student Government’s day-to-day work, delivering tasks in their assigned areas and coordinating selected activities and projects."
   },
   "zarzad": {
     "metaTitle": "Student Government Board",
@@ -1530,7 +1505,6 @@
     "ctaWrite": "Write to Szymon",
     "ctaProcess": "Branch Student Government on Facebook",
     "contactKicker": "Your point of contact",
-    "photoAlt": "Szymon Woźniak, Board Member for the Jelenia Góra Branch",
     "join": {
       "heading": "How you can get involved",
       "lead": "The Student Government is open to student initiatives. Pick what you're coming with and an email to Szymon opens with the subject already filled in.",
@@ -1584,12 +1558,6 @@
     ],
     "skladHeading": "Committee members",
     "skladSoon": "The committee’s members will be announced soon.",
-    "roles": {
-      "chair": "Chair",
-      "memberF": "Member",
-      "memberM": "Member",
-      "chairM": "Chair"
-    },
     "resolutionsHeading": "Committee resolutions, term {term}",
     "resolutionsLead": "This is where we publish the Committee's resolutions, including election calendars and results.",
     "resolutionsEmpty": "The Committee has not adopted any resolutions in this term yet.",
@@ -1639,12 +1607,6 @@
     ],
     "skladHeading": "Members",
     "skladSoon": "The Committee's members will be announced soon.",
-    "roles": {
-      "chair": "Chair",
-      "chairM": "Chair",
-      "memberF": "Member",
-      "memberM": "Member"
-    },
     "regulaminButton": "Student Government Statute (PDF)",
     "sourceNote": "Based on the Student Government Regulations of Wroclaw University of Economics and Business (University Student Government Council resolution 45/2024-25), Part IX.",
     "complaintHow": "Send your complaint to the Committee's address. Describe which body it concerns, what happened and when."
@@ -4591,12 +4553,13 @@
     "ogLabel": "Calendar",
     "heroEyebrow": "Calendar",
     "heroTitle": "Calendar",
-    "heroLead": "Academic year dates, your group's timetable and Student Government events in one place.",
+    "heroLead": "Academic year dates, your group's timetable and student events in one place.",
     "todayLabel": "Today",
     "weekOfYear": "Week {week} of the academic year",
     "daysToStart": "{days, plural, one {# day} other {# days}} until the academic year starts",
-    "eventsHeading": "Our events",
-    "eventsLead": "Upcoming dates from the Student Government calendar.",
+    "eventsHeading": "Events for students",
+    "eventsLead": "Events run by the Student Government, the University and student organisations.",
+    "eventsAll": "Show all ({count})",
     "emptyLead": "We announce new events on Facebook and Instagram. That’s where you’ll find dates, venues and details.",
     "followHeading": "Follow new dates",
     "channels": {

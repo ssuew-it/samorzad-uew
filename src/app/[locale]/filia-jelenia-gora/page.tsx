@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FiliaContent } from "@/components/pages/FiliaContent";
 import { ogMeta } from "@/lib/og";
+import { getSkladyData } from "@/lib/tresci";
+import { osobaOd } from "@/lib/sklady";
 import { withPageMessages } from "@/i18n/page-messages";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -21,7 +23,8 @@ async function FiliaPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <FiliaContent />;
+  const { sklady } = await getSkladyData();
+  return <FiliaContent contact={osobaOd(sklady, "branch")} />;
 }
 
 export default withPageMessages("/filia-jelenia-gora", FiliaPage);

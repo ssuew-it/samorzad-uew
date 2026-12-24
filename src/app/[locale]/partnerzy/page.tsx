@@ -6,7 +6,7 @@ import { PartnerzyContent } from "@/components/pages/PartnerzyContent";
 import type { QA } from "@/components/Faq";
 import { PartnerFaq } from "@/components/partners/PartnerFaq";
 import { ogMeta } from "@/lib/og";
-import { partnershipContact } from "@/lib/partnership-contact";
+import { getKontaktWspolpracy } from "@/lib/tresci";
 import { withPageMessages } from "@/i18n/page-messages";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -27,17 +27,18 @@ async function PartnerzyPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "partnerzy" });
+  const kontakt = await getKontaktWspolpracy();
 
   const faq: QA[] = FAQ_KEYS.map((k) => ({
     q: t(`faq.${k}.q`),
-    a: t(`faq.${k}.a`, { contactName: partnershipContact.name, contactEmail: partnershipContact.email }),
+    a: t(`faq.${k}.a`, { contactName: kontakt.name, contactEmail: kontakt.email }),
   }));
 
   return (
     <>
       <PartnerHero title={t("heroTitle")} eyebrow={t("heroEyebrow")} />
       <PartnerSectionNav />
-      <PartnerzyContent />
+      <PartnerzyContent kontakt={kontakt} />
       <PartnerFaq items={faq} locale={locale} />
     </>
   );

@@ -6,58 +6,29 @@ import { useTranslations, useLocale } from "next-intl";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { ScrollReveal } from "./ScrollReveal";
 import { SplitFlap } from "./SplitFlap";
-
-interface RawEvent {
-  name: string;
-  date: string;
-  tag: string;
-}
-type EventItem = RawEvent & { ts: number };
-
-function nextEvent(list: RawEvent[], now: number): EventItem | null {
-  const future = list
-    .map((e) => ({ ...e, ts: new Date(`${e.date}T00:00:00`).getTime() }))
-    .filter((e) => !Number.isNaN(e.ts) && e.ts >= now)
-    .sort((a, b) => a.ts - b.ts);
-  return future[0] ?? null;
-}
+import { naGlowna, nazwaWydarzenia, tagWydarzenia, zakresDat, type Wydarzenie } from "@/lib/wydarzenia";
 
 export function NextEvent() {
-  const [state, setState] = useState<{ ev: EventItem | null; days: number }>({
-    ev: null,
-    days: 0,
-  });
+  const [next, setNext] = useState<{ event: Wydarzenie; days: number } | null>(null);
   const t = useTranslations("events");
   const locale = useLocale();
 
   useEffect(() => {
     let alive = true;
-    const finish = (list: RawEvent[]) => {
-      if (!alive) return;
-      const now = Date.now();
-      const e = nextEvent(list, now);
-      setState({ ev: e, days: e ? Math.ceil((e.ts - now) / 86_400_000) : 0 });
-    };
-    fetchEvents<{ events?: RawEvent[] }>()
-      .then((data) => {
-        finish(data.events ?? []);
-      })
+    fetchEvents<{ events?: Wydarzenie[] }>()
+      .then((data) => alive && setNext(naGlowna(data.events ?? [])))
       // Bez prawdziwego źródła sekcja znika. Lepszy brak wydarzenia niż
       // efektowny licznik z wymyśloną datą.
-      .catch(() => finish([]));
+      .catch(() => {});
     return () => {
       alive = false;
     };
   }, []);
 
-  const { ev, days } = state;
-  if (!ev) return null;
+  if (!next) return null;
+  const { event: ev, days } = next;
 
-  const dateLabel = new Date(ev.ts).toLocaleDateString(locale === "en" ? "en-GB" : "pl-PL", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
+  const dateLabel = zakresDat(ev, locale);
 
   return (
     <section className="section-padding" aria-labelledby="event-heading">
@@ -78,10 +49,10 @@ export function NextEvent() {
           <div className="mt-8 overflow-hidden rounded-2xl border border-border-subtle bg-bg-surface">
             <div className="flex items-center justify-between gap-3 bg-[#0B1322] px-5 py-2.5 font-mono text-[0.75rem] uppercase tracking-[0.08em] text-white/70">
               <span>{t("nearest")}</span>
-              <span>{ev.tag}</span>
+              <span>{tagWydarzenia(ev.tag, locale)}</span>
             </div>
             <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
-              <SplitFlap text={ev.name.toUpperCase()} size="lg" />
+              <SplitFlap text={nazwaWydarzenia(ev, locale).toUpperCase()} size="lg" />
               <div className="shrink-0 sm:text-right">
                 <p className="font-mono text-[0.8125rem] text-ink-secondary">{dateLabel}</p>
                 <p className="mt-1 font-display text-[1.5rem] font-extrabold tracking-[-0.02em] text-accent">

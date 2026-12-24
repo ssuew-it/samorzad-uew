@@ -2,9 +2,10 @@
 
 import { fetchEvents } from "@/lib/events-client";
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
-import { daysUntil, yearPosition } from "@/lib/academic";
+import { useLocale, useTranslations } from "next-intl";
+import { yearPosition } from "@/lib/academic";
 import { nextSession, todayMidnight, type Termin } from "@/lib/terminy";
+import { naGlowna, nazwaWydarzenia, type Wydarzenie } from "@/lib/wydarzenia";
 import { formatTemp, type WeatherKind } from "@/lib/weather";
 import { WeatherGlyph } from "./WeatherGlyph";
 import styles from "./HeroWall.module.css";
@@ -38,6 +39,7 @@ interface WeatherInfo {
 
 export function HeroTicker({ sesje }: { sesje: Termin[] }) {
   const t = useTranslations("heroWall");
+  const locale = useLocale();
   const [now, setNow] = useState<Date | null>(null);
   const [event, setEvent] = useState<NextEventInfo | null>(null);
   const [weather, setWeather] = useState<WeatherInfo | null>(null);
@@ -55,15 +57,11 @@ export function HeroTicker({ sesje }: { sesje: Termin[] }) {
 
   useEffect(() => {
     let alive = true;
-    fetchEvents<{ events?: { name: string; date: string }[] }>()
+    fetchEvents<{ events?: Wydarzenie[] }>()
       .then((data) => {
         if (!alive) return;
-        const stamp = Date.now();
-        const soonest = (data.events ?? [])
-          .map((e) => ({ name: e.name, days: daysUntil(e.date, stamp) }))
-          .filter((e): e is NextEventInfo => e.days !== null)
-          .sort((a, b) => a.days - b.days)[0];
-        setEvent(soonest ?? null);
+        const next = naGlowna(data.events ?? []);
+        setEvent(next ? { name: nazwaWydarzenia(next.event, locale), days: next.days } : null);
       })
       // Bez arkusza komórka po prostu nie istnieje. Wymyślone wydarzenie w
       // liczniku byłoby gorsze niż jego brak.
@@ -71,7 +69,7 @@ export function HeroTicker({ sesje }: { sesje: Termin[] }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     const ctrl = new AbortController();

@@ -2,26 +2,17 @@
  * Zakładka „Wydarzenia” z arkusza „Treści strony” → wydarzenia Samorządu
  * na /kalendarz, w pasku pod hero i w „Najbliższym wydarzeniu” na głównej.
  *
- * Kolumny: nazwa, nazwa EN, data, godzina, miejsce, link, tag. Wymagane są
+ * Kolumny: nazwa, nazwa EN, data, koniec, godzina, miejsce, link, tag. Wymagane są
  * tylko nazwa i data. Błędny wiersz jest pomijany i opisany po ludzku -
  * patrz docs/JAK-EDYTOWAC.md. Daty z przeszłości nie są błędem: strona sama
  * pokazuje tylko nadchodzące.
  */
 import { csvRecords } from "../csv";
+import type { Wydarzenie } from "../wydarzenia";
 import { parseSheetDate, type RowError } from "./parse-terminy";
 import { parseSheetTime } from "./parse-dyzury";
 
-export interface SheetEvent {
-  name: string;
-  nameEn?: string;
-  /** RRRR-MM-DD */
-  date: string;
-  /** GG:MM */
-  time?: string;
-  place?: string;
-  href?: string;
-  tag: string;
-}
+export type SheetEvent = Wydarzenie;
 
 export function parseWydarzenia(csv: string): { items: SheetEvent[]; errors: RowError[] } {
   const items: SheetEvent[] = [];
@@ -41,6 +32,12 @@ export function parseWydarzenia(csv: string): { items: SheetEvent[]; errors: Row
     }
     const event: SheetEvent = { name, date, tag: v.tag ?? "" };
     if (v.nazwaen) event.nameEn = v.nazwaen;
+    if (v.koniec) {
+      const end = parseSheetDate(v.koniec);
+      // Zły koniec nie ukrywa wydarzenia - pokazujemy je jako jednodniowe.
+      if (!end || end < date) fail(`koniec „${v.koniec}” to nie jest data późniejsza niż początek - pokazujemy tylko pierwszy dzień`);
+      else if (end > date) event.end = end;
+    }
     if (v.godzina) {
       const time = parseSheetTime(v.godzina);
       // Zła godzina nie ukrywa wydarzenia - pokazujemy je bez godziny.

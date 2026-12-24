@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CheckCircle, EnvelopeSimple, FileText } from "@phosphor-icons/react/ssr";
 import { PersonCard } from "../PersonCard";
 import { ScrollReveal } from "../ScrollReveal";
-import { auditCommittee as czlonkowie } from "@/lib/people";
+import { przewodniczy, type Osoba } from "@/lib/sklady";
 import { documents } from "@/lib/documents";
 
 interface Rule {
@@ -19,7 +19,8 @@ interface Rule {
  * o Regulamin). Skład i skrzynka kr@ podane przez Samorząd 1.11.2026.
  */
 const KR_EMAIL = "kr@samorzad.ue.wroc.pl";
-export function KomisjaRewizyjnaContent() {
+export function KomisjaRewizyjnaContent({ czlonkowie }: { czlonkowie: Osoba[] }) {
+  const locale = useLocale() === "en" ? "en" : "pl";
   const t = useTranslations("kr");
   const tc = useTranslations("common");
   const kompetencje = t.raw("kompetencje") as string[];
@@ -97,11 +98,11 @@ export function KomisjaRewizyjnaContent() {
           // w rzędzie ustala `order` od szerokości 1024 px.
           <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
             {czlonkowie.map((c, i) => {
-              const chair = c.roleKey === "chair";
+              const chair = przewodniczy(c);
               const side = chair ? "lg:order-2" : i <= 1 ? "lg:order-1 lg:mt-12" : "lg:order-3 lg:mt-12";
               return (
                 <li key={c.name} className={`${side} ${chair ? "sm:col-span-2 lg:col-span-1" : ""}`}>
-                  <PersonCard name={c.name} role={t(`roles.${c.roleKey}`)} email={c.email} photo={c.photo} className="h-full" />
+                  <PersonCard name={c.name} role={c.role[locale]} email={c.email} photo={c.photo} className="h-full" />
                 </li>
               );
             })}

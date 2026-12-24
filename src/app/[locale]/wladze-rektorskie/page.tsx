@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHero } from "@/components/PageHero";
 import { WladzeRektorskieContent } from "@/components/pages/WladzeRektorskieContent";
-import { getDyzuryData } from "@/lib/tresci";
+import { getDyzuryData, getSkladyData } from "@/lib/tresci";
 import { ogMeta } from "@/lib/og";
 import { withPageMessages } from "@/i18n/page-messages";
 
@@ -24,7 +24,7 @@ async function WladzeRektorskiePage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: "wladze" });
   const tc = await getTranslations({ locale, namespace: "common" });
   // Dyżury Prorektora ds. Studenckich i Kształcenia z zakładki „Dyżury” w arkuszu.
-  const { items: dyzury } = await getDyzuryData();
+  const [{ items: dyzury }, { sklady }] = await Promise.all([getDyzuryData(), getSkladyData()]);
 
   return (
     <>
@@ -37,7 +37,7 @@ async function WladzeRektorskiePage({ params }: Props) {
           { label: t("heroTitle") },
         ]}
       />
-      <WladzeRektorskieContent dyzury={dyzury} />
+      <WladzeRektorskieContent dyzury={dyzury} chair={sklady.chair} />
     </>
   );
 }

@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, Check, Copy } from "@phosphor-icons/react";
 import { TEMAT_EVENT, type TematDetail } from "@/lib/wspolpraca";
-import { partnershipContact } from "@/lib/partnership-contact";
+import type { KontaktWspolpracy } from "@/lib/partnership-contact";
 import { ContactForm, type ContactFormField, type ContactFormLabels } from "../ContactForm";
 import styles from "../partners/Partners.module.css";
 
@@ -23,7 +23,7 @@ export interface PartnerzyCopy {
  * Potwierdzenie wysłania formularza partnerskiego: numer zgłoszenia (ten sam
  * jest w temacie maila w skrzynce Samorządu), kto się nim zajmie i kiedy.
  */
-function PartnershipSuccess({ refNo, copy, role }: { refNo?: string; copy: PartnerzyCopy; role: string }) {
+function PartnershipSuccess({ refNo, copy, role, kontakt }: { refNo?: string; copy: PartnerzyCopy; role: string; kontakt: KontaktWspolpracy }) {
   const [copied, setCopied] = useState(false);
   const copyRef = async () => {
     if (!refNo) return;
@@ -48,13 +48,13 @@ function PartnershipSuccess({ refNo, copy, role }: { refNo?: string; copy: Partn
         </div>
       ) : null}
       <div className={styles.successWho}>
-        {partnershipContact.photo ? (
+        {kontakt.photo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={partnershipContact.photo} alt="" width={56} height={70} />
+          <img src={kontakt.photo} alt="" width={56} height={70} />
         ) : null}
         <p>
           <span>{copy.who}</span>
-          <strong>{partnershipContact.name}</strong>
+          <strong>{kontakt.name}</strong>
           <span>{role}</span>
         </p>
       </div>
@@ -76,6 +76,7 @@ export function PartnerzyWspolpraca({
   copy: c,
   role,
   contactEmail,
+  kontakt,
 }: {
   intro: ReactNode;
   fields: ContactFormField[];
@@ -83,6 +84,7 @@ export function PartnerzyWspolpraca({
   copy: PartnerzyCopy;
   role: string;
   contactEmail: string;
+  kontakt: KontaktWspolpracy;
 }) {
   const [prefill, setPrefill] = useState<{ message: string }>();
   const [chosenTopic, setChosenTopic] = useState("");
@@ -103,7 +105,7 @@ export function PartnerzyWspolpraca({
           <div className={styles.formPanel}>
             <h3>{c.form}</h3>
             {chosenTopic && <div className={styles.chosenTopic}><p><span>{c.topicLabel}</span><strong>{chosenTopic}</strong></p><a href="#dopasowanie">{c.changeTopic}<ArrowUpRight size={16} aria-hidden="true" /></a></div>}
-            <ContactForm kind="partnerzy" fields={fields} labels={labels} contactEmail={contactEmail} extraHiddenFields={{ source: "partnerzy" }} prefill={prefill} replaceUneditedPrefill renderSuccess={(ref) => <PartnershipSuccess refNo={ref} copy={c} role={role} />} />
+            <ContactForm kind="partnerzy" fields={fields} labels={labels} contactEmail={contactEmail} extraHiddenFields={{ source: "partnerzy" }} prefill={prefill} replaceUneditedPrefill renderSuccess={(ref) => <PartnershipSuccess refNo={ref} copy={c} role={role} kontakt={kontakt} />} />
           </div>
         </div>
       </section>

@@ -2,7 +2,8 @@
 
 .art {
   position: relative;
-  width: min(100%, 420px);
+  /* 92%: powiększona w animacji grafika mieści się w ekranie telefonu. */
+  width: min(92%, 420px);
   margin-inline: auto;
   aspect-ratio: 900 / 1125;
 }

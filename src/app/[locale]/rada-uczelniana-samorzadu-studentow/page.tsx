@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PageHero } from "@/components/PageHero";
 import { RUSSContent } from "@/components/pages/RUSSContent";
 import { ogMeta } from "@/lib/og";
-import { getRussData } from "@/lib/tresci";
+import { getRussData, getSkladyData } from "@/lib/tresci";
 import { todayInWarsaw } from "@/lib/russ";
 import { withPageMessages } from "@/i18n/page-messages";
 
@@ -24,7 +24,7 @@ async function RUSSPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "russ" });
   const tc = await getTranslations({ locale, namespace: "common" });
-  const { meetings, resolutions } = await getRussData();
+  const [{ meetings, resolutions }, { sklady }] = await Promise.all([getRussData(), getSkladyData()]);
 
   return (
     <>
@@ -37,7 +37,7 @@ async function RUSSPage({ params }: Props) {
           { label: t("crumbSelf") },
         ]}
       />
-      <RUSSContent meetings={meetings} resolutions={resolutions} serverToday={todayInWarsaw()} />
+      <RUSSContent members={sklady.russ} meetings={meetings} resolutions={resolutions} serverToday={todayInWarsaw()} />
     </>
   );
 }

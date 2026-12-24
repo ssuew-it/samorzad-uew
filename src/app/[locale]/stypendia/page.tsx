@@ -13,6 +13,8 @@ import { Faq, type QA } from "@/components/Faq";
 import { videos } from "@/lib/videos";
 import { WFS_BIP_PAGE, WFS_REGULAMIN_PDF } from "@/lib/stypendia-dokumenty";
 import { ogMeta } from "@/lib/og";
+import { getSkladyData } from "@/lib/tresci";
+import { osobaOd } from "@/lib/sklady";
 import { withPageMessages } from "@/i18n/page-messages";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -38,6 +40,7 @@ async function StypendiaPage({ params }: Props) {
   const tn = await getTranslations({ locale, namespace: "stypNiepelnosprawni" });
   const tz = await getTranslations({ locale, namespace: "zapomoga" });
   const tf = await getTranslations({ locale, namespace: "stypFundusz" });
+  const { sklady } = await getSkladyData();
 
   const faq: QA[] = FAQ_KEYS.map((k) => ({ q: t(`faq.${k}.q`), a: t(`faq.${k}.a`) }));
 
@@ -57,7 +60,7 @@ async function StypendiaPage({ params }: Props) {
 
   return (
     <>
-      <StypendiaHero />
+      <StypendiaHero teaching={osobaOd(sklady, "teaching")} />
 
       <HubNav items={navItems} label={t("hub.nav")} />
 

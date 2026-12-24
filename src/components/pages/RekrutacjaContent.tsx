@@ -1,9 +1,9 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { FolderOpen } from "@phosphor-icons/react/ssr";
 import { ScrollReveal } from "../ScrollReveal";
 import { APPLY_EMAIL, recruiterPhotos, recruitmentDrive, recruitmentGallery, type Recruitment } from "@/lib/recruitment";
-import { board, viceChairs } from "@/lib/people";
+import type { Osoba } from "@/lib/sklady";
 import { ContactCard } from "../ContactCard";
 import { NaboryDoSamorzadu, NaboryProjektow, PasekNaborow } from "./RekrutacjaNabory";
 import styles from "./Rekrutacja.module.css";
@@ -14,14 +14,20 @@ import styles from "./Rekrutacja.module.css";
  * strony; nabór po terminie znika sam. Część projektowa jest celowo mniej
  * urzędowa: duża nazwa projektu, zdjęcie z wydarzenia i licznik dni.
  */
-const projectsLead = viceChairs.find((p) => p.roleKey === "projects");
-/** Rekrutacja do Samorządu podlega Członkini Zarządu ds. Human Resources. */
-const hrLead = board.find((p) => p.roleKey === "hr");
-
-export function RekrutacjaContent({ items, serverToday }: { items: Recruitment[]; serverToday: string }) {
+export function RekrutacjaContent({
+  items,
+  serverToday,
+  projectsLead,
+  hrLead,
+}: {
+  items: Recruitment[];
+  serverToday: string;
+  projectsLead?: Osoba;
+  /** Rekrutacja do Samorządu podlega osobie ds. Human Resources. */
+  hrLead?: Osoba;
+}) {
+  const locale = useLocale() === "en" ? "en" : "pl";
   const t = useTranslations("rekrutacja");
-  const tb = useTranslations("board");
-  const tp = useTranslations("przewodniczacy");
 
   return (
     <>
@@ -44,7 +50,7 @@ export function RekrutacjaContent({ items, serverToday }: { items: Recruitment[]
                 <ContactCard
                   label={t("councilContact")}
                   name={hrLead.name}
-                  role={tb("roles.hr")}
+                  role={hrLead.role[locale]}
                   email={hrLead.email}
                   photo={hrLead.photo}
                 />
@@ -149,7 +155,7 @@ export function RekrutacjaContent({ items, serverToday }: { items: Recruitment[]
                 tone="dark"
                 label={t("projectsContact")}
                 name={projectsLead.name}
-                role={tp("roles.projects")}
+                role={projectsLead.role[locale]}
                 email={projectsLead.email}
                 photo={projectsLead.photo}
                 className="w-full sm:w-auto"

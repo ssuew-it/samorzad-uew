@@ -1,12 +1,12 @@
 import Image from "next/image";
 import { Fragment } from "react";
 import type { CSSProperties } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { StructureMap } from "./onas/StructureMap";
 import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { chair, viceChairs, board } from "@/lib/people";
+import type { Sklady } from "@/lib/sklady";
 import { InitialsAvatar } from "../InitialsAvatar";
 import styles from "./ONas.module.css";
 
@@ -58,11 +58,10 @@ const docs = [
   { key: "transparentnosc", href: "/transparentnosc" },
 ] as const;
 
-export function ONasContent() {
+export function ONasContent({ sklady: { chair, viceChairs, board } }: { sklady: Sklady }) {
+  const locale = useLocale() === "en" ? "en" : "pl";
   const t = useTranslations("oNas");
   const tc = useTranslations("common");
-  const tPrez = useTranslations("przewodniczacy");
-  const tBoard = useTranslations("board");
 
   return (
     <>
@@ -207,10 +206,10 @@ export function ONasContent() {
             <div className={styles.chair}>
               <p className={styles.peopleLabel}>{t("people.chairLabel")}</p>
               <div className={styles.chairBody}>
-                <Portrait name={chair.name} role={tPrez("chairRole")} photo={chair.photo} large />
+                <Portrait name={chair.name} role={chair.role[locale]} photo={chair.photo} large />
                 <div>
                   <p className={styles.chairName}>{chair.name}</p>
-                  <p className={styles.personRole}>{tPrez("chairRole")}</p>
+                  <p className={styles.personRole}>{chair.role[locale]}</p>
                 </div>
               </div>
             </div>
@@ -220,10 +219,10 @@ export function ONasContent() {
               <ul className={styles.personList}>
                 {viceChairs.map((person) => (
                   <li key={person.name}>
-                    <Portrait name={person.name} role={tPrez(`roles.${person.roleKey}`)} photo={person.photo} />
+                    <Portrait name={person.name} role={person.role[locale]} photo={person.photo} />
                     <span className={styles.personText}>
                       <span className={styles.personName}>{person.name}</span>
-                      <span className={styles.personRole}>{tPrez(`roles.${person.roleKey}`)}</span>
+                      <span className={styles.personRole}>{person.role[locale]}</span>
                     </span>
                   </li>
                 ))}
@@ -235,10 +234,10 @@ export function ONasContent() {
               <ul className={`${styles.personList} ${styles.boardList}`}>
                 {board.map((person) => (
                   <li key={person.name}>
-                    <Portrait name={person.name} role={tBoard(`roles.${person.roleKey}`)} photo={person.photo} />
+                    <Portrait name={person.name} role={person.role[locale]} photo={person.photo} />
                     <span className={styles.personText}>
                       <span className={styles.personName}>{person.name}</span>
-                      <span className={styles.personRole}>{tBoard(`roles.${person.roleKey}`)}</span>
+                      <span className={styles.personRole}>{person.role[locale]}</span>
                     </span>
                   </li>
                 ))}

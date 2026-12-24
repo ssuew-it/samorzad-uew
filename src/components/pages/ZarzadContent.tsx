@@ -6,14 +6,13 @@ import { Link } from "@/i18n/navigation";
 import { documents } from "@/lib/documents";
 import { PersonCard } from "../PersonCard";
 import { ScrollReveal } from "../ScrollReveal";
-import { chair, viceChairs, board } from "@/lib/people";
+import type { Sklady } from "@/lib/sklady";
 
-export function ZarzadContent({ orders }: { orders: Zarzadzenie[] }) {
+export function ZarzadContent({ orders, sklady: { chair, viceChairs, board } }: { orders: Zarzadzenie[]; sklady: Sklady }) {
   const locale = useLocale() === "en" ? "en" : "pl";
   const tc = useTranslations("common");
   const t = useTranslations("zarzad");
   const tPrez = useTranslations("przewodniczacy");
-  const tBoard = useTranslations("board");
   const ordersPublished = orders.length > 0 || Boolean(documents.zarzadzenia?.href);
   const latest = orders.slice(0, 3);
 
@@ -45,7 +44,7 @@ export function ZarzadContent({ orders }: { orders: Zarzadzenie[] }) {
           >
             <PersonCard
               name={chair.name}
-              role={tPrez("chairRole")}
+              role={chair.role[locale]}
               email={chair.email}
               photo={chair.photo}
               featured
@@ -120,7 +119,7 @@ export function ZarzadContent({ orders }: { orders: Zarzadzenie[] }) {
                 style={{ "--reveal-delay": Math.min(i, 4) * 0.08 } as CSSProperties}
                 className="reveal h-full min-w-0"
               >
-                <PersonCard name={w.name} role={tPrez(`roles.${w.roleKey}`)} email={w.email} photo={w.photo} className="h-full" />
+                <PersonCard name={w.name} role={w.role[locale]} email={w.email} photo={w.photo} className="h-full" />
               </div>
             ))}
           </div>
@@ -151,11 +150,11 @@ export function ZarzadContent({ orders }: { orders: Zarzadzenie[] }) {
               >
                 <PersonCard
                   name={member.name}
-                  role={tBoard(`roles.${member.roleKey}`)}
+                  role={member.role[locale]}
                   email={member.email}
                   photo={member.photo}
                   link={
-                    member.roleKey === "branch"
+                    member.area === "branch"
                       ? { href: "/filia-jelenia-gora", label: t("branchLink") }
                       : undefined
                   }

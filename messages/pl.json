@@ -91,7 +91,7 @@
     "tickerWeek": "Tydzień roku akad.",
     "tickerToStart": "Do startu roku akad.",
     "tickerNow": "Wrocław, teraz",
-    "tickerDays": "{days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+    "tickerDays": "{days, plural, =0 {dziś} one {# dzień} few {# dni} many {# dni} other {# dnia}}",
     "tickerSession": {
       "winter": "Do sesji zimowej",
       "summer": "Do sesji letniej"
@@ -260,25 +260,6 @@
       "body": "Prawa studenta, stypendia, pomoc psychologiczna, Rzecznik Praw Studenta - w Strefie studenta zebraliśmy wszystko, co przyda Ci się w codziennym życiu na Uczelni.",
       "cta": "Zobacz Strefę studenta",
       "caption": "Strefa relaksu Samorządu"
-    }
-  },
-  "board": {
-    "eyebrow": "Zarząd Samorządu",
-    "heading": "Poznaj nasz zespół",
-    "org": "Zarząd Samorządu",
-    "roles": {
-      "chair": "Przewodniczący",
-      "vchair": "Wiceprzewodnicząca",
-      "secretary": "Sekretarz",
-      "treasurer": "Skarbnik",
-      "member": "Członek Zarządu",
-      "admin": "Członkini Zarządu ds. Administracji",
-      "finance": "Członkini Zarządu ds. Finansów",
-      "teaching": "Członkini Zarządu ds. Dydaktyki i Jakości Kształcenia",
-      "external": "Członkini Zarządu ds. Kontaktów Zewnętrznych",
-      "branch": "Członek Zarządu ds. Filii w Jeleniej Górze",
-      "hr": "Członkini Zarządu ds. Human Resources",
-      "promo": "Członkini Zarządu ds. Promocji"
     }
   },
   "dlaStudenta": {
@@ -1486,14 +1467,8 @@
     "sourceLink": "Strona Dziekanatu"
   },
   "przewodniczacy": {
-    "chairRole": "Przewodniczący Samorządu Studentów",
     "chairDesc": "Przewodniczący jest głosem studentów w rozmowach z Władzami Uczelni oraz poza nią, m.in. na zjazdach Parlamentu Studentów RP i Forum Uczelni Ekonomicznych. Wydaje zarządzenia, w których określa, jak Samorząd realizuje swoje zadania, a Radzie Uczelnianej Samorządu Studentów przedstawia sprawozdania z działalności Samorządu.",
-    "wiceIntro": "Wiceprzewodniczący wspierają Przewodniczącego w bieżącej działalności Samorządu, realizując zadania w wyznaczonych obszarach oraz koordynując wybrane działania i projekty.",
-    "roles": {
-      "strategy": "Wiceprzewodniczący ds. Strategii i Działań Operacyjnych",
-      "projects": "Wiceprzewodnicząca ds. Projektów",
-      "pr": "Wiceprzewodnicząca ds. Public Relations"
-    }
+    "wiceIntro": "Wiceprzewodniczący wspierają Przewodniczącego w bieżącej działalności Samorządu, realizując zadania w wyznaczonych obszarach oraz koordynując wybrane działania i projekty."
   },
   "zarzad": {
     "metaTitle": "Zarząd Samorządu",
@@ -1530,7 +1505,6 @@
     "ctaWrite": "Napisz do Szymona",
     "ctaProcess": "Samorząd Filii na Facebooku",
     "contactKicker": "Twoja osoba kontaktowa",
-    "photoAlt": "Szymon Woźniak, Członek Zarządu ds. Filii w Jeleniej Górze",
     "join": {
       "heading": "Jak możesz się włączyć",
       "lead": "Samorząd jest otwarty na inicjatywy studenckie. Wybierz, z czym przychodzisz, a wiadomość do Szymona otworzy się z gotowym tematem.",
@@ -1584,12 +1558,6 @@
     ],
     "skladHeading": "Skład Komisji",
     "skladSoon": "Skład Komisji zostanie ogłoszony wkrótce.",
-    "roles": {
-      "chair": "Przewodnicząca",
-      "memberF": "Członkini",
-      "memberM": "Członek",
-      "chairM": "Przewodniczący"
-    },
     "resolutionsHeading": "Uchwały Komisji, kadencja {term}",
     "resolutionsLead": "Tu publikujemy uchwały Komisji, w tym kalendarze wyborcze i wyniki wyborów.",
     "resolutionsEmpty": "Komisja nie podjęła jeszcze uchwał w tej kadencji.",
@@ -1639,12 +1607,6 @@
     ],
     "skladHeading": "Skład Komisji",
     "skladSoon": "Skład Komisji zostanie ogłoszony wkrótce.",
-    "roles": {
-      "chair": "Przewodnicząca",
-      "chairM": "Przewodniczący",
-      "memberF": "Członkini",
-      "memberM": "Członek"
-    },
     "regulaminButton": "Regulamin Samorządu (PDF)",
     "sourceNote": "Na podstawie Regulaminu Samorządu Studenckiego Uniwersytetu Ekonomicznego we Wrocławiu (uchwała Rady Uczelnianej Samorządu Studentów 45/2024-25), Dział IX.",
     "complaintHow": "Skargę wyślij na adres Komisji. Opisz, którego organu dotyczy, co się wydarzyło i kiedy."
@@ -4591,12 +4553,13 @@
     "ogLabel": "Kalendarz",
     "heroEyebrow": "Kalendarz",
     "heroTitle": "Kalendarz",
-    "heroLead": "Terminy roku akademickiego, plan zajęć Twojej grupy i wydarzenia Samorządu w jednym miejscu.",
+    "heroLead": "Terminy roku akademickiego, plan zajęć Twojej grupy i wydarzenia dla studentów w jednym miejscu.",
     "todayLabel": "Dziś",
     "weekOfYear": "{week}. tydzień roku akademickiego",
     "daysToStart": "{days, plural, one {# dzień} few {# dni} many {# dni} other {# dni}} do początku roku akademickiego",
-    "eventsHeading": "Nasze wydarzenia",
-    "eventsLead": "Najbliższe terminy z kalendarza Samorządu.",
+    "eventsHeading": "Wydarzenia dla studentów",
+    "eventsLead": "Wydarzenia Samorządu, Uczelni i organizacji studenckich.",
+    "eventsAll": "Pokaż wszystkie ({count})",
     "emptyLead": "Nowe wydarzenia ogłaszamy na Facebooku i Instagramie. Tam znajdziesz daty, miejsca i szczegóły.",
     "followHeading": "Śledź nowe terminy",
     "channels": {

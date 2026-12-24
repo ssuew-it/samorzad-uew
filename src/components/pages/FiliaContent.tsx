@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowSquareOut,
   ArrowRight,
@@ -9,21 +9,14 @@ import {
 import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "../Breadcrumbs";
 import { KopiujEmail } from "../KopiujEmail";
-import { board } from "@/lib/people";
+import type { Osoba } from "@/lib/sklady";
+import { InitialsAvatar } from "../InitialsAvatar";
 import styles from "./FiliaContent.module.css";
 
 /** Bieżące działania Samorząd Filii publikuje na Facebooku (decyzja z 1.11.2026). */
 const FACEBOOK = "https://www.facebook.com/SamorzadStudentowFiliiUEWwJeleniejGorze";
 
 const JOIN = ["problem", "project", "idea", "support"] as const;
-
-// Osoba od Filii pochodzi z jednego źródła składów (people.ts).
-const contact = board.find((m) => m.roleKey === "branch");
-const EMAIL = contact?.email ?? "kontakt@samorzad.ue.wroc.pl";
-
-// Zdjęcie ze strony Filii na starym serwisie. Przypięte do osoby: przy zmianie
-// składu podmień plik razem z wpisem w people.ts.
-const PHOTO = "/photos/filia/szymon-wozniak.webp";
 
 /**
  * Adres e-mail z miejscem na złamanie wiersza zaraz po „@”.
@@ -44,12 +37,14 @@ function EmailText({ email }: { email: string }) {
   );
 }
 
-export function FiliaContent() {
+/** `contact` - osoba od Filii z zakładki „Składy”; gdy jej brak, zostaje ogólny adres Samorządu. */
+export function FiliaContent({ contact }: { contact?: Osoba }) {
+  const locale = useLocale() === "en" ? "en" : "pl";
+  const EMAIL = contact?.email ?? "kontakt@samorzad.ue.wroc.pl";
   const t = useTranslations("filia");
   const tc = useTranslations("common");
-  const tb = useTranslations("board");
 
-  const role = tb("roles.branch");
+  const role = contact?.role[locale];
   const mailto = (subject?: string) =>
     subject ? `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}` : `mailto:${EMAIL}`;
 
@@ -119,14 +114,20 @@ export function FiliaContent() {
 
             <figure className="mx-auto w-full max-w-[440px] lg:mx-0 lg:justify-self-end">
               <div className={`${styles.portrait} relative aspect-[4/3] overflow-hidden rounded-xl bg-bg-subtle sm:aspect-[4/5]`}>
-                <Image
-                  src={PHOTO}
-                  alt={t("photoAlt")}
-                  fill
-                  preload
-                  sizes="(min-width: 1024px) 440px, (min-width: 640px) 440px, 100vw"
-                  className="object-cover object-[50%_18%]"
-                />
+                {contact?.photo ? (
+                  <Image
+                    src={contact.photo}
+                    alt={`${contact.name}, ${role}`}
+                    fill
+                    preload
+                    sizes="(min-width: 1024px) 440px, (min-width: 640px) 440px, 100vw"
+                    className="object-cover object-[50%_18%]"
+                  />
+                ) : (
+                  <span className="flex h-full items-center justify-center">
+                    <InitialsAvatar name={contact?.name ?? "SSUEW"} size={128} />
+                  </span>
+                )}
               </div>
               <figcaption
                 className={`${styles.plate} relative mx-4 -mt-12 rounded-lg border border-border-soft bg-bg-surface p-5`}
@@ -135,7 +136,7 @@ export function FiliaContent() {
                   {t("contactKicker")}
                 </p>
                 <p className="mt-2 font-display text-[1.375rem] font-bold leading-[1.15] tracking-[-0.02em] text-ink-primary">
-                  {contact?.name}
+                  {contact?.name ?? EMAIL}
                 </p>
                 <p className="mt-1 text-[0.875rem] leading-[1.5] text-ink-secondary">{role}</p>
                 <a
