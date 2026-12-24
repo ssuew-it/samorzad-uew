@@ -41,3 +41,17 @@ describe("kolumna koniec", () => {
     expect(errors.map((e) => e.line)).toEqual([3]);
   });
 });
+
+describe("kolumna sam miesiąc", () => {
+  it("zamienia datę na cały miesiąc i nie pokazuje godziny", () => {
+    const { items, errors } = parseWydarzenia(
+      "nazwa,data,koniec,sam miesiąc,godzina,tag\nBal,2027-05-10,,tak,19:00,Samorząd\nFestiwal,2027-09-01,2027-10-31,TAK,,Uczelnia\nTEDx,2027-04-09,,,,Samorząd\n",
+    );
+    expect(errors).toEqual([]);
+    expect(items).toEqual([
+      { name: "TEDx", date: "2027-04-09", tag: "Samorząd" },
+      { name: "Bal", date: "2027-05-01", end: "2027-05-31", month: true, tag: "Samorząd" },
+      { name: "Festiwal", date: "2027-09-01", end: "2027-10-31", month: true, tag: "Uczelnia" },
+    ]);
+  });
+});

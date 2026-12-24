@@ -18,6 +18,16 @@ describe("wydarzenia", () => {
     expect(naGlowna(lista, "2028-01-01")).toBeNull();
   });
 
+  it("wydarzenie ze znanym tylko miesiącem: na końcu miesiąca, bez odliczania", () => {
+    const bal: Wydarzenie = { ...w("Bal", "2027-05-01", "Samorząd", "2027-05-31"), month: true };
+    expect(nadchodzace([bal, ...lista], "2027-03-01").map((e) => e.name)).toEqual(["Juwenalia", "Bal"]);
+    expect(nadchodzace([bal], "2027-05-31")).toHaveLength(1);
+    expect(nadchodzace([bal], "2027-06-01")).toHaveLength(0);
+    expect(naGlowna([bal], "2027-04-01")).toBeNull();
+    expect(zakresDat(bal, "pl")).toBe("maj 2027");
+    expect(zakresDat({ date: "2027-09-01", end: "2027-10-31", month: true }, "pl")).toBe("wrzesień - październik 2027");
+  });
+
   it("zapisuje zakres dat krótkim myślnikiem", () => {
     expect(zakresDat(w("a", "2027-04-09"), "pl")).toBe("9 kwietnia 2027");
     expect(zakresDat(lista[2], "pl")).toBe("3-6 lutego 2027");

@@ -15,7 +15,7 @@ type Props = { params: Promise<{ locale: string }> };
 /**
  * Dane dla Google o nadchodzących wydarzeniach (wynik z datą i miejscem).
  * Google wymaga miejsca, więc wydarzenie bez kolumny „miejsce” pomijamy,
- * zamiast zgadywać adres. Tylko wydarzenia Samorządu: podajemy go jako organizatora.
+ * zamiast zgadywać adres. Tak samo te ze znanym tylko miesiącem. Tylko wydarzenia Samorządu: podajemy go jako organizatora.
  */
 /** „+01:00” zimą, „+02:00” latem - przesunięcie czasu w Polsce danego dnia. */
 function warsawOffset(date: string): string {
@@ -28,7 +28,7 @@ function warsawOffset(date: string): string {
 function eventsLd(events: SheetEvent[], locale: string) {
   const today = new Date().toISOString().slice(0, 10);
   return events
-    .filter((e) => e.tag === TAG_SAMORZAD && e.date >= today && e.place)
+    .filter((e) => e.tag === TAG_SAMORZAD && !e.month && e.date >= today && e.place)
     .slice(0, 20)
     .map((e) => ({
       "@context": "https://schema.org",

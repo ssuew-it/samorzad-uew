@@ -2,13 +2,13 @@
  * Zakładka „Wydarzenia” z arkusza „Treści strony” → wydarzenia Samorządu
  * na /kalendarz, w pasku pod hero i w „Najbliższym wydarzeniu” na głównej.
  *
- * Kolumny: nazwa, nazwa EN, data, koniec, godzina, miejsce, link, tag. Wymagane są
- * tylko nazwa i data. Błędny wiersz jest pomijany i opisany po ludzku -
+ * Kolumny: nazwa, nazwa EN, data, koniec, sam miesiąc, godzina, miejsce, link, tag.
+ * Wymagane są tylko nazwa i data. „tak” w kolumnie „sam miesiąc” = dzień nieznany. Błędny wiersz jest pomijany i opisany po ludzku -
  * patrz docs/JAK-EDYTOWAC.md. Daty z przeszłości nie są błędem: strona sama
  * pokazuje tylko nadchodzące.
  */
 import { csvRecords } from "../csv";
-import type { Wydarzenie } from "../wydarzenia";
+import { porownajWydarzenia, type Wydarzenie } from "../wydarzenia";
 import { parseSheetDate, type RowError } from "./parse-terminy";
 import { parseSheetTime } from "./parse-dyzury";
 
@@ -27,7 +27,7 @@ export function parseWydarzenia(csv: string): { items: SheetEvent[]; errors: Row
     }
     const date = parseSheetDate(v.data ?? "");
     if (!date) {
-      fail(`„${v.data || "(puste)"}” to nie jest data - wpisz np. 2026-11-20 albo 20.11.2026`);
+      fail(`„${v.data || "(puste)"}” to nie jest data - wpisz np. 2026-11-20 albo 20.11.2026. Znasz tylko miesiąc? Wpisz jego pierwszy dzień i „tak” w kolumnie „sam miesiąc”`);
       continue;
     }
     const event: SheetEvent = { name, date, tag: v.tag ?? "" };
@@ -38,7 +38,13 @@ export function parseWydarzenia(csv: string): { items: SheetEvent[]; errors: Row
       if (!end || end < date) fail(`koniec „${v.koniec}” to nie jest data późniejsza niż początek - pokazujemy tylko pierwszy dzień`);
       else if (end > date) event.end = end;
     }
-    if (v.godzina) {
+    if (/^(tak|x|true|prawda)$/i.test(v.sammiesiac ?? "")) {
+      const [y, m] = (event.end ?? date).split("-").map(Number);
+      event.month = true;
+      event.date = `${date.slice(0, 7)}-01`;
+      event.end = `${y}-${String(m).padStart(2, "0")}-${new Date(y, m, 0).getDate()}`;
+    }
+    if (v.godzina && !event.month) {
       const time = parseSheetTime(v.godzina);
       // Zła godzina nie ukrywa wydarzenia - pokazujemy je bez godziny.
       if (time) event.time = time;
@@ -52,6 +58,6 @@ export function parseWydarzenia(csv: string): { items: SheetEvent[]; errors: Row
     items.push(event);
   }
 
-  items.sort((a, b) => (a.date + (a.time ?? "")).localeCompare(b.date + (b.time ?? "")));
+  items.sort(porownajWydarzenia);
   return { items, errors };
 }

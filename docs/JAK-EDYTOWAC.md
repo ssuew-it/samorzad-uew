@@ -209,7 +209,9 @@ Wydarzenia dla studentów: Samorządu, Uczelni i organizacji studenckich. Lista 
 
 Tag decyduje, gdzie jeszcze widać wydarzenie. **`Samorząd`** trafia też na stronę główną (odliczanie i „Najbliższe wydarzenie”) oraz do danych dla Google. Inne tagi są tylko w Kalendarzu, chyba że nie ma już żadnego wydarzenia Samorządu.
 
-Wpisuj wydarzenia z pewną datą, otwarte dla studentów UEW. Rekrutacje mają własną zakładkę, a wydarzenia zamknięte i terminy „kiedyś w maju” tu nie pasują.
+Wpisuj wydarzenia otwarte dla studentów UEW. Rekrutacje mają własną zakładkę, a wydarzenia zamknięte tu nie pasują.
+
+Znasz tylko miesiąc (np. Bal UEW w maju)? Wpisz pierwszy dzień miesiąca, a w kolumnie „sam miesiąc” - `tak`. Strona pokaże „maj 2027, dokładny dzień podamy później”. Na stronę główną z odliczaniem wydarzenie trafi dopiero z dokładną datą: wtedy popraw datę i wyczyść „tak”.
 
 | Kolumna | Co wpisać | Przykład |
 | --- | --- | --- |
@@ -217,6 +219,7 @@ Wpisuj wydarzenia z pewną datą, otwarte dla studentów UEW. Rekrutacje mają w
 | nazwa EN | po angielsku; puste = jak po polsku | `UEW Ball` |
 | **data** | dzień wydarzenia | `2027-01-24` albo `24.01.2027` |
 | koniec | ostatni dzień, tylko gdy wydarzenie trwa dłużej niż dzień | `2027-02-06` |
+| sam miesiąc | `tak`, gdy dokładny dzień nie jest jeszcze znany | `tak` |
 | godzina | początek | `19:00` |
 | miejsce | gdzie się odbywa | `Hala Stulecia` |
 | link | strona wydarzenia, zaczyna się od `https://` | `https://www.facebook.com/events/…` |

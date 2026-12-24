@@ -90,9 +90,9 @@ export function NajblizszeWydarzenia() {
           const d = new Date(`${e.date}T12:00:00`);
           return (
             <li key={`${e.date}-${e.name}`} className={styles.event}>
-              <time dateTime={e.date} className={styles.eventDate}>
-                <span className={styles.eventDay}>{d.getDate()}</span>
-                <span className={styles.eventMonth}>{d.toLocaleDateString(tag, { month: "short" })}</span>
+              <time dateTime={e.month ? e.date.slice(0, 7) : e.date} className={styles.eventDate}>
+                <span className={styles.eventDay}>{e.month ? d.toLocaleDateString(tag, { month: "short" }).slice(0, 3) : d.getDate()}</span>
+                <span className={styles.eventMonth}>{e.month ? d.getFullYear() : d.toLocaleDateString(tag, { month: "short" })}</span>
               </time>
               <div className="min-w-0">
                 <p className="text-[1.0625rem] font-semibold leading-[1.35] text-ink-primary">
@@ -106,7 +106,7 @@ export function NajblizszeWydarzenia() {
                   )}
                 </p>
                 {(e.end || e.time || e.place) && (
-                  <p className="mt-1 text-[0.9375rem] text-ink-secondary">{[e.end && zakresDat(e, locale), e.time, e.place].filter(Boolean).join(" · ")}</p>
+                  <p className="mt-1 text-[0.9375rem] text-ink-secondary">{[e.end && zakresDat(e, locale), e.month && t("eventDayTbc"), e.time, e.place].filter(Boolean).join(" · ")}</p>
                 )}
                 {e.tag && <p className="mt-1 font-mono text-[0.75rem] text-ink-secondary">{tagWydarzenia(e.tag, locale)}</p>}
               </div>
