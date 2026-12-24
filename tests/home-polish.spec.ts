@@ -73,3 +73,23 @@ test("zdjęcia: ten sam adres daje AVIF albo WebP, zależnie od przeglądarki", 
   expect(await typ("image/avif,image/webp,*/*")).toBe("image/avif");
   expect(await typ("image/webp,*/*")).toBe("image/webp");
 });
+
+test("telefon: ściana zdjęć w hero nie reaguje na przewijanie", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/pl");
+  const sciezki = page.locator('[data-column="1"] > div, [data-column="2"] > div');
+  await expect(sciezki).toHaveCount(2);
+  // Ruch po wejściu jest jednorazowy i krótszy niż 5 s - przewijamy go do końca.
+  const czasy = await sciezki.evaluateAll((els) =>
+    els.flatMap((el) => el.getAnimations().map((a) => { const koniec = Number(a.effect!.getComputedTiming().endTime); a.finish(); return koniec; })),
+  );
+  expect(czasy).toHaveLength(2);
+  for (const czas of czasy) expect(czas).toBeLessThan(5000);
+  const polozenie = () => sciezki.evaluateAll((els) => els.map((el) => getComputedStyle(el).transform));
+  const start = await polozenie();
+  for (const y of [200, 600, 1100]) {
+    await page.evaluate((v) => window.scrollTo({ top: v, behavior: "instant" }), y);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
+    expect(await polozenie()).toEqual(start);
+  }
+});

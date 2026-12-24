@@ -699,15 +699,13 @@
 }
 
 /*
- * TELEFON: ściana rusza się z palcem (decyzja użytkownika, 24.12.2026).
+ * TELEFON: jeden łagodny ruch po wejściu, potem ściana stoi (25.12.2026).
  *
- * Kąt 3D zostaje, ale zamiast ciągłej pętli kolumny jadą razem z przewijaniem
- * strony. Najwięcej kosztował sam nieustanny ruch, nie liczba zdjęć: bez niego
- * ściana prawie nie obciąża telefonu. Przeglądarka bez `animation-timeline`
- * pokazuje tę samą ścianę nieruchomo.
- *
- * `scroll(root)`, nie domyślne `nearest`: sekcja i pole mają `overflow: hidden`,
- * więc najbliższym „przewijanym” elementem byłyby one, a one się nie przewijają.
+ * Wcześniej kolumny jechały razem z przewijaniem. Na prawdziwym telefonie
+ * wyglądało to jak zacinanie: zdjęcia uciekały pod palcem w różne strony.
+ * Ściana NIE reaguje na przewijanie i nie wracamy do `animation-timeline`.
+ * Ciągła pętla jak na komputerze też odpada - obciążała telefon bez przerwy.
+ * Ruch trwa poniżej 5 s, więc nie potrzebuje przycisku pauzy (WCAG 2.2.2).
  */
 @media (max-width: 700px) {
   .column[data-column] .track {
@@ -715,7 +713,7 @@
     padding-inline: 2px;
   }
 
-  /* Kopie do pętli i kadry, do których przewijanie nigdy nie dojedzie
+  /* Kopie do pętli i kadry, do których ruch nigdy nie dojedzie
      (sprawdzone od 320 do 700 px) - ukryte leniwe zdjęcia się nie pobierają. */
   .card[data-copy],
   .card:nth-child(n + 6),
@@ -757,36 +755,21 @@
 }
 
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .column[data-column] .track {
-      animation: scrollUp linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0px 1100px;
-    }
-
-    .column[data-column="2"] .track {
-      animation-name: scrollDown;
-    }
+  .column[data-column] .track {
+    animation: osiadanieGora 4500ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  /*
-   * Safari starsze niż 26.4 liczy ruch powiązany z przewijaniem w głównym
-   * wątku, więc ściana goniła palec i szarpała. Tam stoi nieruchomo.
-   * `grid-lanes` weszło w tej samej wersji 26.4 - służy tylko do jej rozpoznania.
-   */
-  @supports (-webkit-touch-callout: none) and (not (display: grid-lanes)) {
-    .column[data-column] .track {
-      animation: none;
-    }
+  .column[data-column="2"] .track {
+    animation-name: osiadanieDol;
   }
 }
 
-@keyframes scrollUp {
+@keyframes osiadanieGora {
   from { transform: translateY(0); }
-  to   { transform: translateY(-420px); }
+  to   { transform: translateY(-140px); }
 }
 
-@keyframes scrollDown {
+@keyframes osiadanieDol {
   from { transform: translateY(-420px); }
-  to   { transform: translateY(0); }
+  to   { transform: translateY(-280px); }
 }
