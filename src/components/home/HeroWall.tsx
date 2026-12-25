@@ -7,6 +7,7 @@ import { ProjectLogo } from "../ProjectLogo";
 import type { HeroFrame } from "@/lib/hero-frames";
 import { HeroTicker } from "./HeroTicker";
 import { HeroName } from "./HeroName";
+import { PauzaPozaEkranem } from "./PauzaPozaEkranem";
 import type { Termin } from "@/lib/terminy";
 import styles from "./HeroWall.module.css";
 
@@ -123,6 +124,7 @@ export function HeroWall({ sesje }: { sesje: Termin[] }) {
           a nie nałożone prostokąty z gradientem, które zdradzałyby krawędź.
         */}
         <div className={styles.field} aria-hidden="true">
+          <PauzaPozaEkranem />
           <div className={styles.stage}>
             {columns.map((column, index) => (
               <div key={index} className={styles.column} data-column={index + 1}>
