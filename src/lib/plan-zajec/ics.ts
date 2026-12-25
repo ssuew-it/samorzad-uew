@@ -66,7 +66,9 @@ export function planToIcs(entries: PlanEntry[], calendarName: string, now: Date 
     ...VTIMEZONE,
   ];
   for (const e of entries) {
-    const title = [e.subject, e.kind].filter(Boolean).join(" · ") + (e.half ? ` (połowa ${e.half})` : "");
+    // Forma zajęć na początku: w widoku tygodnia widać tylko pierwsze słowa.
+    // WF ma formę już w nazwie („Wychowanie fizyczne (Basen)”), więc jej nie powtarzamy.
+    const title = [e.subject.startsWith(e.kind) ? "" : e.kind, e.subject].filter(Boolean).join(" · ") + (e.half ? ` (połowa ${e.half})` : "");
     for (const d of e.dates) {
       lines.push(
         "BEGIN:VEVENT",

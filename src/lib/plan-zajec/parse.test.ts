@@ -52,8 +52,10 @@ describe("plan zajęć UEW", () => {
     expect(ics.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
     expect(ics).toContain("DTSTART;TZID=Europe/Warsaw:20260302T080000");
     expect(ics).toContain("DTEND;TZID=Europe/Warsaw:20260302T093000");
-    expect(ics).toContain("SUMMARY:Statystyka · Ćwiczenia (połowa A)");
+    expect(ics).toContain("SUMMARY:Ćwiczenia · Statystyka (połowa A)");
     expect(ics).toContain("LOCATION:Sala 006Z1");
+    const wf = planToIcs([{ ...e, subject: "Wychowanie fizyczne (Basen)", kind: "Wychowanie fizyczne", half: "" }], "WF");
+    expect(wf).toContain("SUMMARY:Wychowanie fizyczne (Basen)\r\n");
     // Żadna linia nie przekracza 75 bajtów.
     for (const line of ics.split("\r\n")) expect(Buffer.byteLength(line, "utf8")).toBeLessThanOrEqual(75);
   });
