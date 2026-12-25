@@ -232,7 +232,7 @@ export function Nav() {
               alt={ta("brandAlt")}
               fill
               sizes="160px"
-              className="object-contain object-left dark:hidden"
+              className="object-contain object-left dark:invisible"
               priority
             />
             <Image
@@ -241,7 +241,7 @@ export function Nav() {
               aria-hidden="true"
               fill
               sizes="160px"
-              className="hidden object-contain object-left dark:block"
+              className="invisible object-contain object-left dark:visible"
             />
         </Link>
 

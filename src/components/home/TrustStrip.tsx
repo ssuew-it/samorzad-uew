@@ -20,7 +20,10 @@ import styles from "./TrustStrip.module.css";
  *   o dokładnie połowę - pętla nie przeskakuje o pół odstępu.
  * - LOGOTYPY PRZED WJAZDEM. Leniwe obrazki w przesuwanym pasie pobierają się
  *   dopiero, gdy wjadą w kadr, i pas się wtedy zacina. Dlatego całość (ok. 180 KB)
- *   pobieramy, gdy sekcja jest około dwóch ekranów od widoku.
+ *   pobieramy w tle od pierwszego przewinięcia strony - przy szybkim zjechaniu
+ *   na dół kafelki były jeszcze puste.
+ *
+ * Partner bez pliku z logo dostaje kafelek z nazwą, tak jak na /partnerzy.
  */
 export function TrustStrip() {
   const t = useTranslations("trustStrip");
@@ -40,7 +43,12 @@ export function TrustStrip() {
       { rootMargin: "1600px 0px" },
     );
     obserwator.observe(el);
-    return () => obserwator.disconnect();
+    const poPrzewinieciu = () => setPobierz(true);
+    window.addEventListener("scroll", poPrzewinieciu, { once: true, passive: true });
+    return () => {
+      obserwator.disconnect();
+      window.removeEventListener("scroll", poPrzewinieciu);
+    };
   }, []);
 
   if (partners.length === 0) return null;
@@ -49,8 +57,12 @@ export function TrustStrip() {
     <ul className={styles.group} aria-hidden={hidden || undefined}>
       {partners.map((p) => (
         <li key={p.name} className={styles.tile}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={p.logo} alt="" width={160} height={44} loading={pobierz ? "eager" : "lazy"} decoding="async" className={styles.logo} />
+          {p.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={p.logo} alt="" width={160} height={44} loading={pobierz ? "eager" : "lazy"} fetchPriority="low" decoding="async" className={styles.logo} />
+          ) : (
+            <span className={styles.nazwa}>{p.name}</span>
+          )}
         </li>
       ))}
     </ul>

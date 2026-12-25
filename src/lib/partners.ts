@@ -52,12 +52,12 @@ export const partners: PartnerEntry[] = [
   { name: "UPS", logo: "/partnerzy/ups.webp", href: "https://www.ups.com/pl/pl" },
   // Dopisane 21.11.2026 (rozpiska do zakładki Współpraca, zgoda potwierdzona
   // przez Samorząd). Logotypy: Eveline i Impel ze stron firm, Tarczyński
-  // z Wikimedia Commons. Oshee i Dr Gerard czekają na pliki - do tego czasu
-  // karta pokazuje nazwę.
+  // z Wikimedia Commons, Oshee i Dr Gerard od Samorządu (25.12.2026; Oshee
+  // z białego na ciemny pod białą kartę). Bez pliku karta pokazuje nazwę.
   { name: "Tarczyński", logo: "/partnerzy/tarczynski.svg", href: "https://www.tarczynski.pl" },
-  { name: "Oshee", href: "https://oshee.eu" },
+  { name: "Oshee", logo: "/partnerzy/oshee.webp", href: "https://oshee.eu" },
   { name: "Eveline Cosmetics", logo: "/partnerzy/eveline-cosmetics.png", href: "https://eveline.eu" },
-  { name: "Dr Gerard", href: "https://drgerard.pl" },
+  { name: "Dr Gerard", logo: "/partnerzy/dr-gerard.svg", href: "https://drgerard.pl" },
   { name: "Impel", logo: "/partnerzy/impel.svg", href: "https://www.impel.pl" },
   { name: "PwC", logo: "/partnerzy/pwc.webp", href: "https://www.pwc.pl" },
   { name: "Kaufland", logo: "/partnerzy/kaufland.webp", href: "https://www.kaufland.pl" },

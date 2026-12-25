@@ -106,3 +106,32 @@ test("telefon: ściana zdjęć w hero płynie sama i nie reaguje na przewijanie"
     expect(await polozenie()).toEqual(start);
   }
 });
+
+test("karuzela partnerów: żaden kafelek nie jest pusty", async ({ page }) => {
+  await page.goto("/pl");
+  const pas = page.locator('section[aria-labelledby="trust-strip-title"]');
+  await pas.scrollIntoViewIfNeeded();
+  const puste = () =>
+    pas.locator("ul[class*=group] li").evaluateAll((els) =>
+      els.filter((el) => !el.textContent?.trim() && !el.querySelector("img")?.naturalWidth).length,
+    );
+  expect(await pas.locator("ul[class*=group] li").count()).toBeGreaterThan(0);
+  await expect.poll(puste).toBe(0);
+});
+
+test("logotypy na drugi motyw są pobrane przed jego zmianą", async ({ page }) => {
+  await page.goto("/pl/partnerzy");
+  const kafelki = page.locator('[role="tab"]:has(img)');
+  await kafelki.first().scrollIntoViewIfNeeded();
+  const niepobrane = (selektor: string) =>
+    page.locator(selektor).evaluateAll((els) => els.filter((el) => !(el as HTMLImageElement).naturalWidth).length);
+  await expect(page.locator('[role="tab"] img')).toHaveCount((await kafelki.count()) * 2);
+  await expect.poll(() => niepobrane('[role="tab"] img')).toBe(0);
+  await expect.poll(() => niepobrane("header a img")).toBe(0);
+  // Widać zawsze dokładnie jedną wersję.
+  for (const ciemny of [false, true]) {
+    await page.evaluate((d) => document.documentElement.classList.toggle("dark", d), ciemny);
+    await expect(kafelki.first().locator("img").nth(ciemny ? 1 : 0)).toBeVisible();
+    await expect(kafelki.first().locator("img").nth(ciemny ? 0 : 1)).toBeHidden();
+  }
+});

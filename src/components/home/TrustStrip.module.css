@@ -136,6 +136,16 @@
   object-fit: contain;
 }
 
+/* Kafelek jest biały w obu motywach, więc tusz też jest stały. */
+.nazwa {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  color: #253048;
+}
+
 @keyframes trustScroll {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
