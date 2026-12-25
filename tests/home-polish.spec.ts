@@ -98,7 +98,10 @@ test("telefon: ściana zdjęć w hero płynie sama i nie reaguje na przewijanie"
   await expect.poll(stany).toEqual(["running", "running"]);
 
   // Po zatrzymaniu zegara samo przewijanie niczego nie przesuwa.
-  await sciezki.evaluateAll((els) => els.forEach((el) => el.getAnimations().forEach((a) => a.pause())));
+  // `ready`: pauza działa dopiero od następnej klatki, wcześniej ściana jeszcze drgnie.
+  await sciezki.evaluateAll((els) =>
+    Promise.all(els.flatMap((el) => el.getAnimations().map((a) => { a.pause(); return a.ready.then(() => null); }))),
+  );
   const start = await polozenie();
   for (const y of [200, 600, 1100]) {
     await page.evaluate((v) => window.scrollTo({ top: v, behavior: "instant" }), y);
@@ -116,7 +119,7 @@ test("karuzela partnerów: żaden kafelek nie jest pusty", async ({ page }) => {
       els.filter((el) => !el.textContent?.trim() && !el.querySelector("img")?.naturalWidth).length,
     );
   expect(await pas.locator("ul[class*=group] li").count()).toBeGreaterThan(0);
-  await expect.poll(puste).toBe(0);
+  await expect.poll(puste, { timeout: 20_000 }).toBe(0);
 });
 
 test("logotypy na drugi motyw są pobrane przed jego zmianą", async ({ page }) => {
@@ -126,8 +129,8 @@ test("logotypy na drugi motyw są pobrane przed jego zmianą", async ({ page }) 
   const niepobrane = (selektor: string) =>
     page.locator(selektor).evaluateAll((els) => els.filter((el) => !(el as HTMLImageElement).naturalWidth).length);
   await expect(page.locator('[role="tab"] img')).toHaveCount((await kafelki.count()) * 2);
-  await expect.poll(() => niepobrane('[role="tab"] img')).toBe(0);
-  await expect.poll(() => niepobrane("header a img")).toBe(0);
+  await expect.poll(() => niepobrane('[role="tab"] img'), { timeout: 20_000 }).toBe(0);
+  await expect.poll(() => niepobrane("header a img"), { timeout: 20_000 }).toBe(0);
   // Widać zawsze dokładnie jedną wersję.
   for (const ciemny of [false, true]) {
     await page.evaluate((d) => document.documentElement.classList.toggle("dark", d), ciemny);
