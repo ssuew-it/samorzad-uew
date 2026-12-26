@@ -24,6 +24,12 @@ export default defineConfig({
   timeout: 60_000,
   fullyParallel: true,
   use: { baseURL },
+  // Pełny zestaw w Chromium, a w Safari i Firefoksie obchód wszystkich podstron.
+  projects: [
+    { name: "chromium", testIgnore: /przegladarki\.spec/ },
+    { name: "safari", testMatch: /przegladarki\.spec/, use: { browserName: "webkit", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+    { name: "firefox", testMatch: /przegladarki\.spec/, use: { browserName: "firefox" } },
+  ],
   webServer: {
     command: `node node_modules/next/dist/bin/next start --port ${port}`,
     // Serwis jest ZAMKNIĘTY DOMYŚLNIE (patrz src/proxy.ts). Bez tego serwer

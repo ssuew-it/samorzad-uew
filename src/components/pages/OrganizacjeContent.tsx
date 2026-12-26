@@ -1,99 +1,15 @@
-"use client";
-
 import Image from "next/image";
-import { useId, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CaretDown,
-  FacebookLogo,
-  Globe,
-  InstagramLogo,
-  LinkedinLogo,
-  MagnifyingGlass,
-  TiktokLogo,
-  XLogo,
-  type Icon,
-} from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { Link } from "@/i18n/navigation";
-import { ContactCard } from "../ContactCard";
 import type { Osoba } from "@/lib/sklady";
+import { UEW_ORGS_PAGE, organizations } from "@/lib/organizations";
+import { ContactCard } from "../ContactCard";
 import { ScrollReveal } from "../ScrollReveal";
 import { Sygnet3D } from "../Sygnet3D";
-import {
-  UEW_ORGS_PAGE,
-  organizations,
-  type OrgLinkKind,
-  type Organization,
-} from "@/lib/organizations";
+import { OrganizacjeKatalog } from "./organizacje/OrganizacjeKatalog";
+import { COUNTS, LINK_ICONS, OrgMark } from "./organizacje/wspolne";
 import styles from "./Organizacje.module.css";
-
-type Filter = "all" | "organizacja" | "kolo" | "jg";
-const FILTERS: Filter[] = ["all", "organizacja", "kolo", "jg"];
-
-const LINK_ICONS: Record<OrgLinkKind, Icon> = {
-  www: Globe,
-  facebook: FacebookLogo,
-  instagram: InstagramLogo,
-  linkedin: LinkedinLogo,
-  tiktok: TiktokLogo,
-  x: XLogo,
-};
-
-/** Bez wielkości liter i polskich znaków: „łańcuch” znajdzie też „lancuch”. */
-const normalize = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/ł/g, "l")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
-
-/** Wiceprzewodnicząca ds. PR - kontakt w sprawie katalogu organizacji. */
-
-/**
- * Monogram dla organizacji bez logo: najpierw skrót, którego organizacja sama
- * używa (NZS, ESN, WIGGOR, SF BCC), potem inicjały słów po „Koło Naukowe”.
- */
-const monogram = (name: string) => {
-  // Skrót wielkimi literami, także z jedną małą (LOGRiT) albo w cudzysłowie („MERITUM”).
-  const caps = name
-    .split(/\s+/)
-    .map((w) => w.replace(/[„”"]/g, ""))
-    .find((w) => w !== "UE" && w.length >= 2 && (w.match(/\p{Ll}/gu)?.length ?? 0) <= (w.length > 3 ? 1 : 0) && /^\p{Lu}/u.test(w));
-  const paren = /\(([A-Z ]+)\)/.exec(name)?.[1].replace(/\s/g, "");
-  const acronym = caps ?? paren;
-  if (acronym) return acronym.length <= 4 ? acronym.toUpperCase() : acronym.slice(0, 2).toUpperCase();
-  // Nazwa własna w cudzysłowie („Economicus”, „Finansista”) - jej pierwsza litera.
-  const quoted = /„([^”]+)”/.exec(name)?.[1];
-  if (quoted) return quoted[0].toUpperCase();
-  return (
-    name
-      .replace(/^(Koło Naukowe|Naukowe Koło|Studenckie|Stowarzyszenie( Studenckie)?)\s+/i, "")
-      .replace(/[„”"()]/g, "")
-      .split(/\s+/)
-      .filter((w) => /^\p{Lu}/u.test(w) && !["UE", "UEW", "Wrocław"].includes(w))
-      .slice(0, 2)
-      .map((w) => w[0])
-      .join("") || name[0]
-  );
-};
-
-/** Logo organizacji albo monogram - ta sama ramka w karcie i w katalogu. */
-function OrgMark({ o, size }: { o: Organization; size: "sm" | "lg" }) {
-  return (
-    <span className={`${styles.mark} ${size === "lg" ? styles.markLg : ""} ${o.logoDark ? styles.markDark : ""}`} aria-hidden="true">
-      {o.logo ? (
-        <Image src={o.logo} alt="" fill sizes={size === "lg" ? "96px" : "48px"} className={styles.markImg} />
-      ) : (
-        <span className={styles.markText}>{monogram(o.name)}</span>
-      )}
-    </span>
-  );
-}
-
-const matchesFilter = (o: Organization, f: Filter) =>
-  f === "all" ? true : f === "jg" ? o.campus === "jelenia-gora" : o.kind === f;
 
 /**
  * Grafika hero: szklana sieć połączonych węzłów (Higgsfield), z tej samej
@@ -119,37 +35,8 @@ export function OrganizacjeContent({ prLead }: { prLead?: Osoba }) {
   const t = useTranslations("organizacje");
   const tc = useTranslations("common");
   const locale = useLocale() === "en" ? "en" : "pl";
-  const searchId = useId();
-  const [filter, setFilter] = useState<Filter>("all");
-  const [query, setQuery] = useState("");
 
   const withUs = organizations.filter((o) => o.ssuew);
-  const counts = useMemo(
-    () => Object.fromEntries(FILTERS.map((f) => [f, organizations.filter((o) => matchesFilter(o, f)).length])),
-    [],
-  ) as Record<Filter, number>;
-
-  const results = useMemo(() => {
-    const q = normalize(query.trim());
-    return organizations.filter((o) => {
-      if (!matchesFilter(o, filter)) return false;
-      if (!q) return true;
-      // Każde słowo zapytania musi zaczynać któreś słowo wpisu - „ai” trafia
-      // w „AI4Business”, ale nie w środek „szkolenia” czy „działa”.
-      const words = normalize([o.name, o.unit ?? "", o.desc[locale], ...o.topics].join(" ")).split(/[^a-z0-9]+/);
-      return q.split(/\s+/).every((term) => words.some((w) => w.startsWith(term)));
-    });
-  }, [filter, query, locale]);
-
-  const reset = () => {
-    setFilter("all");
-    setQuery("");
-  };
-
-  const metaLine = (o: Organization) =>
-    [o.kind === "kolo" ? t("catalog.kindClub") : t("catalog.kindOrg"), o.unit, o.campus === "jelenia-gora" ? t("catalog.campusJg") : null]
-      .filter(Boolean)
-      .join(" · ");
 
   return (
     <>
@@ -259,123 +146,10 @@ export function OrganizacjeContent({ prLead }: { prLead?: Osoba }) {
             {t("catalog.heading")}
           </h2>
           <p className="mt-3 max-w-[64ch] text-[1.0625rem] leading-[1.7] text-ink-secondary">
-            {t("catalog.lead", { orgs: counts.organizacja, clubs: counts.kolo })}
+            {t("catalog.lead", { orgs: COUNTS.organizacja, clubs: COUNTS.kolo })}
           </p>
 
-          <div className={styles.controls}>
-            <fieldset className={styles.filters}>
-              <legend className="sr-only">{t("catalog.filterLegend")}</legend>
-              {FILTERS.map((f) => (
-                <label key={f} className={styles.filter} data-checked={filter === f ? "true" : undefined}>
-                  <input
-                    type="radio"
-                    name="org-filter"
-                    value={f}
-                    checked={filter === f}
-                    onChange={() => setFilter(f)}
-                    className={styles.filterInput}
-                  />
-                  {t(`catalog.${f}`)}
-                  <span className={styles.filterCount} aria-hidden="true">
-                    {counts[f]}
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-
-            <div className={styles.search}>
-              <label htmlFor={searchId} className={styles.searchLabel}>
-                {t("catalog.searchLabel")}
-              </label>
-              <div className={styles.searchBox}>
-                <MagnifyingGlass size={18} aria-hidden="true" />
-                <input
-                  id={searchId}
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t("catalog.searchPlaceholder")}
-                  autoComplete="off"
-                  className={styles.searchInput}
-                />
-              </div>
-            </div>
-          </div>
-
-          <p className={styles.status} role="status">
-            {t("catalog.results", { count: results.length })}
-          </p>
-
-          {results.length > 0 ? (
-            // Klucz z filtra: zmiana zakładki odtwarza wejście wierszy,
-            // a pisanie w wyszukiwarce już nie (żeby lista nie migała).
-            <ol key={filter} className={styles.list}>
-              {results.map((o, i) => (
-                <li key={o.id} className={styles.row} style={{ "--i": i } as React.CSSProperties}>
-                  <details id={`org-${o.id}`}>
-                    <summary className={styles.summary}>
-                      <OrgMark o={o} size="sm" />
-                      <span>
-                        <span className={styles.name}>{o.name}</span>
-                        <span className={styles.meta}>{metaLine(o)}</span>
-                      </span>
-                      <CaretDown size={18} weight="bold" aria-hidden="true" className={styles.caret} />
-                    </summary>
-                    <div className={styles.body}>
-                      {/* IKSS i BIT: pełny opis jest w dużej karcie wyżej, tu jedno zdanie i odsyłacz. */}
-                      {o.feature ? (
-                        <p className={styles.desc}>
-                          {o.feature.teaser[locale]}{" "}
-                          <a href={`#jednostka-${o.id}`} className="font-semibold text-accent underline underline-offset-4">
-                            {t("catalog.featureMore")}
-                            <span aria-hidden="true"> ↑</span>
-                          </a>
-                        </p>
-                      ) : (
-                        <p className={styles.desc}>{o.desc[locale]}</p>
-                      )}
-                      {(o.links.length > 0 || o.internalHref) && (
-                        <div className={styles.links}>
-                          {o.internalHref && (
-                            <Link href={o.internalHref} className={styles.chip}>
-                              {t("catalog.internal")}
-                              <ArrowRight size={14} weight="bold" aria-hidden="true" />
-                            </Link>
-                          )}
-                          {o.links.map((l) => {
-                            const Glyph = LINK_ICONS[l.kind];
-                            return (
-                              <a
-                                key={l.url}
-                                href={l.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={styles.chip}
-                              >
-                                <Glyph size={16} aria-hidden="true" />
-                                {t(`links.${l.kind}`)}
-                                <span className="sr-only">
-                                  {" "}
-                                  {o.name}, {tc("newTab")}
-                                </span>
-                              </a>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </details>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <div className={styles.empty}>
-              <p className="m-0">{t("catalog.empty")}</p>
-              <button type="button" onClick={reset} className={styles.resetBtn}>
-                {t("catalog.reset")}
-              </button>
-            </div>
-          )}
+          <OrganizacjeKatalog />
 
           <div className={styles.source}>
             <p className="m-0 max-w-[70ch]">{t("catalog.source")}</p>

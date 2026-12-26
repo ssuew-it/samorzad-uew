@@ -1,14 +1,13 @@
-"use client";
-
 import Image from "next/image";
-import { useMemo, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { Scales, ShieldCheck, Compass, Handshake, EnvelopeSimple, MapPin, ArrowDown, LinkSimple, type Icon, ArrowRight } from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
+import { Scales, ShieldCheck, Compass, Handshake, EnvelopeSimple, MapPin, ArrowDown, ArrowRight } from "@phosphor-icons/react/ssr";
 import { Link } from "@/i18n/navigation";
-import { isRightKey } from "@/lib/prawa-studenta";
+import { RIGHT_KEYS, type RightKey } from "@/lib/prawa-studenta";
 import { ScrollReveal } from "../ScrollReveal";
-import { ContactForm, type ContactFormField } from "../ContactForm";
+import type { ContactFormField } from "../ContactForm";
 import { ScrollSteps } from "../ScrollSteps";
+import { RzecznikFormularz, type TematSprawy } from "./RzecznikFormularz";
 import styles from "./Rzecznik.module.css";
 
 const CONTACT_EMAIL = "rps@samorzad.ue.wroc.pl";
@@ -49,33 +48,18 @@ export function RzecznikHeroArt() {
   );
 }
 
-/** Parametr `?sprawa=` z adresu; na serwerze i przy hydratacji pusty. */
-function useCaseParam(): string | null {
-  const search = useSyncExternalStore(
-    (onChange) => {
-      window.addEventListener("popstate", onChange);
-      return () => window.removeEventListener("popstate", onChange);
-    },
-    () => window.location.search,
-    () => "",
-  );
-  return new URLSearchParams(search).get("sprawa");
-}
-
 export function RzecznikContent() {
   const t = useTranslations("rzecznik");
   const tk = useTranslations("kontakt");
   const tp = useTranslations("prawaStudenta");
 
-  // Temat z Praw studenta: przyjmujemy wyłącznie znany klucz, a treść
-  // składamy sami z tłumaczeń - nic z adresu nie trafia do formularza wprost.
-  const caseParam = useCaseParam();
-  const topic = useMemo(() => {
-    if (!isRightKey(caseParam)) return null;
-    const vars = { title: tp(`rights.${caseParam}.title`) };
-    return { note: t("topicFrom", vars), subject: t("topicSubject", vars) };
-  }, [caseParam, t, tp]);
-  const prefill = useMemo(() => (topic ? { subject: topic.subject } : undefined), [topic]);
+  // Tematy dla `?sprawa=` z Praw studenta - po jednym na każde znane prawo.
+  const tematy = Object.fromEntries(
+    RIGHT_KEYS.map((key) => {
+      const vars = { title: tp(`rights.${key}.title`) };
+      return [key, { note: t("topicFrom", vars), subject: t("topicSubject", vars) }];
+    }),
+  ) as Record<RightKey, TematSprawy>;
 
   const fields: ContactFormField[] = [
     {
@@ -243,33 +227,15 @@ export function RzecznikContent() {
         aria-labelledby="rzecznik-form-heading"
       >
         <div className={`mx-auto max-w-[1200px] ${styles.formGrid}`}>
-          <ScrollReveal>
-            <h2
-              id="rzecznik-form-heading"
-              className="font-display text-[clamp(1.5rem,2.8vw,2.25rem)] font-semibold leading-[1.2] tracking-[-0.02em] text-ink-primary"
-            >
-              {t("formHeading")}
-            </h2>
-            <p className="mt-4 max-w-[52ch] text-[1.0625rem] leading-[1.75] text-ink-secondary">{t("formLead")}</p>
-            {topic && (
-              <p className={styles.topic} role="status">
-                <LinkSimple size={18} weight="bold" aria-hidden="true" />
-                {topic.note}
-              </p>
-            )}
-          </ScrollReveal>
-
-          <ScrollReveal delay={0.1}>
-            <ContactForm
-              kind="rzecznik"
-              fields={fields}
-              labels={labels}
-              contactEmail={CONTACT_EMAIL}
-              extraNote={t("formNote")}
-              extraHiddenFields={{ source: "rzecznik" }}
-              prefill={prefill}
-            />
-          </ScrollReveal>
+          <RzecznikFormularz
+            heading={t("formHeading")}
+            lead={t("formLead")}
+            formNote={t("formNote")}
+            contactEmail={CONTACT_EMAIL}
+            fields={fields}
+            labels={labels}
+            tematy={tematy}
+          />
         </div>
       </section>
     </>

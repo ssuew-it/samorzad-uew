@@ -1,12 +1,11 @@
-"use client";
-
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ArrowRight, ArrowSquareOut } from "@phosphor-icons/react";
+import { ArrowRight, ArrowSquareOut } from "@phosphor-icons/react/ssr";
 import { Link } from "@/i18n/navigation";
 import { ScrollReveal } from "../ScrollReveal";
-import { Duty, EmailLink, PhoneLink, Portrait, useNow } from "../people/OfficeHours";
+import { Duty } from "../people/OfficeHours";
+import { EmailLink, PhoneLink, Portrait } from "../people/OsobaUczelni";
 import {
   rector,
   universityOfficers,
@@ -18,11 +17,9 @@ import {
 import type { Osoba } from "@/lib/sklady";
 import type { Dyzur } from "@/lib/dyzury";
 
-
 export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; chair: Osoba }) {
   const t = useTranslations("wladze");
   const tc = useTranslations("common");
-  const now = useNow();
 
   const groups = (["admin", "faculties", "units"] as const).map((group) => ({
     group,
@@ -71,7 +68,7 @@ export function WladzeRektorskieContent({ dyzury, chair }: { dyzury: Dyzur[]; ch
                     </div>
                   </div>
                   <div className="[&>div]:mt-0">
-                    <Duty slots={dyzury.filter((d) => d.person === p.dutyKey)} now={now} compact />
+                    <Duty slots={dyzury.filter((d) => d.person === p.dutyKey)} compact />
                   </div>
                   <aside className="border-t border-border-subtle pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
                     <h4 className="text-[0.9375rem] font-semibold text-ink-primary">{t("when.heading")}</h4>

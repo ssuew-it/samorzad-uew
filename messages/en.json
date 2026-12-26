@@ -1230,7 +1230,7 @@
     }
   },
   "russ": {
-    "metaTitle": "University Council of the Student Government",
+    "metaTitle": "University Council (RUSS)",
     "metaDesc": "The University Student Government Council, its law-making body: 15 members, powers, meeting dates, resolutions and minutes.",
     "ogLabel": "Student Government",
     "heroEyebrow": "Student Government",
@@ -1495,7 +1495,7 @@
     "bandPlace": "The steps in front of building Z"
   },
   "filia": {
-    "metaTitle": "Jelenia Góra Branch Student Government",
+    "metaTitle": "Jelenia Góra Branch",
     "metaDesc": "The Student Government of the University's branch campus in Jelenia Góra: what it does, how to get involved and who to write to.",
     "ogLabel": "Student Government",
     "crumbGov": "Student Government",
@@ -3483,7 +3483,7 @@
     }
   },
   "applicationsLive": {
-    "metaTitle": "Applications: how, where and when to submit them",
+    "metaTitle": "Applications: how and when to apply",
     "metaDesc": "A guide to 16 student matters: the right application, deadline, attachments, wording and basis in the Regulations.",
     "ogLabel": "Infopack",
     "breadcrumbs": {
@@ -4633,7 +4633,7 @@
     }
   },
   "organizacje": {
-    "metaTitle": "Student organisations and research clubs",
+    "metaTitle": "Student organisations and clubs",
     "metaDesc": "Student organisations and research clubs of Wroclaw University of Economics and Business in one searchable directory. Find a place for your interests.",
     "ogLabel": "For students",
     "heroEyebrow": "Community",

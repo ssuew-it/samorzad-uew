@@ -61,7 +61,7 @@ export const SKLADY_Z_KODU: OsobaWOrganie[] = [
       ["Ewa Sosińska", "ewa-sosinska"],
       ["Ewelina Kaźmierczak", "ewelina-kazmierczak"],
       ["Jakub Buchta", "jakub-buchta"],
-      ["Karina Służyńska"],
+      ["Karina Służyńska", "karina-sluzynska"],
       ["Karolina Bąk", "karolina-bak"],
       ["Kornelia Wojtasik", "kornelia-wojtasik"],
       ["Maja Łońska", "maja-lonska"],

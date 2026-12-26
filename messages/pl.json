@@ -2418,7 +2418,7 @@
     }
   },
   "studentLifeLive": {
-    "metaTitle": "Życie studenckie: gdzie się zaangażować",
+    "metaTitle": "Życie studenckie: jak się włączyć",
     "metaDesc": "Dopasuj Samorząd Studentów, organizację, koło naukowe, sport, chór, wymianę albo program rozwojowy Uczelni do swojego celu i rytmu.",
     "ogLabel": "Infopack",
     "breadcrumbs": {
@@ -2883,7 +2883,7 @@
     }
   },
   "studentMattersLive": {
-    "metaTitle": "Sprawy studenckie: do kogo się zgłosić",
+    "metaTitle": "Sprawy studenckie: do kogo z czym",
     "metaDesc": "Sprawdź, czy zacząć od Dziekanatu, podania, Prodziekana czy Dziekana, i znajdź osobę właściwą dla Twojego kierunku.",
     "ogLabel": "Infopack",
     "breadcrumbs": {
@@ -3483,7 +3483,7 @@
     }
   },
   "applicationsLive": {
-    "metaTitle": "Podania: jak, gdzie i kiedy je składać",
+    "metaTitle": "Podania: jak i kiedy je składać",
     "metaDesc": "Przewodnik po 16 sprawach studenckich: właściwe podanie, termin, załączniki, treść i podstawa w Regulaminie.",
     "ogLabel": "Infopack",
     "breadcrumbs": {
@@ -4633,7 +4633,7 @@
     }
   },
   "organizacje": {
-    "metaTitle": "Organizacje studenckie i koła naukowe",
+    "metaTitle": "Organizacje i koła naukowe",
     "metaDesc": "Organizacje studenckie i koła naukowe Uniwersytetu Ekonomicznego we Wrocławiu w jednym katalogu z wyszukiwarką. Znajdź miejsce dla swoich pasji.",
     "ogLabel": "Dla studenta",
     "heroEyebrow": "Społeczność",
@@ -5164,7 +5164,7 @@
     "home": "Strona główna"
   },
   "wydawnictwo": {
-    "metaTitle": "Debiuty Studenckie: publikacja w Wydawnictwie Uczelni",
+    "metaTitle": "Debiuty Studenckie w Wydawnictwie",
     "metaDesc": "Debiuty Studenckie to seria Wydawnictwa Uniwersytetu Ekonomicznego we Wrocławiu dla studentów I i II roku. Otwarty dostęp, CC BY-SA 4.0.",
     "ogLabel": "Wydawnictwo Uczelni",
     "heroEyebrow": "Wydawnictwo Uniwersytetu Ekonomicznego we Wrocławiu",

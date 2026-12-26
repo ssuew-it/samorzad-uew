@@ -26,7 +26,7 @@ describe("parseSklady", () => {
 
   it("nieznana osoba nie dostaje cudzego zdjęcia", () => {
     expect(portret("Jan Nowak", "zarzad")).toBeUndefined();
-    expect(portret("Karina Służyńska", "russ")).toBeUndefined();
+    expect(portret("Mateusz Szczepański", "russ")).toBeUndefined();
     // Radna, która weszła do Zarządu, zachowuje pełny portret z RUSS.
     expect(portret("Karolina Bąk", "zarzad")).toBe("/photos/russ/karolina-bak.webp");
   });

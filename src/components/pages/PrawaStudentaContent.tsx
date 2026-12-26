@@ -1,33 +1,14 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, ArrowsClockwise, ArrowsLeftRight, CaretDown, FileText, FirstAidKit, Megaphone, Scales, SlidersHorizontal, Stack, SunHorizon, X, type Icon } from "@phosphor-icons/react";
+import { ArrowRight, CaretDown, FileText, Megaphone } from "@phosphor-icons/react/ssr";
 import { Link } from "@/i18n/navigation";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { ScrollReveal } from "../ScrollReveal";
 import { HubNav } from "../HubNav";
-import { RIGHT_KEYS as rightKeys, rzecznikHref, type RightKey } from "@/lib/prawa-studenta";
+import { RIGHT_KEYS as rightKeys } from "@/lib/prawa-studenta";
+import { PrawaSelektor, PrawaWybor, PrawoArtykul } from "./prawa/PrawaWybor";
+import { articleId, RIGHT_ICONS } from "./prawa/wspolne";
 import styles from "./PrawaStudenta.module.css";
 
 const BROKEN_STEPS = ["describe", "match", "write"] as const;
-
-/** Kotwica prawa - ta sama dla paska nawigacji i przycisku „Przejdź do opisu”. */
-const articleId = (key: RightKey) => `prawo-${key}`;
-
-/**
- * Ikona zamiast numeru „§”: wymyślone paragrafy udawały przepisy, a prawdziwe
- * numery z Regulaminu studiów wyglądały dziwnie (decyzja Samorządu, 1.11.2026).
- */
-const RIGHT_ICONS: Record<RightKey, Icon> = {
-  repeat: ArrowsClockwise,
-  ios: SlidersHorizontal,
-  absence: FirstAidKit,
-  change: ArrowsLeftRight,
-  ects: Stack,
-  commission: Scales,
-  mode: SunHorizon,
-};
 
 /**
  * Regulamin studiów Uczelni (BIP) i ustawa Prawo o szkolnictwie wyższym i nauce.
@@ -40,42 +21,9 @@ const USTAWA_PDF = "https://api.sejm.gov.pl/eli/acts/DU/2026/1362/text.pdf";
 
 export function PrawaStudentaContent() {
   const t = useTranslations("prawaStudenta");
-  const reduce = useReducedMotion();
-  const [selected, setSelected] = useState<RightKey | null>(null);
-  /** Licznik wyborów - restartuje animację podświetlenia przy ponownym wyborze. */
-  const [pulse, setPulse] = useState(0);
-  const detailsRefs = useRef<Partial<Record<RightKey, HTMLDetailsElement | null>>>({});
-
-  /**
-   * Po wyborze sytuacji rozwijamy „Co to znaczy” właściwego artykułu.
-   *
-   * Celowo BEZ automatycznego przewijania: wynik z następnym krokiem pojawia
-   * się tuż pod wyborem, a przeniesienie strony gdzie indziej zabrałoby go
-   * sprzed oczu (a czytnikowi ekranu - kontekst). Do artykułu prowadzi
-   * przycisk „Przejdź do opisu”.
-   */
-  useEffect(() => {
-    if (!selected) return;
-    const details = detailsRefs.current[selected];
-    if (details) details.open = true;
-  }, [selected, pulse]);
-
-  /** Płynne przejście do artykułu (lub natychmiastowe przy ograniczonym ruchu). */
-  const goTo = (key: RightKey) => (event: React.MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    const el = document.getElementById(articleId(key));
-    if (!el) return;
-    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
-    history.replaceState(null, "", `#${articleId(key)}`);
-  };
-
-  const choose = (key: RightKey) => {
-    setSelected(key);
-    setPulse((n) => n + 1);
-  };
 
   return (
-    <>
+    <PrawaWybor>
       <HubNav items={rightKeys.map((k) => ({ id: articleId(k), label: t(`rights.${k}.short`) }))} label={t("sectionIndex")} />
 
       {/* Wstęp + „Gdy ktoś łamie Twoje prawa” - obok siebie, bo osoba z problemem
@@ -125,70 +73,7 @@ export function PrawaStudentaContent() {
           z treści siedmiu praw poniżej - nie obiecujemy niczego, czego tam nie ma. */}
       <section className={`section-padding pt-0 ${styles.selectorSection}`} aria-labelledby="prawa-selector-heading">
         <div className="mx-auto max-w-[1200px]">
-          <div className={styles.selector}>
-            <div className={styles.selectorHead}>
-              <h2 id="prawa-selector-heading" className={styles.selectorHeading}>
-                {t("selector.heading")}
-              </h2>
-              <p className={styles.selectorLead}>{t("selector.lead")}</p>
-            </div>
-
-            <fieldset className={styles.cases}>
-              <legend className="sr-only">{t("selector.legend")}</legend>
-              {rightKeys.map((key) => {
-                const CaseIcon = RIGHT_ICONS[key];
-                return (
-                <label key={key} className={styles.case} data-checked={selected === key ? "true" : undefined}>
-                  <input
-                    type="radio"
-                    name="prawa-case"
-                    value={key}
-                    checked={selected === key}
-                    onChange={() => choose(key)}
-                    // Ponowne kliknięcie zaznaczonej opcji nie wywołuje onChange,
-                    // a ma powtórzyć podświetlenie artykułu.
-                    onClick={() => {
-                      if (selected === key) choose(key);
-                    }}
-                    className={styles.caseInput}
-                  />
-                  <span className={styles.caseRef} aria-hidden="true">
-                    <CaseIcon size={20} weight="regular" />
-                  </span>
-                  <span className={styles.caseText}>{t(`selector.cases.${key}`)}</span>
-                </label>
-                );
-              })}
-            </fieldset>
-
-            {/* Wynik ogłaszany grzecznie - bez zabierania fokusu z wyboru. */}
-            <div className={styles.result} aria-live="polite">
-              {selected && (
-                <div key={`${selected}-${pulse}`} className={styles.resultInner}>
-                  <p className={styles.resultMatch}>
-                    {t("selector.matched", { title: t(`rights.${selected}.title`) })}
-                  </p>
-                  <p className={styles.resultNext}>
-                    {t("selector.next")}{" "}
-                    {/* Wybrana sytuacja jedzie do formularza Rzecznika jako gotowy temat. */}
-                    <Link href={rzecznikHref(selected)} className={styles.resultLink}>
-                      {t("broken.cta")}
-                      <ArrowRight size={14} weight="bold" aria-hidden="true" />
-                    </Link>
-                  </p>
-                  <div className={styles.resultActions}>
-                    <a href={`#${articleId(selected)}`} onClick={goTo(selected)} className={styles.resultGo}>
-                      {t("selector.goTo")}
-                    </a>
-                    <button type="button" className={styles.resultReset} onClick={() => setSelected(null)}>
-                      <X size={14} weight="bold" aria-hidden="true" />
-                      {t("selector.reset")}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+          <PrawaSelektor />
         </div>
       </section>
 
@@ -202,28 +87,14 @@ export function PrawaStudentaContent() {
             {rightKeys.map((key) => {
               const RightIcon = RIGHT_ICONS[key];
               return (
-              <li
-                key={key}
-                id={articleId(key)}
-                className={`reveal ${styles.article}`}
-                data-selected={selected === key ? "true" : undefined}
-              >
-                {/* Poświata wybranego artykułu: nowy `key` przy każdym wyborze
-                    montuje ją od nowa, więc animacja rusza od początku także
-                    przy ponownym wybraniu tej samej sytuacji. */}
-                {selected === key && <span key={`glow-${pulse}`} className={styles.glow} aria-hidden="true" />}
+              <PrawoArtykul key={key} right={key}>
                 <span className={styles.articleRef} aria-hidden="true">
                   <RightIcon size={40} weight="light" />
                 </span>
                 <div className={styles.articleBody}>
                   <h3 className={styles.articleTitle}>{t(`rights.${key}.title`)}</h3>
                   <p className={styles.articleDesc}>{t(`rights.${key}.desc`)}</p>
-                  <details
-                    className={styles.expl}
-                    ref={(el) => {
-                      detailsRefs.current[key] = el;
-                    }}
-                  >
+                  <details className={styles.expl}>
                     <summary className={styles.explSummary}>
                       {t("expandLabel")}
                       <CaretDown size={12} weight="bold" aria-hidden="true" className={styles.explCaret} />
@@ -231,7 +102,7 @@ export function PrawaStudentaContent() {
                     <p className={styles.explText}>{t(`rights.${key}.expl`)}</p>
                   </details>
                 </div>
-              </li>
+              </PrawoArtykul>
               );
             })}
           </ol>
@@ -274,6 +145,6 @@ export function PrawaStudentaContent() {
           </ScrollReveal>
         </div>
       </section>
-    </>
+    </PrawaWybor>
   );
 }

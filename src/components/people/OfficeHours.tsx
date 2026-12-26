@@ -1,15 +1,10 @@
 "use client";
 
-/**
- * Wspólne klocki kart osób spoza Samorządu (Dziekan i Prodziekani, Władze
- * Uczelni): portret 4:5, kontakt i dyżur z plakietką „dziś / trwa / najbliższy”.
- */
-import Image from "next/image";
+/** Dyżur z plakietką „dziś / trwa / najbliższy” (Dziekan, Prodziekani, Władze Uczelni). */
 import { useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { EnvelopeSimple, MapPin, Phone, VideoCamera } from "@phosphor-icons/react";
+import { MapPin, VideoCamera } from "@phosphor-icons/react";
 import { Link } from "@/i18n/navigation";
-import { InitialsAvatar } from "../InitialsAvatar";
 import { campusMapHref } from "@/lib/campus";
 import { dutyStatus, shortTime, type DutyStatus, type Dyzur } from "@/lib/dyzury";
 
@@ -23,51 +18,14 @@ function subscribeMinute(onChange: () => void) {
   return () => window.clearInterval(id);
 }
 const minuteStamp = () => Math.floor(Date.now() / 60_000);
-export function useNow(): Date | null {
+function useNow(): Date | null {
   const stamp = useSyncExternalStore(subscribeMinute, minuteStamp, () => null);
   return stamp === null ? null : new Date(stamp * 60_000);
 }
 
-export function Portrait({ photo, name, role, className, sizes }: { photo?: string; name: string; role: string; className: string; sizes: string }) {
-  return (
-    <div className={`relative aspect-[4/5] shrink-0 overflow-hidden rounded-xl border border-border-subtle bg-bg-elevated ${className}`}>
-      {photo ? (
-        <Image src={photo} alt={`${name} - ${role}`} fill sizes={sizes} className="object-cover" />
-      ) : (
-        <div className="flex h-full w-full items-center justify-center">
-          <InitialsAvatar name={name} size={56} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function EmailLink({ email, small }: { email: string; small?: boolean }) {
-  return (
-    <a
-      href={`mailto:${email}`}
-      className={`mt-2 inline-flex min-h-8 items-center gap-1.5 break-all text-ink-secondary transition-colors hover:text-accent ${small ? "text-[0.8125rem]" : "text-[0.9375rem]"}`}
-    >
-      <EnvelopeSimple size={small ? 14 : 16} aria-hidden="true" className="shrink-0" />
-      {email}
-    </a>
-  );
-}
-
-export function PhoneLink({ phone, small }: { phone: string; small?: boolean }) {
-  return (
-    <a
-      href={`tel:+48${phone.replace(/\s/g, "")}`}
-      className={`inline-flex min-h-8 items-center gap-1.5 text-ink-secondary transition-colors hover:text-accent ${small ? "text-[0.8125rem]" : "text-[0.9375rem]"}`}
-    >
-      <Phone size={small ? 14 : 16} aria-hidden="true" className="shrink-0" />
-      {phone}
-    </a>
-  );
-}
-
 /** Godziny dyżuru, miejsce z linkiem do mapy i plakietka „dziś / trwa / najbliższy”. */
-export function Duty({ slots, now, compact }: { slots: Dyzur[]; now: Date | null; compact?: boolean }) {
+export function Duty({ slots, compact }: { slots: Dyzur[]; compact?: boolean }) {
+  const now = useNow();
   const t = useTranslations("dziekani.duty");
   const locale = useLocale();
   const days = t.raw("days") as string[];

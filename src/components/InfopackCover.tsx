@@ -1,7 +1,6 @@
-"use client";
 
 import Image from "next/image";
-import { ArrowSquareOut } from "@phosphor-icons/react";
+import { ArrowSquareOut } from "@phosphor-icons/react/ssr";
 
 export interface InfopackCoverDetail {
   label: string;

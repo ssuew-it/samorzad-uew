@@ -145,17 +145,38 @@ test.describe("mobile diagnostic — PL / 375x812 (all routes)", () => {
         // 2. Tap targets
         const tapTargets = await page.evaluate((minTarget) => {
           const selector = "a, button, [role=button], select, input";
-          const elements = document.querySelectorAll<HTMLElement>(selector);
+          const elements = [...document.querySelectorAll<HTMLElement>(selector)].filter((el) => {
+            const style = window.getComputedStyle(el);
+            const rect = el.getBoundingClientRect();
+            return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0 && !el.closest("[aria-hidden=true]");
+          });
+          const rects = elements.map((el) => el.getBoundingClientRect());
+          const half = minTarget / 2;
+          // Wyjątki WCAG 2.5.8: link w zdaniu, pole z klikalną etykietą oraz
+          // mały cel z odstępem (koło 24 px wokół środka nie dotyka innego celu).
+          const allowed = (el: HTMLElement, i: number) => {
+            const own = (el.textContent || "").trim().length;
+            const around = (el.parentElement?.textContent || "").trim().length;
+            if (window.getComputedStyle(el).display === "inline" && around > own + 15) return true;
+            const label = el instanceof HTMLInputElement ? el.labels?.[0]?.getBoundingClientRect() : undefined;
+            if (label && label.width >= minTarget && label.height >= minTarget) return true;
+            const r = rects[i];
+            const cx = r.left + r.width / 2;
+            const cy = r.top + r.height / 2;
+            return !rects.some((o, j) => {
+              if (j === i) return false;
+              const nx = Math.max(o.left, Math.min(cx, o.right));
+              const ny = Math.max(o.top, Math.min(cy, o.bottom));
+              const small = o.width < minTarget || o.height < minTarget;
+              return Math.hypot(cx - nx, cy - ny) < half || (small && Math.hypot(cx - o.left - o.width / 2, cy - o.top - o.height / 2) < minTarget);
+            });
+          };
           let checked = 0;
           const tooSmall: TapTargetFinding[] = [];
-          for (const el of elements) {
-            const style = window.getComputedStyle(el);
-            if (style.display === "none" || style.visibility === "hidden") continue;
-            const rect = el.getBoundingClientRect();
-            if (rect.width === 0 || rect.height === 0) continue;
-            // Skip hidden inputs (type=hidden / checkbox visually replaced etc. still measured as rendered box)
+          for (const [i, el] of elements.entries()) {
+            const rect = rects[i];
             checked++;
-            if (rect.width < minTarget || rect.height < minTarget) {
+            if ((rect.width < minTarget || rect.height < minTarget) && !allowed(el, i)) {
               const accessibleName =
                 el.getAttribute("aria-label") ||
                 el.getAttribute("title") ||
@@ -282,5 +303,9 @@ test.describe("mobile diagnostic — PL / 375x812 (all routes)", () => {
     // Zapisz pełną diagnostykę przed sprawdzeniem bramki regresji.
     expect(sorted.filter((finding) => !finding.ok), "Nie udało się zbadać wszystkich tras").toEqual([]);
     expect(sorted.filter((finding) => finding.horizontalOverflow.overflows).map((finding) => finding.route), "Poziome przewijanie na telefonie").toEqual([]);
+    expect(
+      sorted.flatMap((finding) => finding.tapTargets.tooSmall.map((tap) => `${finding.route}: ${tap.accessibleName || tap.classSnippet} ${tap.width}x${tap.height}`)),
+      "Za małe przyciski na telefonie (WCAG 2.5.8)",
+    ).toEqual([]);
   });
 });

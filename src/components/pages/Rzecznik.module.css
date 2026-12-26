@@ -7,6 +7,13 @@
   aspect-ratio: 900 / 1125;
 }
 
+/* Na telefonie przechylona i powiększona waga wystawała za ekran (Safari przewijało stronę w bok). */
+@media (max-width: 767px) {
+  .art {
+    width: min(92%, 420px);
+  }
+}
+
 .artImg {
   display: block;
   width: 100%;
