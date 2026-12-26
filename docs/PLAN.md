@@ -1,6 +1,6 @@
 # Plan
 
-Stan na 24.12.2026. Jedyna aktualna lista zadań. Starsze plany są w
+Stan na 26.12.2026. Jedyna aktualna lista zadań. Starsze plany są w
 [archiwum](archiwum/README.md).
 
 ## Najbliższe terminy
@@ -38,7 +38,7 @@ Stan na 24.12.2026. Jedyna aktualna lista zadań. Starsze plany są w
 ## Czeka na materiały
 
 - dwa brakujące portrety RUSS
-- Współpraca: 15 zdjęć i logotypy ZOO, Oshee, Dr Gerard
+- Współpraca: 15 zdjęć i logotyp ZOO
 - nazwiska artystów do zdjęć z Juwenaliów
 - klucz do asystenta AI ([URUCHAMIANIE.md](URUCHAMIANIE.md))
 - wyrywkowe sprawdzenie numerów paragrafów w Infopackach z Regulaminem Studiów
